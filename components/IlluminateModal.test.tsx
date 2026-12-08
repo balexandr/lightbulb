@@ -1,12 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Share } from 'react-native';
 
 import { IlluminateModal } from './IlluminateModal';
 
 const explanation = {
   summary: 'The summary.',
-  why: 'The why.',
   impact: 'The impact.',
-  credibility: 'The credibility note.',
 };
 
 describe('IlluminateModal', () => {
@@ -20,9 +19,51 @@ describe('IlluminateModal', () => {
     render(<IlluminateModal visible title="A headline" explanation={explanation} onClose={jest.fn()} />);
 
     expect(screen.getByText('The summary.')).toBeTruthy();
-    expect(screen.getByText('The why.')).toBeTruthy();
     expect(screen.getByText('The impact.')).toBeTruthy();
-    expect(screen.getByText('The credibility note.')).toBeTruthy();
+  });
+
+  it('falls back to a neutral line when the relevance layer is blank', () => {
+    render(
+      <IlluminateModal
+        visible
+        title="A headline"
+        explanation={{ summary: 'The summary.', impact: '   ' }}
+        onClose={jest.fn()}
+      />
+    );
+
+    expect(screen.getByText('No specific personal relevance identified for your stated preferences.')).toBeTruthy();
+  });
+
+  describe('source trust (§17.2, replacing AI-generated credibility text)', () => {
+    it('renders the static trust checklist for a known source', () => {
+      render(
+        <IlluminateModal visible title="A headline" sourceName="BBC" explanation={explanation} onClose={jest.fn()} />
+      );
+
+      expect(screen.getByText(/Public broadcaster/)).toBeTruthy();
+      expect(screen.getByText('Self-assessed, not independently verified.')).toBeTruthy();
+    });
+
+    it('shows a Reddit-specific line for r/ sources, which have no RSS_FEEDS entry', () => {
+      render(
+        <IlluminateModal
+          visible
+          title="A headline"
+          sourceName="r/worldnews"
+          explanation={explanation}
+          onClose={jest.fn()}
+        />
+      );
+
+      expect(screen.getByText(/community discussions/i)).toBeTruthy();
+    });
+
+    it('falls back gracefully when no source name is given', () => {
+      render(<IlluminateModal visible title="A headline" explanation={explanation} onClose={jest.fn()} />);
+
+      expect(screen.getByText('No trust signals on file yet for this source.')).toBeTruthy();
+    });
   });
 
   it('shows the cache badge only when fromCache is true and not loading', () => {
@@ -46,6 +87,50 @@ describe('IlluminateModal', () => {
 
     fireEvent.press(screen.UNSAFE_getByProps({ name: 'close' }).parent);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  describe('"share this explanation"', () => {
+    afterEach(() => {
+      jest.clearAllMocks();
+    });
+
+    it('does not show the share affordance before an explanation exists', () => {
+      render(<IlluminateModal visible title="A headline" loading onClose={jest.fn()} />);
+      expect(screen.queryByLabelText('Share this explanation')).toBeNull();
+    });
+
+    it('shares the headline, summary, impact, and article URL as plain text', async () => {
+      jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction });
+
+      render(
+        <IlluminateModal
+          visible
+          title="A headline"
+          url="https://example.com/a"
+          explanation={explanation}
+          onClose={jest.fn()}
+        />
+      );
+
+      fireEvent.press(screen.getByLabelText('Share this explanation'));
+
+      await waitFor(() => expect(Share.share).toHaveBeenCalledTimes(1));
+      const [{ message }] = (Share.share as jest.Mock).mock.calls[0];
+      expect(message).toContain('A headline');
+      expect(message).toContain('The summary.');
+      expect(message).toContain('The impact.');
+      expect(message).toContain('https://example.com/a');
+    });
+
+    it('does not crash when the share sheet itself rejects (e.g. user cancels on some platforms)', async () => {
+      jest.spyOn(Share, 'share').mockRejectedValueOnce(new Error('dismissed'));
+
+      render(<IlluminateModal visible title="A headline" explanation={explanation} onClose={jest.fn()} />);
+
+      fireEvent.press(screen.getByLabelText('Share this explanation'));
+
+      await waitFor(() => expect(Share.share).toHaveBeenCalledTimes(1));
+    });
   });
 
   describe('"flag this explanation" (§18.5)', () => {
@@ -148,6 +233,97 @@ describe('IlluminateModal', () => {
       render(<IlluminateModal visible title="A headline" explanation={explanation} onClose={jest.fn()} />);
 
       expect(screen.getByText(/We send Claude this headline/)).toBeTruthy();
+    });
+  });
+
+  describe('"compare how this reads" lens peeking (§19.1 - must never generate)', () => {
+    it('does not render the section at all when onPeekLens is not provided', () => {
+      render(<IlluminateModal visible title="A headline" explanation={explanation} onClose={jest.fn()} />);
+      expect(screen.queryByText('Compare How This Reads')).toBeNull();
+    });
+
+    it('shows a chip for every preset lens except the one matching the reader\'s own current bucket', () => {
+      render(
+        <IlluminateModal
+          visible
+          title="A headline"
+          explanation={explanation}
+          bucket={{ age: '25-34', stance: 'progressive', region: 'unspecified', gender: 'unspecified' }}
+          onClose={jest.fn()}
+          onPeekLens={jest.fn()}
+        />
+      );
+
+      expect(screen.getByText('General (no preferences set)')).toBeTruthy();
+      expect(screen.getByText('Conservative, 55-64')).toBeTruthy();
+      expect(screen.queryByText('Progressive, 25-34')).toBeNull();
+    });
+
+    it('never calls onPeekLens until a chip is tapped', () => {
+      const onPeekLens = jest.fn();
+      render(
+        <IlluminateModal visible title="A headline" explanation={explanation} onClose={jest.fn()} onPeekLens={onPeekLens} />
+      );
+      expect(onPeekLens).not.toHaveBeenCalled();
+    });
+
+    it('shows a loading state, then the plain-text result, for a non-general lens', async () => {
+      const onPeekLens = jest.fn().mockResolvedValue({ impact: 'Reads very differently to this group.' });
+      render(
+        <IlluminateModal visible title="A headline" explanation={explanation} onClose={jest.fn()} onPeekLens={onPeekLens} />
+      );
+
+      fireEvent.press(screen.getByText('Conservative, 55-64'));
+
+      await waitFor(() => expect(screen.getByText(/How this reads to a Conservative, 55-64 reader/)).toBeTruthy());
+      expect(screen.getByText('Reads very differently to this group.')).toBeTruthy();
+      expect(onPeekLens).toHaveBeenCalledWith({ age: '55-64', stance: 'conservative', region: 'unspecified', gender: 'unspecified' });
+    });
+
+    it('shows a word-diff against the current explanation for the general lens', async () => {
+      const onPeekLens = jest.fn().mockResolvedValue({ impact: 'The impact differs here.' });
+      render(
+        <IlluminateModal
+          visible
+          title="A headline"
+          explanation={{ summary: 'S.', impact: 'The impact.' }}
+          onClose={jest.fn()}
+          onPeekLens={onPeekLens}
+        />
+      );
+
+      fireEvent.press(screen.getByText('General (no preferences set)'));
+
+      await waitFor(() => expect(screen.getByText('Without your preferences:')).toBeTruthy());
+      // The diffed render splits text into word spans - assert the shared
+      // and the differing words are all present, rather than one merged string.
+      expect(screen.getByText('The')).toBeTruthy();
+      expect(screen.getByText('differs')).toBeTruthy();
+      expect(screen.getByText('here.')).toBeTruthy();
+    });
+
+    it('shows a plain "nothing to compare" state when the peek comes back empty, without ever faking content', async () => {
+      const onPeekLens = jest.fn().mockResolvedValue(null);
+      render(
+        <IlluminateModal visible title="A headline" explanation={explanation} onClose={jest.fn()} onPeekLens={onPeekLens} />
+      );
+
+      fireEvent.press(screen.getByText('General (no preferences set)'));
+
+      await waitFor(() => expect(screen.getByText('Not generated for this article yet - nothing to compare.')).toBeTruthy());
+    });
+
+    it('collapses an already-shown result when its chip is tapped again', async () => {
+      const onPeekLens = jest.fn().mockResolvedValue({ impact: 'Some other view.' });
+      render(
+        <IlluminateModal visible title="A headline" explanation={explanation} onClose={jest.fn()} onPeekLens={onPeekLens} />
+      );
+
+      fireEvent.press(screen.getByText('Conservative, 55-64'));
+      await waitFor(() => expect(screen.getByText('Some other view.')).toBeTruthy());
+
+      fireEvent.press(screen.getByText('Conservative, 55-64'));
+      expect(screen.queryByText('Some other view.')).toBeNull();
     });
   });
 });

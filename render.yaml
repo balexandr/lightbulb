@@ -18,3 +18,15 @@ services:
         sync: false
       - key: UPSTASH_REDIS_REST_TOKEN
         sync: false
+      # Free tier + Lightbulb Pro (utils/aiAccess.ts). Leave PAYWALL_ENABLED
+      # "false" until the App Store / Play products and RevenueCat project
+      # are live - with it off, nothing is metered or gated.
+      - key: PAYWALL_ENABLED
+        value: "false"
+      - key: FREE_DAILY_ILLUMINATIONS
+        value: "3"
+      - key: REVENUECAT_ENTITLEMENT_ID
+        value: pro
+      # RevenueCat secret API key (sk_...) - server only, never in the app.
+      - key: REVENUECAT_SECRET_KEY
+        sync: false

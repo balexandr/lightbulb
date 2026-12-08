@@ -24,7 +24,7 @@ describe('FeatureFlagsService', () => {
 
     const flags = await featureFlagsService.getFlags();
 
-    expect(flags).toEqual({ redditEnabled: true });
+    expect(flags).toEqual({ ...DEFAULT_FEATURE_FLAGS, redditEnabled: true });
     expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('/api/flags'));
   });
 
@@ -37,7 +37,7 @@ describe('FeatureFlagsService', () => {
     await featureFlagsService.getFlags();
     const second = await featureFlagsService.getFlags();
 
-    expect(second).toEqual({ redditEnabled: true });
+    expect(second).toEqual({ ...DEFAULT_FEATURE_FLAGS, redditEnabled: true });
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 

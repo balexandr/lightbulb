@@ -1,11 +1,9 @@
 import { DEFAULT_FEATURE_FLAGS, FeatureFlags } from '@/types/featureFlags';
+import { parseBoolEnv } from '@/utils/env';
+import { getPaywallConfig } from '@/utils/paywallConfig';
 
 // Lets flags flip via a Render env var + restart, instead of an app-store
 // review cycle (native) or a redeploy (web) for every toggle.
-function parseBoolEnv(value: string | undefined, fallback: boolean): boolean {
-  if (value === undefined) return fallback;
-  return value.toLowerCase() === 'true';
-}
 
 // Reddit was pulled from the source list (docs/TECHNICAL_GUIDE.md §12.1)
 // over unauthenticated-access and AI-training-use risk under Reddit's
@@ -26,8 +24,12 @@ function isRedditOAuthCompliant(): boolean {
 export async function GET(): Promise<Response> {
   const redditRequested = parseBoolEnv(process.env.FEATURE_REDDIT_ENABLED, DEFAULT_FEATURE_FLAGS.redditEnabled);
 
+  const paywall = getPaywallConfig();
+
   const flags: FeatureFlags = {
     redditEnabled: redditRequested && isRedditOAuthCompliant(),
+    paywallEnabled: paywall.enabled,
+    freeDailyIlluminations: paywall.freeDailyIlluminations,
   };
 
   return Response.json(flags);

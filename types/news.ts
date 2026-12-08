@@ -23,17 +23,25 @@ export interface FilterConfig {
   minScore?: number;
 }
 
-// Preference-independent: what happened, how reliable the source is. Same
-// for every reader - cached per-article only (see cacheService).
+// Preference-independent: what happened. Same for every reader - cached
+// per-article only (see cacheService). Source credibility used to be a
+// second AI-generated field here, regenerated per article at temperature
+// 0.7 so the same outlet got slightly different wording call to call -
+// replaced with the static, dated SourceTrustInfo checklist from
+// constants/newsConfig.ts (§17.2), rendered directly in IlluminateModal
+// instead of asked of the model.
 export interface FactLayer {
   summary: string;
-  credibility: string;
 }
 
-// Preference-dependent: why this matters to *this* reader, given their
-// bucketed context - cached per-article-per-bucket (see cacheService).
+// Preference-dependent: why this matters to *this* reader and its likely
+// impact, given their bucketed context - cached per-article-per-bucket
+// (see cacheService). One merged field, not two - the prompt used to ask
+// for "why it's relevant" and "its impact" as separate questions, but both
+// answers ended up saying the same thing under two different headers in
+// the UI. May honestly state the story isn't particularly relevant to the
+// reader's stated bucket, rather than manufacturing an angle every time.
 export interface RelevanceLayer {
-  why: string;
   impact: string;
 }
 

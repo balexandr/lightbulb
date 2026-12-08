@@ -1,6 +1,16 @@
 import { NewsItem } from '@/types/news';
 
-import { buildRelatedArticlesIndex, groupRelatedArticles, titleSimilarity } from './storyClustering';
+import { buildRelatedArticlesIndex, diffTitleWords, diffWords, groupRelatedArticles, titleSimilarity } from './storyClustering';
+
+// Flattens the token array back into plain text, so assertions below read
+// like the rendered headline rather than a token-by-token dump.
+function textOf(tokens: { text: string; shared: boolean }[]): string {
+  return tokens.map(t => t.text).join('');
+}
+
+function uniqueWordsOf(tokens: { text: string; shared: boolean }[]): string[] {
+  return tokens.filter(t => !t.shared && t.text.trim()).map(t => t.text);
+}
 
 function makeItem(overrides: Partial<NewsItem> = {}): NewsItem {
   return {
@@ -102,5 +112,58 @@ describe('buildRelatedArticlesIndex', () => {
     expect(index.get('bbc')?.map(item => item.id)).toEqual(['npr']);
     expect(index.get('npr')?.map(item => item.id)).toEqual(['bbc']);
     expect(index.has('other')).toBe(false);
+  });
+});
+
+describe('diffTitleWords', () => {
+  it('marks every word shared for identical titles', () => {
+    const tokens = diffTitleWords('Senate passes climate bill', 'Senate passes climate bill');
+    expect(uniqueWordsOf(tokens)).toEqual([]);
+    expect(textOf(tokens)).toBe('Senate passes climate bill');
+  });
+
+  it('reconstructs the exact original text, including spacing', () => {
+    const tokens = diffTitleWords('Senate passes bill', 'Senate quickly passes a new bill');
+    expect(textOf(tokens)).toBe('Senate quickly passes a new bill');
+  });
+
+  it('marks only the words unique to the second title as unshared', () => {
+    const tokens = diffTitleWords(
+      'Protesters clash with police in downtown rally',
+      'Rioters clash with police in downtown rally'
+    );
+
+    expect(uniqueWordsOf(tokens)).toEqual(['Rioters']);
+  });
+
+  it('marks every word unshared when titles have no overlap', () => {
+    const tokens = diffTitleWords('Senate passes climate bill', 'Local bakery wins award');
+    expect(uniqueWordsOf(tokens)).toEqual(['Local', 'bakery', 'wins', 'award']);
+  });
+
+  it('matches shared words case-insensitively but preserves original casing in the output', () => {
+    const tokens = diffTitleWords('senate PASSES bill', 'Senate passes bill');
+    expect(uniqueWordsOf(tokens)).toEqual([]);
+    expect(textOf(tokens)).toBe('Senate passes bill');
+  });
+
+  it('handles a title longer than the reference without dropping trailing words', () => {
+    const tokens = diffTitleWords('City approves budget', 'City council finally approves the new annual budget unanimously');
+    expect(textOf(tokens)).toBe('City council finally approves the new annual budget unanimously');
+    expect(uniqueWordsOf(tokens)).toEqual(['council', 'finally', 'the', 'new', 'annual', 'unanimously']);
+  });
+
+  it('handles an empty title without throwing', () => {
+    expect(diffTitleWords('', 'Something happened')).toEqual([{ text: 'Something', shared: false }, { text: ' ', shared: false }, { text: 'happened', shared: false }]);
+    expect(diffTitleWords('Something happened', '')).toEqual([]);
+  });
+});
+
+describe('diffWords', () => {
+  it('is the same function as diffTitleWords, reused for arbitrary sentences, not just headlines', () => {
+    expect(diffWords).toBe(diffTitleWords);
+    expect(diffWords('This affects your region.', 'This affects your region and age group.')).toEqual(
+      diffTitleWords('This affects your region.', 'This affects your region and age group.')
+    );
   });
 });

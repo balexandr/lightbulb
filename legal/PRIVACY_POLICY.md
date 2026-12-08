@@ -6,7 +6,7 @@ actual attorney review it — especially the political-preference handling
 below — before publishing or submitting to an app store. Fill in the
 bracketed placeholders before publishing.
 
-Last updated: 2026-09-30 · Effective date: 2026-09-30
+Last updated: 2026-12-08 · Effective date: 2026-12-08
 
 ## Who we are
 
@@ -96,6 +96,29 @@ explicit disclosure, which this section is intended to provide.
 If our AI provider is unavailable, the app falls back to a generic,
 non-personalized canned explanation generated entirely on your device.
 
+## Lightbulb Pro (optional subscription)
+
+Lightbulb is free to download. The news feed, filters, and coverage
+comparison are free. A limited number of AI explanations per day are free;
+**Lightbulb Pro**, an optional subscription, unlocks unlimited AI
+explanations and the daily audio briefing.
+
+Purchases are processed by **Apple (App Store)** or **Google (Google
+Play)** — we never see or store your payment card details. We use
+**RevenueCat** to manage subscriptions. RevenueCat assigns the app a
+random, anonymous identifier (not your name, email, or advertising ID)
+and receives your purchase history from Apple or Google so the app knows
+whether Pro is active. See
+[RevenueCat's privacy policy](https://www.revenuecat.com/privacy).
+
+To enforce the free daily limit, every AI request from the app includes
+that anonymous identifier (on web, a random identifier stored in your
+browser). Our server uses it **only** to count today's free uses (that
+count is stored with the identifier and deleted after 2 days) and to ask
+RevenueCat whether Pro is active. The identifier is never stored together
+with your preferences, never sent to Anthropic, and never used for
+advertising or analytics.
+
 ## News sources
 
 Lightbulb aggregates headlines from public RSS feeds, currently: BBC,
@@ -122,11 +145,13 @@ once.
 As of this writing, Lightbulb:
 
 - Does not show ads or use any advertising SDK
-- Does not have in-app purchases or any paid tier
+- Does not use your purchase or usage data for advertising (the optional
+  Pro subscription is described above)
 - Does not use analytics or tracking SDKs
 - Does not use crash-reporting tools
-- Does not collect device identifiers, advertising IDs, or precise
-  location
+- Does not collect hardware device identifiers, advertising IDs, or
+  precise location (the only identifier is the random, anonymous one
+  described under Lightbulb Pro)
 - Does not sell or share your data with third parties for advertising
 
 If any of this changes (e.g. ads, analytics, or accounts are added

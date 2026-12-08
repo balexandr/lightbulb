@@ -16,7 +16,7 @@ describe('GET /api/flags', () => {
     const response = await GET();
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ redditEnabled: false });
+    expect(await response.json()).toMatchObject({ redditEnabled: false });
   });
 
   it('reads redditEnabled=true from the env var when OAuth compliance is also confirmed', async () => {
@@ -25,7 +25,7 @@ describe('GET /api/flags', () => {
 
     const response = await GET();
 
-    expect(await response.json()).toEqual({ redditEnabled: true });
+    expect(await response.json()).toMatchObject({ redditEnabled: true });
   });
 
   it('treats any non-"true" value as false', async () => {
@@ -34,7 +34,7 @@ describe('GET /api/flags', () => {
 
     const response = await GET();
 
-    expect(await response.json()).toEqual({ redditEnabled: false });
+    expect(await response.json()).toMatchObject({ redditEnabled: false });
   });
 
   it('is case-insensitive', async () => {
@@ -43,7 +43,7 @@ describe('GET /api/flags', () => {
 
     const response = await GET();
 
-    expect(await response.json()).toEqual({ redditEnabled: true });
+    expect(await response.json()).toMatchObject({ redditEnabled: true });
   });
 
   it('stays disabled when FEATURE_REDDIT_ENABLED is true but OAuth compliance is not confirmed (§12.1 guard)', async () => {
@@ -52,7 +52,7 @@ describe('GET /api/flags', () => {
 
     const response = await GET();
 
-    expect(await response.json()).toEqual({ redditEnabled: false });
+    expect(await response.json()).toMatchObject({ redditEnabled: false });
   });
 
   it('stays disabled when OAuth compliance is confirmed but the feature flag itself is off', async () => {
@@ -61,6 +61,44 @@ describe('GET /api/flags', () => {
 
     const response = await GET();
 
-    expect(await response.json()).toEqual({ redditEnabled: false });
+    expect(await response.json()).toMatchObject({ redditEnabled: false });
+  });
+
+  describe('paywall flags', () => {
+    const originalEnabled = process.env.PAYWALL_ENABLED;
+    const originalLimit = process.env.FREE_DAILY_ILLUMINATIONS;
+
+    afterEach(() => {
+      if (originalEnabled === undefined) delete process.env.PAYWALL_ENABLED;
+      else process.env.PAYWALL_ENABLED = originalEnabled;
+      if (originalLimit === undefined) delete process.env.FREE_DAILY_ILLUMINATIONS;
+      else process.env.FREE_DAILY_ILLUMINATIONS = originalLimit;
+    });
+
+    it('ships dark: paywall off with the default free limit when env vars are unset', async () => {
+      delete process.env.PAYWALL_ENABLED;
+      delete process.env.FREE_DAILY_ILLUMINATIONS;
+
+      const response = await GET();
+
+      expect(await response.json()).toMatchObject({ paywallEnabled: false, freeDailyIlluminations: 3 });
+    });
+
+    it('reports the paywall and a custom free limit from env', async () => {
+      process.env.PAYWALL_ENABLED = 'true';
+      process.env.FREE_DAILY_ILLUMINATIONS = '5';
+
+      const response = await GET();
+
+      expect(await response.json()).toMatchObject({ paywallEnabled: true, freeDailyIlluminations: 5 });
+    });
+
+    it('falls back to the default limit for a garbage value', async () => {
+      process.env.FREE_DAILY_ILLUMINATIONS = 'lots';
+
+      const response = await GET();
+
+      expect(await response.json()).toMatchObject({ freeDailyIlluminations: 3 });
+    });
   });
 });

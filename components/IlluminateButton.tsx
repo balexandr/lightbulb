@@ -1,4 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import * as Haptics from 'expo-haptics';
 import { useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text } from 'react-native';
 
@@ -8,12 +9,13 @@ interface IlluminateButtonProps {
   onPress: () => void;
 }
 
-// A hover-only flourish for web/mouse users: the button "lights up"
-// (stronger background) and scales up slightly on hover. No emoji
-// swapping - keep the icon fixed, that kind of cutesy micro-animation
-// reads as generic AI-generated UI. Pressable's onHoverIn/onHoverOut
-// simply never fire without a mouse, so this is inert on iOS/Android - no
-// separate touch-platform branch needed.
+// Two independent feedback channels, not one: onHoverIn/onHoverOut (the
+// "lights up" + scale-up flourish) only fire for web/mouse users and are
+// inert on iOS/Android, so onPressIn/onPressOut + a light haptic cover the
+// touch case specifically - without them, tapping this button (the app's
+// primary action) gave zero visual or tactile response on a real device.
+// No emoji swapping on press - keep the icon fixed, that kind of cutesy
+// micro-animation reads as generic AI-generated UI.
 export function IlluminateButton({ onPress }: IlluminateButtonProps) {
   const [isHovered, setIsHovered] = useState(false);
   const scale = useRef(new Animated.Value(1)).current;
@@ -34,6 +36,11 @@ export function IlluminateButton({ onPress }: IlluminateButtonProps) {
         setIsHovered(false);
         animateTo(1);
       }}
+      onPressIn={() => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        animateTo(0.92);
+      }}
+      onPressOut={() => animateTo(isHovered ? 1.08 : 1)}
       style={[styles.button, isHovered && styles.buttonHovered]}
     >
       <Animated.View style={[styles.row, { transform: [{ scale }] }]}>
@@ -49,11 +56,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: 'rgba(255, 193, 7, 0.15)',
+    backgroundColor: `${AccentColor}26`,
     marginLeft: 8,
   },
   buttonHovered: {
-    backgroundColor: 'rgba(255, 193, 7, 0.35)',
+    backgroundColor: `${AccentColor}59`,
   },
   row: {
     flexDirection: 'row',

@@ -5,7 +5,7 @@ before publishing, especially the liability/disclaimer sections and the
 governing-law placeholder. Fill in the bracketed placeholders before
 publishing.
 
-Last updated: 2026-09-30 · Effective date: 2026-09-30
+Last updated: 2026-12-08 · Effective date: 2026-09-30
 
 ## 1. Acceptance of these terms
 
@@ -67,6 +67,19 @@ The App doesn't require an account. We don't guarantee the App, any
 particular news source, or the Illuminate feature will be available at
 all times — news feeds and the underlying AI provider are third-party
 services outside our control and can be intermittently unavailable.
+
+## 7a. Lightbulb Pro subscriptions
+
+Lightbulb Pro is an optional auto-renewing subscription sold through the
+Apple App Store or Google Play. Price and billing period are shown before
+you buy. Payment is charged to your store account at confirmation of
+purchase. The subscription renews automatically unless cancelled at least
+24 hours before the end of the current period; manage or cancel it in
+your App Store or Google Play account settings. Refunds are handled by
+Apple or Google under their policies. Free-tier limits (such as the number
+of free AI explanations per day) may change. If Pro features are
+temporarily unavailable (see section 7), that does not extend or alter
+your subscription term except as required by law or store policy.
 
 ## 8. Disclaimer of warranties
 

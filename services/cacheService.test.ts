@@ -19,11 +19,11 @@ function makeBucket(overrides: Partial<PreferenceBucket> = {}): PreferenceBucket
 }
 
 function makeFact(): FactLayer {
-  return { summary: 'summary', credibility: 'credibility' };
+  return { summary: 'summary' };
 }
 
 function makeRelevance(): RelevanceLayer {
-  return { why: 'why', impact: 'impact' };
+  return { impact: 'impact' };
 }
 
 describe('CacheService', () => {
@@ -81,9 +81,9 @@ describe('CacheService', () => {
       const left = makeBucket({ stance: 'progressive' });
       const right = makeBucket({ stance: 'conservative' });
 
-      await cacheService.setRelevance(item, left, { why: 'left why', impact: 'left impact' });
+      await cacheService.setRelevance(item, left, { impact: 'left impact' });
 
-      expect(await cacheService.getRelevance(item, left)).toEqual({ why: 'left why', impact: 'left impact' });
+      expect(await cacheService.getRelevance(item, left)).toEqual({ impact: 'left impact' });
       expect(await cacheService.getRelevance(item, right)).toBeNull();
     });
 

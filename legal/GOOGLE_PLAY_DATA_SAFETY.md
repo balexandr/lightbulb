@@ -24,12 +24,12 @@ collected only to personalize the Illuminate feature.
 | Personal info — Address | No | No | — | |
 | Personal info — Phone number | No | No | — | |
 | Personal info — Race and ethnicity | No | No | — | |
-| **Personal info — Political or religious beliefs** | ⚠️ Yes | ⚠️ Yes (Anthropic) | No, optional | User-set political-leaning preference, device-local by default. Sent to Anthropic per-Illuminate-request and transiently appears in our Redis cache key (see PRIVACY_POLICY.md "Caching") - never tied to a user/device identifier. Highest-scrutiny row here too; get real legal/Play-review-experienced eyes on it before submitting. |
+| **Personal info — Political or religious beliefs** | ⚠️ Yes | ⚠️ Yes (Anthropic) | No, optional | User-set political-leaning preference, device-local by default. Sent to Anthropic per-Illuminate-request and transiently appears in our Redis cache key (see PRIVACY_POLICY.md "Caching") - never sent to Anthropic with an identifier and never stored with one. ⚠️ Since Lightbulb Pro, the request to our server also carries the anonymous RevenueCat ID (free-tier metering only, never stored with the bucket) - confirm with a reviewer that this doesn't change the declaration. Highest-scrutiny row here too; get real legal/Play-review-experienced eyes on it before submitting. |
 | Personal info — Sexual orientation | No | No | — | |
 | **Personal info — Other info (age range, gender)** | ⚠️ Yes | ⚠️ Yes (Anthropic) | No, optional | Bucketed age range (e.g. "25-34") and gender (Woman/Man/Non-binary/unset), same path as political leaning above. Google's taxonomy has no dedicated age/gender row as of this writing - confirm "Other info" is still the right bucket in the live form. |
 | **Location — Approximate location** | ⚠️ Yes | ⚠️ Yes (Anthropic) | No, optional | §17.4: user-set broad region (e.g. "northeast," "philadelphia"), never device GPS. Confirm whether Google's "Approximate location" is meant for this self-reported case or only device-sensor location before relying on this row. |
 | Location — Precise location | No | No | — | Never requested, never collected |
-| Financial info | No | No | — | No payments, no IAP |
+| **Financial info — Purchase history** | ⚠️ Yes | ⚠️ Yes (RevenueCat, as processor) | Required to use Pro | Lightbulb Pro subscription via Google Play Billing + RevenueCat. Google processes payment; we never receive card details. Check RevenueCat's current Data safety guidance and mirror it. |
 | Health and fitness | No | No | — | |
 | Messages | No | No | — | |
 | Photos and videos | No | No | — | |
@@ -46,7 +46,7 @@ collected only to personalize the Illuminate feature.
 | App info and performance — Crash logs | No | No | — | No crash-reporting tool integrated as of this writing |
 | App info and performance — Diagnostics | No | No | — | |
 | App info and performance — Other performance data | No | No | — | |
-| Device or other IDs | No | No | — | No device/advertising ID collected |
+| **Device or other IDs** | ⚠️ Yes | ⚠️ Yes (RevenueCat, as processor) | Required for AI features | RevenueCat's random anonymous app user ID, sent with each AI request (free-tier metering, Pro checks). Not the advertising ID or a hardware ID. Never sent to Anthropic, never stored with preferences. |
 
 ## Data security practices section (separate from the table above)
 

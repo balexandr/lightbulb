@@ -7,7 +7,8 @@ describe('PrivacyPolicyScreen', () => {
     render(<PrivacyPolicyScreen />);
 
     expect(screen.getByText('Privacy Policy')).toBeTruthy();
-    expect(screen.getByText(/Anthropic/)).toBeTruthy();
+    expect(screen.getAllByText(/Anthropic/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/RevenueCat/)).toBeTruthy();
     expect(screen.getByText(/Upstash/)).toBeTruthy();
   });
 });

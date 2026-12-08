@@ -10,7 +10,7 @@ export default function TermsOfServiceScreen() {
     <ThemedView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <ThemedText type="title" style={styles.title}>Terms of Service</ThemedText>
-        <ThemedText style={styles.meta}>Last updated: 2026-09-30</ThemedText>
+        <ThemedText style={styles.meta}>Last updated: 2026-12-08</ThemedText>
 
         <ThemedText style={styles.paragraph}>
           By using Lightbulb (the &quot;App&quot;), you agree to these terms. If you don&apos;t
@@ -52,6 +52,15 @@ export default function TermsOfServiceScreen() {
           We don&apos;t guarantee the App, any particular news source, or the Illuminate feature
           will be available at all times — news feeds and the underlying AI provider are
           third-party services outside our control.
+        </ThemedText>
+
+        <ThemedText type="subtitle" style={styles.heading}>Lightbulb Pro subscriptions</ThemedText>
+        <ThemedText style={styles.paragraph}>
+          Lightbulb Pro is an optional auto-renewing subscription sold through the Apple App Store or
+          Google Play. Price and billing period are shown before you buy, and payment is charged to
+          your store account when you confirm. It renews automatically unless cancelled at least 24
+          hours before the current period ends — manage or cancel it in your store account settings.
+          Refunds are handled by Apple or Google under their policies. Free-tier limits may change.
         </ThemedText>
 
         <ThemedText type="subtitle" style={styles.heading}>Disclaimer &amp; limitation of liability</ThemedText>

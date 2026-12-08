@@ -1,7 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Speech from 'expo-speech';
 import { ComponentProps, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Linking, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Linking, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArticleImage } from '@/components/ArticleImage';
@@ -9,11 +9,13 @@ import { CoverageComparisonModal } from '@/components/CoverageComparisonModal';
 import { FilterMenu } from '@/components/FilterMenu';
 import { IlluminateButton } from '@/components/IlluminateButton';
 import { IlluminateModal } from '@/components/IlluminateModal';
+import { PaywallModal } from '@/components/PaywallModal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DISABLED_BY_DEFAULT_SOURCES, LEAN_LABELS, RSS_FEEDS } from '@/constants/newsConfig';
-import { AccentColor, Colors } from '@/constants/theme';
+import { AccentColor, Colors, Divider, Fonts } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useProStatus } from '@/hooks/use-pro-status';
 import { aiService } from '@/services/aiService';
 import { briefingService } from '@/services/briefingService';
 import { cacheService } from '@/services/cacheService';
@@ -26,6 +28,7 @@ import { AIExplanation, NewsItem } from '@/types/news';
 import { applyEngagementRanking } from '@/utils/engagementRanking';
 import { formatCount } from '@/utils/formatCount';
 import { logger } from '@/utils/logger';
+import { isPaywallError, PaywallReason } from '@/utils/paywallError';
 import { formatRelativeTime } from '@/utils/relativeTime';
 import { computeRelevanceTeaser } from '@/utils/relevanceTeaser';
 import { buildRelatedArticlesIndex } from '@/utils/storyClustering';
@@ -49,6 +52,11 @@ const BRIEFING_ICON: Record<BriefingState, MaterialIconName> = {
   speaking: 'stop',
   error: 'warning',
 };
+
+// iOS can't present a modal while another is still animating closed, so
+// opening the paywall straight after dismissing the Illuminate sheet
+// would silently do nothing there. Other platforms don't need the wait.
+const MODAL_HANDOFF_DELAY_MS = Platform.OS === 'ios' ? 450 : 0;
 
 const BRIEFING_LABEL: Record<BriefingState, string> = {
   idle: 'Listen to your daily briefing',
@@ -79,6 +87,11 @@ export default function HomeScreen() {
   const [comparisonVisible, setComparisonVisible] = useState(false);
 
   const [briefingState, setBriefingState] = useState<BriefingState>('idle');
+
+  const [paywallVisible, setPaywallVisible] = useState(false);
+  const [paywallReason, setPaywallReason] = useState<PaywallReason | null>(null);
+  const proStatus = useProStatus();
+  const briefingIsProOnly = proStatus.paywallEnabled && !proStatus.isPro;
 
   const [engagementScores, setEngagementScores] = useState<Record<string, number>>({});
   // When the currently-open explanation actually became visible (loading
@@ -356,10 +369,26 @@ export default function HomeScreen() {
       // toward "read fully" (§18.2).
       explanationReadyAt.current = Date.now();
     } catch (error) {
+      if (isPaywallError(error)) {
+        handleCloseModal();
+        setTimeout(() => openPaywall(error.reason), MODAL_HANDOFF_DELAY_MS);
+        return;
+      }
       logger.error('Error getting AI explanation:', error);
     } finally {
       setIlluminateLoading(false);
     }
+  };
+
+  const openPaywall = (reason: PaywallReason | null) => {
+    setPaywallReason(reason);
+    setPaywallVisible(true);
+  };
+
+  const handleProUnlocked = () => {
+    proStatus.setIsPro(true);
+    setPaywallVisible(false);
+    setPaywallReason(null);
   };
 
   const handleCloseModal = () => {
@@ -418,6 +447,11 @@ export default function HomeScreen() {
     if (briefingState === 'loading') {
       return;
     }
+    // Skip the round trip when we already know the server will say no.
+    if (briefingIsProOnly) {
+      openPaywall('pro_feature');
+      return;
+    }
 
     setBriefingState('loading');
     try {
@@ -436,6 +470,11 @@ export default function HomeScreen() {
         },
       });
     } catch (error) {
+      if (isPaywallError(error)) {
+        setBriefingState('idle');
+        openPaywall(error.reason);
+        return;
+      }
       logger.error('Error generating briefing:', error);
       setBriefingState('error');
     }
@@ -496,7 +535,10 @@ export default function HomeScreen() {
         >
           <View style={styles.briefingRow}>
             <MaterialIcons name={BRIEFING_ICON[briefingState]} size={16} color={AccentColor} />
-            <Text style={styles.briefingText}>{BRIEFING_LABEL[briefingState]}</Text>
+            <Text style={styles.briefingText}>
+              {BRIEFING_LABEL[briefingState]}
+              {briefingIsProOnly && briefingState === 'idle' ? ' · Pro' : ''}
+            </Text>
           </View>
         </TouchableOpacity>
       )}
@@ -516,7 +558,6 @@ export default function HomeScreen() {
             <ThemedView style={styles.card}>
               <TouchableOpacity onPress={() => handleOpenArticle(item)}>
                 <ThemedText
-                  type="defaultSemiBold"
                   numberOfLines={3}
                   style={[styles.titleLink, isLead && styles.leadTitle]}
                 >
@@ -565,11 +606,22 @@ export default function HomeScreen() {
         visible={modalVisible}
         onClose={handleCloseModal}
         title={selectedItem?.title || ''}
+        sourceName={selectedItem?.source.name}
+        url={selectedItem?.url}
         loading={illuminateLoading}
         fromCache={fromCache}
         explanation={explanation ?? undefined}
         bucket={explanationBucket ?? undefined}
         onFlag={handleFlag}
+        onPeekLens={selectedItem ? (lensBucket) => aiService.peekRelevance(selectedItem, lensBucket) : undefined}
+      />
+
+      <PaywallModal
+        visible={paywallVisible}
+        onClose={() => setPaywallVisible(false)}
+        onProUnlocked={handleProUnlocked}
+        reason={paywallReason}
+        freeDailyLimit={proStatus.freeDailyLimit}
       />
 
       <FilterMenu
@@ -611,7 +663,7 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingBottom: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(128, 128, 128, 0.2)',
+    borderBottomColor: Divider,
   },
   hamburgerButton: {
     padding: 8,
@@ -630,7 +682,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 193, 7, 0.12)',
+    backgroundColor: `${AccentColor}1F`,
   },
   briefingRow: {
     flexDirection: 'row',
@@ -677,11 +729,15 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
   },
   titleLink: {
+    fontFamily: Fonts.serif,
+    fontSize: 17,
+    fontWeight: '700',
+    lineHeight: 23,
     marginBottom: 4,
   },
   leadTitle: {
-    fontSize: 20,
-    lineHeight: 26,
+    fontSize: 22,
+    lineHeight: 28,
   },
   metadata: {
     flexDirection: 'row',
@@ -714,7 +770,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 12,
-    backgroundColor: 'rgba(255, 193, 7, 0.15)',
+    backgroundColor: `${AccentColor}26`,
   },
   teaserText: {
     fontSize: 11,
@@ -738,7 +794,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(128, 128, 128, 0.2)',
+    borderTopColor: Divider,
   },
   rowWithGap: {
     flexDirection: 'row',

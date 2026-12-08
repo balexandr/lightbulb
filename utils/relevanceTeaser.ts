@@ -1,6 +1,7 @@
-import { REGION_LABELS, RSS_FEEDS } from '@/constants/newsConfig';
+import { REGION_LABELS } from '@/constants/newsConfig';
 import { AgeBucket, PreferenceBucket } from '@/services/preferencesService';
 import { NewsItem } from '@/types/news';
+import { findFeedConfig } from '@/utils/sourceTrust';
 
 // §17.1: a cheap, rule-based "should I even care" signal shown on every
 // card, before the reader taps Illuminate. Deliberately NOT an AI call -
@@ -46,7 +47,7 @@ function matchesRegion(item: NewsItem, bucket: PreferenceBucket): RelevanceTease
     return null;
   }
 
-  const sourceConfig = RSS_FEEDS.find(feed => feed.name === item.source.name);
+  const sourceConfig = findFeedConfig(item.source.name);
   if (sourceConfig?.localRegion !== bucket.region) {
     return null;
   }

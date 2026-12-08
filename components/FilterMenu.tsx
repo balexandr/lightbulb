@@ -1,33 +1,15 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import * as Haptics from 'expo-haptics';
 import React from 'react';
 import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { OutletType, REGION_LABELS, RSS_FEEDS, SourceTrustInfo } from '@/constants/newsConfig';
-import { AccentColor, Colors } from '@/constants/theme';
+import { REGION_LABELS } from '@/constants/newsConfig';
+import { AccentColor, Colors, Divider, SecondaryActionColor } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { RegionBucket } from '@/services/preferencesService';
+import { describeSourceTrust, findFeedConfig } from '@/utils/sourceTrust';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
-
-const OUTLET_TYPE_LABELS: Record<OutletType, string> = {
-  'public-broadcaster': 'Public broadcaster',
-  'newspaper': 'Newspaper',
-  'digital-native': 'Digital-native outlet',
-  'link-aggregator': 'Link aggregator',
-};
-
-// §17.2: three factual signals, not a rolled-up score - see
-// constants/newsConfig.ts for why and the per-source data.
-function describeTrust(trust: SourceTrustInfo): string {
-  if (trust.outletType === 'link-aggregator') {
-    return `${OUTLET_TYPE_LABELS[trust.outletType]} · aggregates links, no editorial process of its own`;
-  }
-
-  const parts = [OUTLET_TYPE_LABELS[trust.outletType]];
-  parts.push(trust.hasCorrectionsPolicy ? 'corrections policy' : 'no published corrections policy');
-  parts.push(trust.bylineTransparency ? 'bylined' : 'not consistently bylined');
-  return parts.join(' · ');
-}
 
 interface FilterMenuProps {
   visible: boolean;
@@ -58,31 +40,33 @@ export function FilterMenu({
   readerRegion,
 }: FilterMenuProps) {
   const colorScheme = useColorScheme() ?? 'light';
-  const isDark = colorScheme === 'dark';
 
   // §17.4: sources tagged with a localRegion get their own section instead
   // of blending into the national outlet list.
   const localSources = rssSources.filter(source => {
-    const localRegion = RSS_FEEDS.find(feed => feed.name === source)?.localRegion;
+    const localRegion = findFeedConfig(source)?.localRegion;
     return localRegion && localRegion === readerRegion;
   });
   // A source tagged for a *different* city than the reader's own region
   // is neither national nor "the reader's local" - it's simply not shown,
   // rather than either bucket.
-  const nationalSources = rssSources.filter(source => !RSS_FEEDS.find(feed => feed.name === source)?.localRegion);
+  const nationalSources = rssSources.filter(source => !findFeedConfig(source)?.localRegion);
 
   const renderSourceRow = (source: string) => {
-    const trust = RSS_FEEDS.find(feed => feed.name === source)?.trust;
+    const trust = findFeedConfig(source)?.trust;
     return (
       <TouchableOpacity
         key={source}
         style={styles.sourceItem}
-        onPress={() => onToggleSource(source)}
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          onToggleSource(source);
+        }}
       >
         <View style={[
           styles.checkbox,
           selectedSources.has(source) && styles.checkboxSelected,
-          { borderColor: isDark ? '#666' : '#ccc' }
+          { borderColor: Colors[colorScheme].border }
         ]}>
           {selectedSources.has(source) && (
             <MaterialIcons name="check" size={16} color="#FFFFFF" />
@@ -91,7 +75,7 @@ export function FilterMenu({
         <View style={styles.sourceTextContainer}>
           <ThemedText style={styles.sourceName}>{source}</ThemedText>
           {trust && (
-            <ThemedText style={styles.sourceTrust}>{describeTrust(trust)}</ThemedText>
+            <ThemedText style={styles.sourceTrust}>{describeSourceTrust(trust)}</ThemedText>
           )}
         </View>
       </TouchableOpacity>
@@ -187,12 +171,15 @@ export function FilterMenu({
                   <TouchableOpacity
                     key={source}
                     style={styles.sourceItem}
-                    onPress={() => onToggleSource(source)}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      onToggleSource(source);
+                    }}
                   >
                     <View style={[
                       styles.checkbox,
                       selectedSources.has(source) && styles.checkboxSelected,
-                      { borderColor: isDark ? '#666' : '#ccc' }
+                      { borderColor: Colors[colorScheme].border }
                     ]}>
                       {selectedSources.has(source) && (
                         <MaterialIcons name="check" size={16} color="#FFFFFF" />
@@ -245,7 +232,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(128, 128, 128, 0.2)',
+    borderBottomColor: Divider,
   },
   closeButton: {
     padding: 8,
@@ -271,7 +258,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   clearAllButton: {
-    backgroundColor: '#6B7280',
+    backgroundColor: SecondaryActionColor,
   },
   clearAllButtonText: {
     color: '#FFFFFF',

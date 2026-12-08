@@ -3,13 +3,16 @@ import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 
+import { PaywallModal } from '@/components/PaywallModal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Region } from '@/constants/newsConfig';
-import { Colors } from '@/constants/theme';
+import { AccentColor, Colors, SurfaceSubtle } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useProStatus } from '@/hooks/use-pro-status';
 import { crossLeanService } from '@/services/crossLeanService';
 import { notificationService } from '@/services/notificationService';
+import { purchasesService } from '@/services/purchasesService';
 import { AgeRange, GenderIdentity, preferencesService, UserPreferences } from '@/services/preferencesService';
 
 type PoliticalStandpoint = NonNullable<UserPreferences['politicalStandpoint']>;
@@ -20,6 +23,9 @@ export default function ExploreScreen() {
   const [dailyDigestEnabled, setDailyDigestEnabled] = useState(false);
   const [digestPermissionDenied, setDigestPermissionDenied] = useState(false);
   const colorScheme = useColorScheme() ?? 'light';
+  const proStatus = useProStatus();
+  const [paywallVisible, setPaywallVisible] = useState(false);
+  const [restoreMessage, setRestoreMessage] = useState<string | null>(null);
 
   useEffect(() => {
     loadPreferences();
@@ -132,6 +138,22 @@ export default function ExploreScreen() {
     { value: 'west', label: 'West (other)' },
     { value: 'outside-us', label: 'Outside the U.S.' },
   ];
+
+  const handleRestore = async () => {
+    setRestoreMessage(null);
+    try {
+      const restored = await purchasesService.restore();
+      proStatus.setIsPro(restored);
+      setRestoreMessage(restored ? 'Lightbulb Pro restored.' : 'No previous purchase found for this store account.');
+    } catch {
+      setRestoreMessage('Restore failed. Check your connection and try again.');
+    }
+  };
+
+  const handleProUnlocked = () => {
+    proStatus.setIsPro(true);
+    setPaywallVisible(false);
+  };
 
   return (
     <ThemedView style={styles.container}>
@@ -397,6 +419,38 @@ export default function ExploreScreen() {
           )}
         </ThemedView>
 
+        {(proStatus.paywallEnabled || proStatus.isPro) && (
+          <ThemedView style={styles.section}>
+            <ThemedText type="subtitle" style={styles.sectionTitle}>
+              Lightbulb Pro
+            </ThemedText>
+            {proStatus.isPro ? (
+              <View style={styles.proRow}>
+                <MaterialIcons name="check-circle" size={18} color={AccentColor} />
+                <ThemedText style={styles.proStatusText}>
+                  Pro is active - unlimited AI explanations and the daily briefing.
+                </ThemedText>
+              </View>
+            ) : (
+              <>
+                <ThemedText style={styles.sectionDescription}>
+                  Free includes {proStatus.freeDailyLimit} AI explanations a day. Pro unlocks unlimited
+                  explanations and your daily audio briefing.
+                </ThemedText>
+                <TouchableOpacity style={styles.proButton} onPress={() => setPaywallVisible(true)}>
+                  <Text style={styles.proButtonText}>See Pro plans</Text>
+                </TouchableOpacity>
+              </>
+            )}
+            {proStatus.storeAvailable && (
+              <TouchableOpacity onPress={handleRestore} style={styles.legalLink}>
+                <ThemedText style={styles.legalLinkText}>Restore Purchases</ThemedText>
+              </TouchableOpacity>
+            )}
+            {restoreMessage && <ThemedText style={styles.unavailableText}>{restoreMessage}</ThemedText>}
+          </ThemedView>
+        )}
+
         <ThemedView style={styles.section}>
           <ThemedText type="subtitle" style={styles.sectionTitle}>
             Coming Soon
@@ -419,6 +473,13 @@ export default function ExploreScreen() {
           </Link>
         </ThemedView>
       </ScrollView>
+
+      <PaywallModal
+        visible={paywallVisible}
+        onClose={() => setPaywallVisible(false)}
+        onProUnlocked={handleProUnlocked}
+        freeDailyLimit={proStatus.freeDailyLimit}
+      />
     </ThemedView>
   );
 }
@@ -536,7 +597,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     padding: 16,
     borderRadius: 12,
-    backgroundColor: 'rgba(128, 128, 128, 0.08)',
+    backgroundColor: SurfaceSubtle,
   },
   crossLeanText: {
     fontSize: 13,
@@ -550,6 +611,28 @@ const styles = StyleSheet.create({
   },
   legalLink: {
     paddingVertical: 12,
+  },
+  proRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  proStatusText: {
+    fontSize: 14,
+    flex: 1,
+    lineHeight: 20,
+  },
+  proButton: {
+    backgroundColor: AccentColor,
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  proButtonText: {
+    // Dark on amber - white on #F59E0B fails contrast (~2:1).
+    color: '#11181C',
+    fontSize: 16,
+    fontWeight: '600',
   },
   legalLinkText: {
     fontSize: 15,

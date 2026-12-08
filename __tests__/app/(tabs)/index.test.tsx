@@ -181,9 +181,7 @@ describe('HomeScreen', () => {
     mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
     mockAiService.explainNews.mockResolvedValue({
       summary: 'The summary.',
-      why: 'The why.',
       impact: 'The impact.',
-      credibility: 'The credibility.',
     });
 
     render(<HomeScreen />);
@@ -200,9 +198,7 @@ describe('HomeScreen', () => {
     mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
     mockAiService.explainNews.mockResolvedValue({
       summary: 'The summary.',
-      why: 'The why.',
       impact: 'The impact.',
-      credibility: 'The credibility.',
     });
 
     render(<HomeScreen />);
@@ -219,9 +215,7 @@ describe('HomeScreen', () => {
       mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
       mockAiService.explainNews.mockResolvedValue({
         summary: 'The summary.',
-        why: 'The why.',
         impact: 'The impact.',
-        credibility: 'The credibility.',
       });
 
       Date.now = () => 1_000_000;
@@ -245,9 +239,7 @@ describe('HomeScreen', () => {
       mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
       mockAiService.explainNews.mockResolvedValue({
         summary: 'The summary.',
-        why: 'The why.',
         impact: 'The impact.',
-        credibility: 'The credibility.',
       });
 
       Date.now = () => 1_000_000;

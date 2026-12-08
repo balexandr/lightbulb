@@ -3,6 +3,7 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 
 import { PreferenceBucket } from '@/services/preferencesService';
+import { checkProAccess } from '@/utils/aiAccess';
 import { getClientIp } from '@/utils/clientIp';
 import { RateLimiter } from '@/utils/rateLimiter';
 import { createSharedCache } from '@/utils/sharedCache';
@@ -111,6 +112,13 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (items.length > MAX_ITEMS) {
     return Response.json({ error: `items is limited to ${MAX_ITEMS} stories per briefing.` }, { status: 400 });
+  }
+
+  // Pro-only once PAYWALL_ENABLED is on (see utils/aiAccess.ts). Checked
+  // after validation so malformed requests never cost a RevenueCat lookup.
+  const access = await checkProAccess(request);
+  if (!access.allowed) {
+    return access.response;
   }
 
   const bucket: PreferenceBucket = body.bucket ?? { age: 'unspecified', stance: 'unspecified', region: 'unspecified', gender: 'unspecified' };

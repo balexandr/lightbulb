@@ -15,6 +15,10 @@ export interface SourceTrustInfo {
   bylineTransparency: boolean;
 }
 
+// Display logic for this checklist (describeSourceTrust) lives in
+// utils/sourceTrust.ts, not here - this file is data/types only, same split
+// RSS_FEEDS/REGION_LABELS already have with utils/relevanceTeaser.ts.
+
 // A coarse, self-assessed general characterization - not a scientific
 // rating, and individual articles from any outlet can cut against its
 // general lean. Two consumers: §17.7 (detecting when a reader opens a

@@ -22,8 +22,8 @@ jest.mock('@anthropic-ai/sdk', () => {
 // anyway; this just keeps the real (ESM) package out of the test run.
 jest.mock('@upstash/redis', () => ({ Redis: jest.fn() }));
 
-const fact = { summary: 'summary', credibility: 'credibility' };
-const relevance = { why: 'why', impact: 'impact' };
+const fact = { summary: 'summary' };
+const relevance = { impact: 'impact' };
 
 // Each call gets its own IP by default so tests don't share a rate-limit
 // bucket, and each item gets its own title so tests don't share a shared
@@ -227,6 +227,16 @@ describe('POST /api/illuminate', () => {
     expect(relevanceCallArgs.system).toMatch(/never state or imply what opinion/i);
   });
 
+  it('instructs the model to frame a non-match as neutral, not manufacture relevance', async () => {
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+    mockParse.mockResolvedValueOnce({ parsed_output: fact }).mockResolvedValueOnce({ parsed_output: relevance });
+
+    await POST(makeRequest({ item: makeItem() }));
+
+    const relevanceCallArgs = mockParse.mock.calls[1][0];
+    expect(relevanceCallArgs.system).toMatch(/neutral non-match/i);
+  });
+
   it('returns 502 when the fact response is malformed', async () => {
     process.env.ANTHROPIC_API_KEY = 'test-key';
     mockParse.mockResolvedValueOnce({ parsed_output: null });
@@ -261,6 +271,72 @@ describe('POST /api/illuminate', () => {
 
     const response = await POST(makeRequest({ item: makeItem() }));
     expect(response.status).toBe(502);
+  });
+
+  describe('relevanceLookupOnly (§19.1 - must never call Claude)', () => {
+    it('returns a null relevance without calling Claude on a cache miss, and does not require factSummary', async () => {
+      process.env.ANTHROPIC_API_KEY = 'test-key';
+
+      const response = await POST(
+        makeRequest({
+          item: makeItem(),
+          needFact: false,
+          needRelevance: true,
+          relevanceLookupOnly: true,
+          bucket: { age: '25-34', stance: 'progressive', region: 'unspecified' },
+        })
+      );
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ relevance: null });
+      expect(mockParse).not.toHaveBeenCalled();
+    });
+
+    it('returns the cached relevance without calling Claude again on a lookup after a real generation', async () => {
+      process.env.ANTHROPIC_API_KEY = 'test-key';
+      const item = makeItem();
+      const bucket = { age: '25-34', stance: 'progressive', region: 'unspecified' };
+
+      mockParse.mockResolvedValueOnce({ parsed_output: fact }).mockResolvedValueOnce({ parsed_output: relevance });
+      await POST(makeRequest({ item, bucket }));
+      expect(mockParse).toHaveBeenCalledTimes(2);
+
+      const lookupResponse = await POST(
+        makeRequest({ item, needFact: false, needRelevance: true, relevanceLookupOnly: true, bucket })
+      );
+
+      expect(await lookupResponse.json()).toEqual({ relevance });
+      // Still 2 - the lookup was satisfied entirely from cache.
+      expect(mockParse).toHaveBeenCalledTimes(2);
+    });
+
+    it('never calls Claude even when the caller omits needFact (defaults to true everywhere else)', async () => {
+      process.env.ANTHROPIC_API_KEY = 'test-key';
+
+      const response = await POST(
+        makeRequest({ item: makeItem(), needRelevance: true, relevanceLookupOnly: true })
+      );
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ relevance: null });
+      expect(mockParse).not.toHaveBeenCalled();
+    });
+
+    it('never calls Claude even across 20 identical lookup-only misses', async () => {
+      process.env.ANTHROPIC_API_KEY = 'test-key';
+      const item = makeItem();
+
+      // Each makeRequest() call defaults to its own IP (see ipCounter
+      // above), so this loop never approaches the 20-req/min rate limiter -
+      // it's purely exercising "does a miss ever fall through to Claude."
+      for (let i = 0; i < 20; i++) {
+        await POST(
+          makeRequest({ item, needFact: false, needRelevance: true, relevanceLookupOnly: true })
+        );
+      }
+
+      expect(mockParse).not.toHaveBeenCalled();
+    });
   });
 
   it('rate-limits a single IP after 20 requests within a minute, independent of other IPs', async () => {

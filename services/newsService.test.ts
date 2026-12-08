@@ -4,6 +4,7 @@ import axios from 'axios';
 import { featureFlagsService } from './featureFlagsService';
 import { deduplicatePosts, filterPosts, NewsService, sortPosts } from './newsService';
 import { RSS_FEEDS } from '@/constants/newsConfig';
+import { DEFAULT_FEATURE_FLAGS } from '@/types/featureFlags';
 import { NewsItem } from '@/types/news';
 
 jest.mock('axios');
@@ -89,7 +90,7 @@ describe('NewsService Reddit gating', () => {
   });
 
   it('does not fetch Reddit when the feature flag is off', async () => {
-    mockedFlags.getFlags.mockResolvedValue({ redditEnabled: false });
+    mockedFlags.getFlags.mockResolvedValue({ ...DEFAULT_FEATURE_FLAGS, redditEnabled: false });
 
     await newsService.fetchAllNews();
 
@@ -98,7 +99,7 @@ describe('NewsService Reddit gating', () => {
   });
 
   it('fetches Reddit when the feature flag is on', async () => {
-    mockedFlags.getFlags.mockResolvedValue({ redditEnabled: true });
+    mockedFlags.getFlags.mockResolvedValue({ ...DEFAULT_FEATURE_FLAGS, redditEnabled: true });
 
     await newsService.fetchAllNews();
 
@@ -114,7 +115,7 @@ describe('NewsService proxy retry', () => {
     await AsyncStorage.clear();
     jest.clearAllMocks();
     newsService = new NewsService();
-    mockedFlags.getFlags.mockResolvedValue({ redditEnabled: false });
+    mockedFlags.getFlags.mockResolvedValue({ ...DEFAULT_FEATURE_FLAGS, redditEnabled: false });
   });
 
   it('recovers a feed that fails once but succeeds on retry (transient proxy blip)', async () => {
@@ -148,7 +149,7 @@ describe('NewsService caching', () => {
     await AsyncStorage.clear();
     jest.clearAllMocks();
     newsService = new NewsService();
-    mockedFlags.getFlags.mockResolvedValue({ redditEnabled: false });
+    mockedFlags.getFlags.mockResolvedValue({ ...DEFAULT_FEATURE_FLAGS, redditEnabled: false });
   });
 
   it('does not cache a totally empty result, so the next load retries instead of staying empty', async () => {
@@ -180,7 +181,7 @@ describe('NewsService progressive loading', () => {
     await AsyncStorage.clear();
     jest.clearAllMocks();
     newsService = new NewsService();
-    mockedFlags.getFlags.mockResolvedValue({ redditEnabled: false });
+    mockedFlags.getFlags.mockResolvedValue({ ...DEFAULT_FEATURE_FLAGS, redditEnabled: false });
   });
 
   function rssXmlFor(title: string): string {

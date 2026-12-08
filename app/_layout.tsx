@@ -6,6 +6,7 @@ import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { cacheService } from '@/services/cacheService';
+import { purchasesService } from '@/services/purchasesService';
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -16,6 +17,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     cacheService.clearExpiredCache();
+    // Configure RevenueCat at launch so renewals/expiries sync early. No-op
+    // on web or when no EXPO_PUBLIC_REVENUECAT_* key is set.
+    purchasesService.init();
   }, []);
 
   return (

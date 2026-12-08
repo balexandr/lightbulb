@@ -89,8 +89,7 @@ async function main() {
     });
 
     console.log(`\nFACT (should read the same regardless of who asks):`);
-    console.log(`  summary:     ${fact.summary}`);
-    console.log(`  credibility: ${fact.credibility}`);
+    console.log(`  summary: ${fact.summary}`);
 
     for (const bucket of BUCKETS) {
       const { relevance } = await illuminate({
@@ -102,10 +101,9 @@ async function main() {
       });
 
       console.log(`\n  --- bucket: ${bucket.label} ---`);
-      console.log(`  why:    ${relevance.why}`);
       console.log(`  impact: ${relevance.impact}`);
 
-      const flags = [...flagPersuasion(relevance.why), ...flagPersuasion(relevance.impact)];
+      const flags = flagPersuasion(relevance.impact);
       if (flags.length > 0) {
         flaggedCount += 1;
         console.log(`  ⚠️  TRIPWIRE MATCHED: ${flags.join(', ')} - read this one closely.`);

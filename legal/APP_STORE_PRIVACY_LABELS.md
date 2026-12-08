@@ -26,15 +26,15 @@ under Apple's actual definitions before you rely on it.
 |---|---|---|---|
 | Contact Info (name, email, phone, address) | No | — | No account, no forms collecting this |
 | Health & Fitness | No | — | |
-| Financial Info | No | — | No payments, no IAP |
+| Financial Info | No | — | Apple processes payment; we never receive card details |
 | Location (precise or coarse) | ⚠️ Yes (coarse only) | Likely "Not Linked to You" | §17.4: user-set broad region (e.g. "northeast," "philadelphia"), never city/zip/device GPS. Same path as age range below - bucketed, device-local by default, sent per-request to Anthropic and transiently in our cache key. Confirm whether Apple's "Location" category is meant for this coarse, self-reported case or only device-sensor location before relying on this row. |
-| **Sensitive Info — Political opinion** | ⚠️ Yes | Likely "Not Linked to You" | User-set, device-local by default; bucketed value is sent to Anthropic per-request and transiently appears in our Redis cache key (see PRIVACY_POLICY.md "Caching") — but never tied to a user/device identifier anywhere in that path. This is the highest-scrutiny row; get real legal/App-Review-experienced eyes on it before submitting. |
+| **Sensitive Info — Political opinion** | ⚠️ Yes | Likely "Not Linked to You" | User-set, device-local by default; bucketed value is sent to Anthropic per-request and transiently appears in our Redis cache key (see PRIVACY_POLICY.md "Caching") — never sent to Anthropic with any identifier, and never stored with one. ⚠️ Since Lightbulb Pro, the request *to our server* carries the anonymous RevenueCat ID alongside the bucket (for free-tier metering); the server uses the ID only for the quota counter and never logs or stores the two together. Whether "Not Linked to You" still holds when both arrive in one request is exactly the question to put to a reviewer. This is the highest-scrutiny row; get real legal/App-Review-experienced eyes on it before submitting. |
 | Contacts (address book) | No | — | Not accessed |
 | User Content (photos, videos, messages, etc.) | No | — | No user-generated content in the app |
 | Browsing History | No | — | We don't track which articles you open across sessions |
 | Search History | No | — | No in-app search feature currently |
-| Identifiers (user ID, device ID) | No | — | No accounts, no device/advertising ID collected |
-| Purchases | No | — | No IAP |
+| **Identifiers — User ID** | ⚠️ Yes | Likely "Linked to You", purpose App Functionality | Added with Lightbulb Pro: RevenueCat's random anonymous app user ID, sent with each AI request for free-tier metering and Pro checks, and to RevenueCat. Not a device/advertising ID. It is tied to purchase history, so treat it as linked. No tracking. |
+| **Purchases — Purchase History** | ⚠️ Yes | Likely "Linked to You", purpose App Functionality | Lightbulb Pro subscription, via Apple IAP + RevenueCat. Check RevenueCat's current App Store privacy guidance for exactly what its SDK collects (it publishes one) and mirror it here. |
 | Usage Data (product interaction, ad data) | No | — | No analytics SDK integrated as of this writing |
 | Diagnostics (crash/performance data) | No | — | No crash reporting SDK integrated as of this writing |
 | **Other Data — Age range** | ⚠️ Yes | Likely "Not Linked to You" | Same path as political opinion: bucketed (e.g. "25-34"), device-local by default, sent per-request to Anthropic and transiently in our cache key. Not Apple's typical "Sensitive Info" bucket, but still real data leaving the device — probably belongs under "Other Data," confirm the exact sub-type when filling out App Store Connect. |

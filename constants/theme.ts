@@ -8,9 +8,35 @@ import { Platform } from 'react-native';
 const tintColorLight = '#0a7ea4';
 const tintColorDark = '#fff';
 
-// Shared brand accent for buttons/badges (Illuminate, filter chips).
+// Shared brand accent for buttons/badges (Illuminate, filter chips) and the
+// Illuminate modal's personalized "How Does This Affect You?" section -
+// the one color that specifically means "this is tailored to you."
 // Same value in light and dark mode.
 export const AccentColor = '#F59E0B';
+// A small categorical palette for the Illuminate modal's other info
+// sections, so each reads as its own thing instead of every section
+// reaching for the same amber. Deliberately NOT tied to source lean/stance
+// in any way (lean stays text-only per LEAN_LABELS, never color-coded) -
+// these three only distinguish "what kind of information is this,"
+// matching the lean-color-coding ban's reasoning, not its subject matter.
+export const FactColor = '#3B82F6'; // the plain factual summary layer
+export const TrustColor = '#14B8A6'; // the source trust checklist
+export const TransparencyColor = '#8B5CF6'; // the "show your work" box
+// Cache badge, flag-destructive, and secondary-action colors - same value
+// in both modes (like AccentColor above), pulled out of the half-dozen
+// places each was previously copy-pasted as a raw hex literal.
+export const SuccessColor = '#4CAF50';
+export const DestructiveColor = '#E53935';
+export const SecondaryActionColor = '#6B7280';
+// Translucent gray reads correctly against either background, so these -
+// unlike `border` below - don't need a light/dark split either. Replaces
+// the raw `rgba(128, 128, 128, x)` literal that was copy-pasted across
+// most modal/panel components for dividers, subtle panel fills, and
+// unselected chip/input outlines.
+export const Divider = 'rgba(128, 128, 128, 0.2)';
+export const SurfaceSubtle = 'rgba(128, 128, 128, 0.08)';
+export const OutlineSubtle = 'rgba(128, 128, 128, 0.3)';
+export const PlaceholderText = 'rgba(128, 128, 128, 0.6)';
 
 export const Colors = {
   light: {
@@ -20,6 +46,7 @@ export const Colors = {
     icon: '#687076',
     tabIconDefault: '#687076',
     tabIconSelected: tintColorLight,
+    border: '#e5e5e5',
   },
   dark: {
     text: '#ECEDEE',
@@ -28,6 +55,7 @@ export const Colors = {
     icon: '#9BA1A6',
     tabIconDefault: '#9BA1A6',
     tabIconSelected: tintColorDark,
+    border: '#333333',
   },
 };
 

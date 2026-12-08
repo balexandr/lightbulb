@@ -6,10 +6,16 @@ export interface FeatureFlags {
   // toggle - see app/api/flags+api.ts and docs/TECHNICAL_GUIDE.md §12.1
   // before ever setting FEATURE_REDDIT_ENABLED=true in production.
   redditEnabled: boolean;
+  // Free tier + Lightbulb Pro (see utils/aiAccess.ts). The server enforces
+  // the real limits; the client only uses these to show the right UI.
+  paywallEnabled: boolean;
+  freeDailyIlluminations: number;
 }
 
 // Used both as the server's per-flag default (when its env var is unset)
 // and as the client's fallback when /api/flags can't be reached at all.
 export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   redditEnabled: false,
+  paywallEnabled: false,
+  freeDailyIlluminations: 3,
 };

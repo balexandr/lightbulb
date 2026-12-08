@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { CACHE_CONFIG } from '@/constants/newsConfig';
-import { PreferenceBucket } from '@/services/preferencesService';
+import { bucketKey, PreferenceBucket } from '@/services/preferencesService';
 import { FactLayer, NewsItem, RelevanceLayer } from '@/types/news';
 import { logger } from '@/utils/logger';
 import { simpleHash } from '@/utils/textUtils';
@@ -31,7 +31,7 @@ export interface CachedExplanationLookup {
 const MAX_AGE_MS = CACHE_CONFIG.EXPLANATION_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
 
 function bucketCacheSegment(bucket: PreferenceBucket): string {
-  return simpleHash(`${bucket.age}|${bucket.stance}|${bucket.region}|${bucket.gender}`).toString();
+  return simpleHash(bucketKey(bucket)).toString();
 }
 
 export class CacheService {

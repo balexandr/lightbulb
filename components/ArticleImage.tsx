@@ -2,6 +2,9 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 
+import { SurfaceSubtle } from '@/constants/theme';
+import { useThemeColor } from '@/hooks/use-theme-color';
+
 interface ArticleImageProps {
   uri: string;
   // 'lead' is the first story in the feed - given a taller max height so it
@@ -52,6 +55,11 @@ export function ArticleImage({ uri, variant = 'default' }: ArticleImageProps) {
   const [containerWidth, setContainerWidth] = useState<number | null>(null);
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
   const maxHeight = variant === 'lead' ? LEAD_MAX_HEIGHT : MAX_HEIGHT;
+  // Once loaded, the letterbox space around a small or contain-fit image
+  // matches the card/app background so it blends in instead of showing a
+  // gray box. A subtle fill stays only as the loading placeholder.
+  const appBackground = useThemeColor({}, 'background');
+  const backgroundColor = naturalSize ? appBackground : SurfaceSubtle;
 
   let height = DEFAULT_HEIGHT;
   if (naturalSize) {
@@ -66,7 +74,7 @@ export function ArticleImage({ uri, variant = 'default' }: ArticleImageProps) {
   return (
     <View
       testID="article-image-container"
-      style={[styles.container, { height }]}
+      style={[styles.container, { height, backgroundColor }]}
       onLayout={(event: LayoutChangeEvent) => setContainerWidth(event.nativeEvent.layout.width)}
     >
       <Image
@@ -81,7 +89,6 @@ export function ArticleImage({ uri, variant = 'default' }: ArticleImageProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#f0f0f0',
     borderRadius: 8,
     marginTop: 12,
     marginBottom: 8,

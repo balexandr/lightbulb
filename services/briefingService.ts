@@ -2,6 +2,9 @@ import { cacheService } from '@/services/cacheService';
 import { PreferenceBucket } from '@/services/preferencesService';
 import { NewsItem } from '@/types/news';
 import { getApiBaseUrl } from '@/utils/networkUtils';
+import { paywallErrorFrom } from '@/utils/paywallError';
+
+import { purchasesService } from './purchasesService';
 
 interface BriefingResponseBody {
   script: string;
@@ -24,12 +27,17 @@ class BriefingService {
       })
     );
 
+    const authHeaders = await purchasesService.getRequestHeaders();
     const response = await fetch(`${getApiBaseUrl()}/api/briefing`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({ items: requestItems, bucket }),
     });
 
+    const paywallError = await paywallErrorFrom(response);
+    if (paywallError) {
+      throw paywallError;
+    }
     if (!response.ok) {
       const errorBody = await response.json().catch(() => ({}));
       throw new Error(errorBody.error ?? `Briefing request failed (${response.status})`);

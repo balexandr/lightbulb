@@ -37,6 +37,15 @@ export interface PreferenceBucket {
   gender: GenderBucket;
 }
 
+// The one place PreferenceBucket's fields get enumerated for "is this the
+// same bucket" purposes - cacheService's cache-key segment and
+// utils/lensPresets's bucketsEqual both delegate here instead of each
+// hand-listing the same four fields, which could otherwise drift apart if
+// a field is ever added.
+export function bucketKey(bucket: PreferenceBucket): string {
+  return `${bucket.age}|${bucket.stance}|${bucket.region}|${bucket.gender}`;
+}
+
 const PREFERENCES_KEY = '@lightbulb_user_preferences';
 
 class PreferencesService {

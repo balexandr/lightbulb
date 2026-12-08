@@ -49,7 +49,7 @@ describe('BriefingService.getScript', () => {
       '/api/briefing',
       expect.objectContaining({
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: expect.objectContaining({ 'Content-Type': 'application/json', 'X-Lightbulb-User-Id': expect.any(String) }),
         body: JSON.stringify({
           items: [
             { title: 'Story A', source: { name: 'BBC' }, domain: undefined, cachedSummary: 'cached summary for a' },
@@ -94,5 +94,23 @@ describe('BriefingService.getScript', () => {
     });
 
     await expect(briefingService.getScript([makeItem()], bucket)).rejects.toThrow('Briefing request failed (503)');
+  });
+});
+
+describe('BriefingService.getScript paywall handling', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('throws a PaywallError when the briefing is Pro-only', async () => {
+    mockCacheService.getFact.mockResolvedValue(null);
+    global.fetch = jest.fn().mockResolvedValue(
+      new Response(JSON.stringify({ code: 'paywall', reason: 'pro_feature', freeDailyLimit: 3, error: 'pro' }), { status: 402 })
+    );
+
+    await expect(briefingService.getScript([makeItem()], bucket)).rejects.toMatchObject({
+      name: 'PaywallError',
+      reason: 'pro_feature',
+    });
   });
 });

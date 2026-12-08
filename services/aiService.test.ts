@@ -7,6 +7,7 @@ import { PreferenceBucket, preferencesService } from './preferencesService';
 jest.mock('./cacheService', () => ({
   cacheService: {
     getExplanation: jest.fn(),
+    getRelevance: jest.fn(),
     setFact: jest.fn(),
     setRelevance: jest.fn(),
   },
@@ -36,8 +37,8 @@ function makeItem(overrides: Partial<NewsItem> = {}): NewsItem {
   };
 }
 
-const fact: FactLayer = { summary: 'summary', credibility: 'credibility' };
-const relevance: RelevanceLayer = { why: 'why', impact: 'impact' };
+const fact: FactLayer = { summary: 'summary' };
+const relevance: RelevanceLayer = { impact: 'impact' };
 const explanation: AIExplanation = { ...fact, ...relevance };
 
 describe('AIService.explainNews', () => {
@@ -76,7 +77,7 @@ describe('AIService.explainNews', () => {
       '/api/illuminate',
       expect.objectContaining({
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: expect.objectContaining({ 'Content-Type': 'application/json', 'X-Lightbulb-User-Id': expect.any(String) }),
         body: JSON.stringify({
           item: { title: item.title, domain: item.domain, source: { name: item.source.name } },
           bucket: { ...unspecifiedBucket, stance: 'moderate' },
@@ -147,14 +148,115 @@ describe('AIService.explainNews', () => {
     expect(mockCacheService.setFact).not.toHaveBeenCalled();
     expect(mockCacheService.setRelevance).not.toHaveBeenCalled();
   });
+});
 
-  it('gives Reddit sources a Reddit-specific credibility note in the mock', async () => {
+describe('AIService.peekRelevance (§19.1 - must never generate)', () => {
+  const otherBucket: PreferenceBucket = { age: '55-64', stance: 'conservative', region: 'unspecified', gender: 'unspecified' };
+
+  beforeEach(() => {
+    global.fetch = jest.fn();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('returns a device-local cache hit without touching the network at all', async () => {
+    mockCacheService.getRelevance.mockResolvedValue(relevance);
+
+    const result = await aiService.peekRelevance(makeItem(), otherBucket);
+
+    expect(result).toEqual(relevance);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('on a local miss, asks the server in lookup-only mode and caches a hit locally', async () => {
+    mockCacheService.getRelevance.mockResolvedValue(null);
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => ({ relevance }),
+    });
+
+    const item = makeItem();
+    const result = await aiService.peekRelevance(item, otherBucket);
+
+    expect(result).toEqual(relevance);
+    expect(global.fetch).toHaveBeenCalledWith(
+      '/api/illuminate',
+      expect.objectContaining({
+        body: JSON.stringify({
+          item: { title: item.title, domain: item.domain, source: { name: item.source.name } },
+          bucket: otherBucket,
+          needFact: false,
+          needRelevance: true,
+          relevanceLookupOnly: true,
+        }),
+      })
+    );
+    expect(mockCacheService.setRelevance).toHaveBeenCalledWith(item, otherBucket, relevance);
+  });
+
+  it('returns null, without any mock fallback, when the server has nothing cached for this lens', async () => {
+    mockCacheService.getRelevance.mockResolvedValue(null);
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => ({ relevance: null }),
+    });
+
+    const result = await aiService.peekRelevance(makeItem(), otherBucket);
+
+    expect(result).toBeNull();
+    expect(mockCacheService.setRelevance).not.toHaveBeenCalled();
+  });
+
+  it('returns null, not a mock explanation, when the request fails', async () => {
+    mockCacheService.getRelevance.mockResolvedValue(null);
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: false, status: 500 });
+
+    const result = await aiService.peekRelevance(makeItem(), otherBucket);
+
+    expect(result).toBeNull();
+  });
+
+  it('returns null, not a mock explanation, when fetch itself throws', async () => {
+    mockCacheService.getRelevance.mockResolvedValue(null);
+    (global.fetch as jest.Mock).mockRejectedValue(new Error('offline'));
+
+    const result = await aiService.peekRelevance(makeItem(), otherBucket);
+
+    expect(result).toBeNull();
+  });
+});
+
+describe('AIService.explainNews paywall handling', () => {
+  beforeEach(() => {
+    mockPreferencesService.getPreferences.mockResolvedValue({});
+    mockPreferencesService.getPreferenceBucket.mockReturnValue(unspecifiedBucket);
     mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
-    (global.fetch as jest.Mock).mockRejectedValue(new Error('down'));
+  });
 
-    const item = makeItem({ source: { name: 'r/worldnews', type: 'reddit' } });
-    const result = await aiService.explainNews(item);
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
 
-    expect(result.credibility).toMatch(/reddit/i);
+  it('throws a PaywallError on a paywall 402 instead of returning a placeholder', async () => {
+    global.fetch = jest.fn().mockResolvedValue(
+      new Response(JSON.stringify({ code: 'paywall', reason: 'daily_limit', freeDailyLimit: 3, error: 'out' }), { status: 402 })
+    );
+
+    await expect(aiService.explainNews(makeItem())).rejects.toMatchObject({
+      name: 'PaywallError',
+      reason: 'daily_limit',
+      freeDailyLimit: 3,
+    });
+    expect(mockCacheService.setFact).not.toHaveBeenCalled();
+  });
+
+  it('still falls back to the placeholder for a non-paywall error', async () => {
+    global.fetch = jest.fn().mockResolvedValue(new Response(JSON.stringify({ error: 'boom' }), { status: 502 }));
+
+    const result = await aiService.explainNews(makeItem());
+
+    expect(result.summary).toContain('developing story');
   });
 });

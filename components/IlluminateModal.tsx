@@ -1,12 +1,17 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { ComponentProps, useEffect, useRef } from 'react';
+import { ActivityIndicator, Animated, Modal, ScrollView, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { AccentColor, Colors, FactColor, Fonts, SuccessColor, TransparencyColor, TrustColor } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { FlagReason } from '@/services/flagService';
 import { PreferenceBucket } from '@/services/preferencesService';
-import { AIExplanation } from '@/types/news';
+import { AIExplanation, RelevanceLayer } from '@/types/news';
+import { describeImpact } from '@/utils/lensPresets';
+import { logger } from '@/utils/logger';
+import { describeSourceTrust, findFeedConfig } from '@/utils/sourceTrust';
+import { FlagExplanationPanel } from './FlagExplanationPanel';
+import { LensCompareSection } from './LensCompareSection';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
@@ -14,24 +19,32 @@ interface IlluminateModalProps {
   visible: boolean;
   onClose: () => void;
   title: string;
+  // Looked up against RSS_FEEDS for the §17.2 static trust checklist below
+  // - optional because this modal can render before a source is known
+  // (e.g. default props in tests), and Reddit sources have no RSS_FEEDS
+  // entry at all (see renderSourceTrust).
+  sourceName?: string;
+  // Only used to append a link in the share text below - optional for the
+  // same reason sourceName is (tests, and the brief window before an item
+  // is selected).
+  url?: string;
   loading?: boolean;
   fromCache?: boolean;
   explanation?: AIExplanation;
   bucket?: PreferenceBucket;
   onFlag?: (flaggedField: FlagReason, freeText?: string) => Promise<void>;
+  // §19.1 "See It As"/"compare to the generic version" - a read-only cache
+  // peek the caller (app/(tabs)/index.tsx) wires to aiService.peekRelevance.
+  // Threaded straight through to LensCompareSection; this modal never
+  // calls that service directly, same separation as onFlag above.
+  onPeekLens?: (lensBucket: PreferenceBucket) => Promise<RelevanceLayer | null>;
 }
 
-const FLAG_OPTIONS: { reason: FlagReason; label: string }[] = [
-  { reason: 'wrong', label: 'Wrong' },
-  { reason: 'off', label: 'Off' },
-  { reason: 'too_persuasive', label: 'Too persuasive' },
-];
-
 // §17.6 "show your work" - names which bucket values actually shaped the
-// "Why Is This Happening?"/"How Does This Affect You?" sections, sourced
-// directly from the same PreferenceBucket used as the cache key (§15.3).
-// If this ever reads like it's nudging an opinion rather than naming
-// inputs, that's a signal the underlying prompt has drifted (§14.6).
+// "How Does This Affect You?" section, sourced directly from the same
+// PreferenceBucket used as the cache key (§15.3). If this ever reads like
+// it's nudging an opinion rather than naming inputs, that's a signal the
+// underlying prompt has drifted (§14.6).
 function describeBucket(bucket: PreferenceBucket): string {
   const parts: string[] = [];
   if (bucket.age !== 'unspecified') parts.push(`age ${bucket.age}`);
@@ -45,37 +58,92 @@ function describeBucket(bucket: PreferenceBucket): string {
   return `Shown because: ${parts.join(', ')}.`;
 }
 
-export function IlluminateModal({ visible, onClose, title, loading, fromCache, explanation, bucket, onFlag }: IlluminateModalProps) {
+// A colored circular backdrop behind a section's icon, used everywhere a
+// bare icon used to sit flush against the text - the one change that turns
+// every section header in this modal from "icon, then label" into a
+// consistent, slightly-designed badge-and-label pattern instead of relying
+// on a system spinner/icon font for all its visual interest.
+function IconBadge({ name, tint, size = 16 }: { name: ComponentProps<typeof MaterialIcons>['name']; tint: string; size?: number }) {
+  return (
+    <View style={[styles.iconBadge, { backgroundColor: `${tint}1F` }]}>
+      <MaterialIcons name={name} size={size} color={tint} />
+    </View>
+  );
+}
+
+// §17.2, rendered here instead of asking Claude for a per-article
+// "credibility" paragraph (that used to vary wording across identical
+// re-generations of the same outlet) - same static checklist FilterMenu.tsx
+// shows, looked up by source name. No RSS_FEEDS entry (e.g. Reddit, or any
+// source removed from the config) falls back to a plain line rather than
+// silently showing nothing - a trust section with no content at all reads
+// as a bug, not an intentional omission.
+function renderSourceTrust(sourceName: string | undefined) {
+  const trust = sourceName ? findFeedConfig(sourceName)?.trust : undefined;
+
+  return (
+    <View style={[styles.card, { backgroundColor: `${TrustColor}14` }]}>
+      <View style={[styles.sectionHeader, styles.rowWithGap]}>
+        <IconBadge name="verified" tint={TrustColor} />
+        <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>Source Trust</ThemedText>
+      </View>
+      <ThemedText style={styles.sectionContent}>
+        {trust
+          ? describeSourceTrust(trust)
+          : sourceName?.startsWith('r/')
+            ? 'Reddit posts are community discussions, not edited journalism - always verify claims through primary sources.'
+            : 'No trust signals on file yet for this source.'}
+      </ThemedText>
+      <ThemedText style={styles.trustDisclaimer}>Self-assessed, not independently verified.</ThemedText>
+    </View>
+  );
+}
+
+export function IlluminateModal({ visible, onClose, title, sourceName, url, loading, fromCache, explanation, bucket, onFlag, onPeekLens }: IlluminateModalProps) {
   const colorScheme = useColorScheme() ?? 'light';
-  const [flagOpen, setFlagOpen] = useState(false);
-  const [flagReason, setFlagReason] = useState<FlagReason | null>(null);
-  const [flagText, setFlagText] = useState('');
-  const [flagSubmitting, setFlagSubmitting] = useState(false);
-  const [flagSubmitted, setFlagSubmitted] = useState(false);
+  // Forces LensCompareSection/FlagExplanationPanel to remount - and so
+  // reset their own internal state - every time a different article opens,
+  // or the same article is closed and reopened. Replaces what used to be a
+  // manual reset-on-prop-change effect living in this modal and reaching
+  // into both features' state; each feature now owns resetting itself.
+  const instanceKey = `${visible}-${title}`;
 
-  // A fresh flagging draft for each modal open, rather than leaking one
-  // article's in-progress flag into the next.
+  // A slow opacity pulse on the header icon while waiting on Claude - purely
+  // decorative, replacing a bare spinner-and-static-icon loading state with
+  // something that reads as "working" rather than "stuck." Resets to fully
+  // opaque (not left mid-fade) whenever loading stops, including on unmount.
+  const pulseAnim = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    if (visible) {
-      setFlagOpen(false);
-      setFlagReason(null);
-      setFlagText('');
-      setFlagSubmitting(false);
-      setFlagSubmitted(false);
+    if (!loading) {
+      pulseAnim.setValue(1);
+      return;
     }
-  }, [visible, title]);
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, { toValue: 0.35, duration: 700, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 1, duration: 700, useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => {
+      loop.stop();
+      pulseAnim.setValue(1);
+    };
+  }, [loading, pulseAnim]);
 
-  const handleFlagSubmit = async () => {
-    if (!flagReason || !onFlag) return;
-    setFlagSubmitting(true);
+  // Plain text only, same reasoning as CoverageComparisonModal's share -
+  // this is the app's actual acquisition loop (showing what Illuminate
+  // does to someone outside the app), so it should be the real headline
+  // and the real two-layer explanation, not a marketing paraphrase of it.
+  const handleShare = async () => {
+    if (!explanation) return;
+    const summary = explanation.summary.trim() || 'No summary available for this story.';
+    const impact = describeImpact(explanation.impact);
+    const message = `${title}\n\n${summary}\n\nWhy this matters to you: ${impact}\n\n${url ? `${url}\n\n` : ''}Explained by Lightbulb`;
     try {
-      await onFlag(flagReason, flagText.trim() || undefined);
-      setFlagSubmitted(true);
-      setFlagOpen(false);
-    } catch {
-      // Best-effort - a failed flag submission shouldn't block reading.
-    } finally {
-      setFlagSubmitting(false);
+      await Share.share({ message });
+    } catch (error: any) {
+      logger.error('Error sharing explanation:', error);
     }
   };
 
@@ -89,68 +157,81 @@ export function IlluminateModal({ visible, onClose, title, loading, fromCache, e
       <ThemedView style={styles.container}>
         <View style={styles.header}>
           <View style={styles.headerTitleRow}>
-            <MaterialIcons name="lightbulb" size={22} color={Colors[colorScheme].text} />
-            <ThemedText type="title" style={styles.headerTitle}>Illuminate</ThemedText>
+            <Animated.View style={{ opacity: pulseAnim }}>
+              <View style={[styles.headerIconBadge, { backgroundColor: `${AccentColor}1F` }]}>
+                <MaterialIcons name="lightbulb" size={20} color={AccentColor} />
+              </View>
+            </Animated.View>
+            <View>
+              <ThemedText type="title" style={styles.headerTitle}>Illuminate</ThemedText>
+              <ThemedText style={styles.headerSubtitle}>Fact, then personal context</ThemedText>
+            </View>
           </View>
-          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-            <MaterialIcons name="close" size={24} color={Colors[colorScheme].text} />
-          </TouchableOpacity>
+          <View style={styles.headerActions}>
+            {explanation && (
+              <TouchableOpacity onPress={handleShare} style={styles.closeButton} accessibilityLabel="Share this explanation">
+                <MaterialIcons name="ios-share" size={22} color={Colors[colorScheme].text} />
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+              <MaterialIcons name="close" size={24} color={Colors[colorScheme].text} />
+            </TouchableOpacity>
+          </View>
         </View>
 
         <ScrollView style={styles.content}>
-          <ThemedText type="subtitle" style={styles.articleTitle} numberOfLines={4}>
+          {sourceName && <ThemedText style={styles.sourceKicker}>{sourceName}</ThemedText>}
+          {/* Serif, not the UI's sans-serif default - the one place in this
+              modal that's the actual story, not the app's chrome around it,
+              so it gets a distinct, editorial typeface to read as such. */}
+          <ThemedText style={styles.articleTitle} numberOfLines={4}>
             {title}
           </ThemedText>
 
           {fromCache && !loading && (
             <View style={[styles.cacheBadge, styles.rowWithGap]}>
-              <MaterialIcons name="cached" size={14} color="#4CAF50" />
+              <MaterialIcons name="cached" size={14} color={SuccessColor} />
               <ThemedText style={styles.cacheText}>Cached explanation</ThemedText>
             </View>
           )}
 
           {loading ? (
             <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color={Colors[colorScheme].tint} />
+              <Animated.View style={{ opacity: pulseAnim }}>
+                <MaterialIcons name="lightbulb" size={40} color={AccentColor} />
+              </Animated.View>
+              <ActivityIndicator size="large" color={AccentColor} style={styles.loadingSpinner} />
               <ThemedText style={styles.loadingText}>Illuminating this story...</ThemedText>
             </View>
           ) : explanation ? (
             <>
-              <View style={styles.section}>
+              <View style={[styles.card, { backgroundColor: `${FactColor}14` }]}>
                 <View style={[styles.sectionHeader, styles.rowWithGap]}>
-                  <MaterialIcons name="description" size={16} color={Colors[colorScheme].text} />
+                  <IconBadge name="description" tint={FactColor} />
                   <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>What&apos;s This About?</ThemedText>
                 </View>
-                <ThemedText style={styles.sectionContent}>{explanation.summary}</ThemedText>
+                <ThemedText style={styles.sectionContent}>
+                  {explanation.summary.trim() || 'No summary available for this story.'}
+                </ThemedText>
               </View>
 
-              <View style={styles.section}>
+              <View style={[styles.card, { backgroundColor: `${AccentColor}14` }]}>
                 <View style={[styles.sectionHeader, styles.rowWithGap]}>
-                  <MaterialIcons name="psychology" size={16} color={Colors[colorScheme].text} />
-                  <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>Why Is This Happening?</ThemedText>
-                </View>
-                <ThemedText style={styles.sectionContent}>{explanation.why}</ThemedText>
-              </View>
-
-              <View style={styles.section}>
-                <View style={[styles.sectionHeader, styles.rowWithGap]}>
-                  <MaterialIcons name="gps-fixed" size={16} color={Colors[colorScheme].text} />
+                  <IconBadge name="gps-fixed" tint={AccentColor} />
                   <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>How Does This Affect You?</ThemedText>
                 </View>
-                <ThemedText style={styles.sectionContent}>{explanation.impact}</ThemedText>
+                <ThemedText style={styles.sectionContent}>{describeImpact(explanation.impact)}</ThemedText>
               </View>
 
-              <View style={styles.section}>
-                <View style={[styles.sectionHeader, styles.rowWithGap]}>
-                  <MaterialIcons name="verified" size={16} color={Colors[colorScheme].text} />
-                  <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>Source Credibility</ThemedText>
-                </View>
-                <ThemedText style={styles.sectionContent}>{explanation.credibility}</ThemedText>
-              </View>
+              {onPeekLens && (
+                <LensCompareSection key={instanceKey} explanation={explanation} bucket={bucket} onPeekLens={onPeekLens} />
+              )}
 
-              <View style={styles.transparencyBox}>
+              {renderSourceTrust(sourceName)}
+
+              <View style={[styles.transparencyBox, { backgroundColor: `${TransparencyColor}14` }]}>
                 <View style={styles.rowWithGap}>
-                  <MaterialIcons name="visibility" size={14} color={Colors[colorScheme].text} />
+                  <IconBadge name="visibility" tint={TransparencyColor} size={14} />
                   <ThemedText style={styles.transparencyTitle}>Show your work</ThemedText>
                 </View>
                 {bucket && (
@@ -162,57 +243,11 @@ export function IlluminateModal({ visible, onClose, title, loading, fromCache, e
                 </ThemedText>
               </View>
 
-              {onFlag && (
-                <View style={styles.flagSection}>
-                  {flagSubmitted ? (
-                    <ThemedText style={styles.flagSubmittedText}>Thanks — this has been flagged.</ThemedText>
-                  ) : flagOpen ? (
-                    <View style={styles.flagPanel}>
-                      <ThemedText style={styles.flagPanelTitle}>What&apos;s wrong with this explanation?</ThemedText>
-                      <View style={styles.flagOptionsRow}>
-                        {FLAG_OPTIONS.map(option => (
-                          <TouchableOpacity
-                            key={option.reason}
-                            style={[styles.flagOption, flagReason === option.reason && styles.flagOptionSelected]}
-                            onPress={() => setFlagReason(option.reason)}
-                          >
-                            <ThemedText
-                              style={[styles.flagOptionText, flagReason === option.reason && styles.flagOptionTextSelected]}
-                            >
-                              {option.label}
-                            </ThemedText>
-                          </TouchableOpacity>
-                        ))}
-                      </View>
-                      <TextInput
-                        style={[styles.flagInput, { color: Colors[colorScheme].text }]}
-                        placeholder="Add details (optional)"
-                        placeholderTextColor="rgba(128, 128, 128, 0.6)"
-                        value={flagText}
-                        onChangeText={setFlagText}
-                        multiline
-                      />
-                      <TouchableOpacity
-                        style={[styles.flagSubmitButton, (!flagReason || flagSubmitting) && styles.flagSubmitButtonDisabled]}
-                        onPress={handleFlagSubmit}
-                        disabled={!flagReason || flagSubmitting}
-                      >
-                        <ThemedText style={styles.flagSubmitButtonText}>
-                          {flagSubmitting ? 'Submitting...' : 'Submit flag'}
-                        </ThemedText>
-                      </TouchableOpacity>
-                    </View>
-                  ) : (
-                    <TouchableOpacity onPress={() => setFlagOpen(true)} style={styles.rowWithGap}>
-                      <MaterialIcons name="flag" size={14} color={Colors[colorScheme].text} style={{ opacity: 0.5 }} />
-                      <ThemedText style={styles.flagToggleText}>Flag this explanation</ThemedText>
-                    </TouchableOpacity>
-                  )}
-                </View>
-              )}
+              {onFlag && <FlagExplanationPanel key={instanceKey} onFlag={onFlag} />}
             </>
           ) : (
             <View style={styles.errorContainer}>
+              <MaterialIcons name="error-outline" size={32} color={Colors[colorScheme].icon} />
               <ThemedText style={styles.errorText}>Unable to generate explanation. Please try again.</ThemedText>
             </View>
           )}
@@ -232,8 +267,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
     paddingTop: 60,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(128, 128, 128, 0.2)',
+    backgroundColor: `${AccentColor}0D`,
+    borderBottomWidth: 2,
+    borderBottomColor: `${AccentColor}40`,
   },
   headerTitleRow: {
     flexDirection: 'row',
@@ -241,7 +277,24 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerTitle: {
-    fontSize: 24,
+    fontSize: 22,
+    letterSpacing: 0.3,
+  },
+  headerSubtitle: {
+    fontSize: 12,
+    opacity: 0.6,
+    marginTop: 1,
+  },
+  headerIconBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   closeButton: {
     padding: 8,
@@ -255,13 +308,23 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 20,
   },
+  sourceKicker: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+    opacity: 0.5,
+    marginBottom: 4,
+  },
   articleTitle: {
-    fontSize: 18,
+    fontFamily: Fonts.serif,
+    fontSize: 22,
+    fontWeight: '700',
     marginBottom: 12,
-    lineHeight: 26,
+    lineHeight: 28,
   },
   cacheBadge: {
-    backgroundColor: 'rgba(76, 175, 80, 0.1)',
+    backgroundColor: `${SuccessColor}1A`,
     borderRadius: 8,
     padding: 8,
     marginBottom: 16,
@@ -269,11 +332,20 @@ const styles = StyleSheet.create({
   },
   cacheText: {
     fontSize: 12,
-    color: '#4CAF50',
+    color: SuccessColor,
     fontWeight: '600',
   },
-  section: {
+  card: {
     marginBottom: 24,
+    padding: 16,
+    borderRadius: 12,
+  },
+  iconBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sectionHeader: {
     marginBottom: 12,
@@ -286,11 +358,16 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     opacity: 0.85,
   },
+  trustDisclaimer: {
+    fontSize: 11,
+    lineHeight: 16,
+    opacity: 0.5,
+    marginTop: 6,
+  },
   transparencyBox: {
     marginBottom: 24,
     padding: 14,
     borderRadius: 10,
-    backgroundColor: 'rgba(128, 128, 128, 0.08)',
     gap: 6,
   },
   transparencyTitle: {
@@ -303,78 +380,12 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     opacity: 0.6,
   },
-  flagSection: {
-    marginBottom: 24,
-  },
-  flagToggleText: {
-    fontSize: 13,
-    opacity: 0.5,
-  },
-  flagSubmittedText: {
-    fontSize: 13,
-    opacity: 0.6,
-  },
-  flagPanel: {
-    padding: 14,
-    borderRadius: 10,
-    backgroundColor: 'rgba(128, 128, 128, 0.08)',
-    gap: 10,
-  },
-  flagPanelTitle: {
-    fontSize: 13,
-    fontWeight: '600',
-    opacity: 0.7,
-  },
-  flagOptionsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  flagOption: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(128, 128, 128, 0.3)',
-  },
-  flagOptionSelected: {
-    backgroundColor: '#E53935',
-    borderColor: '#E53935',
-  },
-  flagOptionText: {
-    fontSize: 13,
-    opacity: 0.8,
-  },
-  flagOptionTextSelected: {
-    color: '#fff',
-    opacity: 1,
-  },
-  flagInput: {
-    borderWidth: 1,
-    borderColor: 'rgba(128, 128, 128, 0.3)',
-    borderRadius: 8,
-    padding: 10,
-    fontSize: 13,
-    minHeight: 44,
-  },
-  flagSubmitButton: {
-    alignSelf: 'flex-start',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    backgroundColor: '#E53935',
-  },
-  flagSubmitButtonDisabled: {
-    opacity: 0.5,
-  },
-  flagSubmitButtonText: {
-    color: '#fff',
-    fontSize: 13,
-    fontWeight: '600',
-  },
   loadingContainer: {
     paddingVertical: 60,
     alignItems: 'center',
+  },
+  loadingSpinner: {
+    marginTop: 20,
   },
   loadingText: {
     marginTop: 16,
@@ -383,6 +394,7 @@ const styles = StyleSheet.create({
   errorContainer: {
     paddingVertical: 40,
     alignItems: 'center',
+    gap: 12,
   },
   errorText: {
     opacity: 0.6,

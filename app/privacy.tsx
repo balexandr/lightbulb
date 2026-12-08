@@ -13,7 +13,7 @@ export default function PrivacyPolicyScreen() {
     <ThemedView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <ThemedText type="title" style={styles.title}>Privacy Policy</ThemedText>
-        <ThemedText style={styles.meta}>Last updated: 2026-09-30</ThemedText>
+        <ThemedText style={styles.meta}>Last updated: 2026-12-08</ThemedText>
 
         <ThemedText style={styles.paragraph}>
           Lightbulb doesn&apos;t require you to create an account, sign in, or provide your name,
@@ -56,6 +56,21 @@ export default function PrivacyPolicyScreen() {
           bucketed.
         </ThemedText>
 
+        <ThemedText type="subtitle" style={styles.heading}>Lightbulb Pro (optional subscription)</ThemedText>
+        <ThemedText style={styles.paragraph}>
+          Lightbulb is free to download, and a limited number of AI explanations per day are free.
+          Lightbulb Pro, an optional subscription, unlocks unlimited explanations and the daily audio
+          briefing. Payments are handled by Apple or Google — we never see your card details. We use
+          RevenueCat to manage subscriptions; it assigns the app a random, anonymous identifier (not
+          your name, email, or advertising ID) and receives your purchase history from the store.
+        </ThemedText>
+        <ThemedText style={styles.paragraph}>
+          Each AI request includes that anonymous identifier (on web, a random one stored in your
+          browser) so our server can count today&apos;s free uses and check whether Pro is active.
+          It is used for nothing else: never stored with your preferences, never sent to Anthropic,
+          and never used for advertising or analytics. Daily counts are deleted after 2 days.
+        </ThemedText>
+
         <ThemedText type="subtitle" style={styles.heading}>News sources</ThemedText>
         <ThemedText style={styles.paragraph}>
           Lightbulb aggregates headlines from public RSS feeds and links to the original publisher
@@ -66,9 +81,10 @@ export default function PrivacyPolicyScreen() {
 
         <ThemedText type="subtitle" style={styles.heading}>What we don&apos;t do</ThemedText>
         <ThemedText style={styles.paragraph}>
-          As of this writing, Lightbulb shows no ads, has no in-app purchases, uses no analytics or
-          crash-reporting tools, doesn&apos;t collect device or advertising identifiers or precise
-          location, and doesn&apos;t sell or share your data for advertising. If any of this
+          As of this writing, Lightbulb shows no ads, uses no analytics or crash-reporting tools,
+          doesn&apos;t collect hardware device or advertising identifiers or precise location (the
+          only identifier is the anonymous one described above), and doesn&apos;t sell or share
+          your data for advertising. If any of this
           changes, we&apos;ll update this policy first.
         </ThemedText>
 
