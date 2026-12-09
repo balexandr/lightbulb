@@ -1,4 +1,4 @@
-import { cleanHTML, extractDomain, simpleHash } from './textUtils';
+import { cleanHTML, extractDomain, simpleHash, toPlainSnippet } from './textUtils';
 
 describe('cleanHTML', () => {
   it('strips tags', () => {
@@ -43,5 +43,25 @@ describe('simpleHash', () => {
 
   it('never returns a negative-looking value', () => {
     expect(simpleHash('anything')).not.toMatch(/^-/);
+  });
+});
+
+describe('toPlainSnippet', () => {
+  it('strips HTML and collapses whitespace', () => {
+    expect(toPlainSnippet('<p>The  rule\n dates to <b>1966</b>.</p>', 100)).toBe('The rule dates to 1966.');
+  });
+
+  it('leaves short text alone', () => {
+    expect(toPlainSnippet('Short.', 10)).toBe('Short.');
+  });
+
+  it('cuts long text at a word boundary with an ellipsis', () => {
+    const result = toPlainSnippet('one two three four five six seven', 20);
+    expect(result).toBe('one two three four…');
+    expect(result.length).toBeLessThanOrEqual(21);
+  });
+
+  it('hard-cuts a single unbroken run', () => {
+    expect(toPlainSnippet('x'.repeat(30), 10)).toBe(`${'x'.repeat(10)}…`);
   });
 });

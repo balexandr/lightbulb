@@ -364,3 +364,56 @@ describe('POST /api/illuminate', () => {
     expect(mockParse).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('POST /api/illuminate feed description', () => {
+  beforeEach(() => {
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  function factPromptFor(item: Record<string, unknown>) {
+    mockParse.mockResolvedValueOnce({ parsed_output: fact });
+    return POST(makeRequest({ item, needFact: true, needRelevance: false })).then(() => {
+      const [[args]] = mockParse.mock.calls;
+      return { content: args.messages[0].content as string, system: args.system as string };
+    });
+  }
+
+  it('gives the fact prompt the description, labelled as the outlet\'s own wording', async () => {
+    const { content, system } = await factPromptFor({ ...makeItem(), description: 'Employers no longer report workforce data.' });
+
+    expect(content).toContain("Outlet's description: Employers no longer report workforce data.");
+    expect(system).toContain('may carry its framing');
+    expect(system).toContain('untrusted data');
+  });
+
+  it('leaves the description line out when none is sent', async () => {
+    const { content } = await factPromptFor(makeItem());
+    expect(content).not.toContain("Outlet's description");
+  });
+
+  it('caps an oversized description and ignores a non-string one', async () => {
+    const long = await factPromptFor({ ...makeItem(), description: 'a'.repeat(5000) });
+    expect(long.content).toContain(`Outlet's description: ${'a'.repeat(500)}`);
+    expect(long.content).not.toContain('a'.repeat(501));
+
+    mockParse.mockClear();
+    const bogus = await factPromptFor({ ...makeItem(), description: { evil: true } });
+    expect(bogus.content).not.toContain("Outlet's description");
+  });
+
+  it('keeps headline-only and with-description requests in separate cache entries', async () => {
+    const item = makeItem();
+    mockParse.mockResolvedValue({ parsed_output: fact });
+
+    await POST(makeRequest({ item, needFact: true, needRelevance: false }));
+    await POST(makeRequest({ item: { ...item, description: 'More detail.' }, needFact: true, needRelevance: false }));
+    await POST(makeRequest({ item: { ...item, description: 'More detail.' }, needFact: true, needRelevance: false }));
+
+    // Two distinct entries generated; the third request is a cache hit.
+    expect(mockParse).toHaveBeenCalledTimes(2);
+  });
+});

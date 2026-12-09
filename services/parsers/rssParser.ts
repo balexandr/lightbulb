@@ -3,7 +3,9 @@ import { XMLParser } from 'fast-xml-parser';
 import { RSSFeedConfig } from '@/constants/newsConfig';
 import { NewsItem } from '@/types/news';
 import { logger } from '@/utils/logger';
-import { cleanHTML, extractDomain } from '@/utils/textUtils';
+import { cleanHTML, extractDomain, toPlainSnippet } from '@/utils/textUtils';
+
+export const DESCRIPTION_MAX_LENGTH = 400;
 
 const xmlParser = new XMLParser({
   ignoreAttributes: false,
@@ -69,10 +71,15 @@ export class RSSParser {
     }
 
     const imageUrl = this.extractImageUrl(item, description, contentEncoded, feedConfig);
+    const cleanTitle = cleanHTML(title);
+    // Only <description>, never content:encoded (that's the full article).
+    // Dropped when it's empty or just repeats the headline.
+    const snippet = toPlainSnippet(description, DESCRIPTION_MAX_LENGTH);
+    const summary = snippet && snippet !== cleanTitle ? snippet : undefined;
 
     return {
       id: `rss-${feedConfig.name}-${link}`,
-      title: cleanHTML(title),
+      title: cleanTitle,
       url: link,
       source: {
         name: feedConfig.name,
@@ -82,6 +89,7 @@ export class RSSParser {
       publishedAt: pubDate ? new Date(pubDate) : new Date(),
       imageUrl,
       domain: extractDomain(link),
+      ...(summary ? { description: summary } : {}),
     };
   }
 

@@ -21,6 +21,7 @@ class AIService {
       title: item.title,
       domain: item.domain,
       source: { name: item.source.name },
+      ...(item.description ? { description: item.description } : {}),
     };
   }
 

@@ -22,6 +22,17 @@ export function cleanHTML(text: string): string {
     .trim();
 }
 
+// A feed's <description> as short plain text: HTML stripped, whitespace
+// collapsed, cut at a word boundary. Some feeds put the whole article in
+// <description>, so the cap keeps what reaches the AI to a teaser.
+export function toPlainSnippet(text: string, maxLength: number): string {
+  const plain = cleanHTML(text).replace(/\s+/g, ' ').trim();
+  if (plain.length <= maxLength) return plain;
+  const cut = plain.slice(0, maxLength);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > maxLength * 0.6 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+
 export function extractDomain(url: string): string {
   try {
     const urlObj = new URL(url);

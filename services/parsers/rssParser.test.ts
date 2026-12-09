@@ -1,4 +1,4 @@
-import { rssParser } from './rssParser';
+import { DESCRIPTION_MAX_LENGTH, rssParser } from './rssParser';
 
 const feedConfig = {
   name: 'Test Feed',
@@ -217,5 +217,32 @@ describe('RSSParser.getLargeFavicon', () => {
 
   it('falls back to the feed fallbackImage for unknown feeds', () => {
     expect(rssParser.getLargeFavicon(feedConfig)).toBe(feedConfig.fallbackImage);
+  });
+});
+
+describe('RSSParser description', () => {
+  function parseOne(itemInner: string) {
+    return rssParser.parseFeed(wrapFeed(`<item><title>Rule overturned</title><link>https://example.com/a</link>${itemInner}</item>`), feedConfig)[0];
+  }
+
+  it('keeps the feed description as plain text', () => {
+    const item = parseOne('<description><![CDATA[<p>Employers no longer have to report <b>workforce data</b>.</p><img src="https://example.com/p.jpg">]]></description>');
+    expect(item.description).toBe('Employers no longer have to report workforce data.');
+  });
+
+  it('caps a full-article description', () => {
+    const item = parseOne(`<description>${'word '.repeat(400)}</description>`);
+    expect(item.description!.length).toBeLessThanOrEqual(DESCRIPTION_MAX_LENGTH + 1);
+    expect(item.description!.endsWith('…')).toBe(true);
+  });
+
+  it('omits a missing, image-only, or headline-repeating description', () => {
+    expect(parseOne('')).not.toHaveProperty('description');
+    expect(parseOne('<description><![CDATA[<img src="https://example.com/p.jpg">]]></description>')).not.toHaveProperty('description');
+    expect(parseOne('<description>Rule overturned</description>')).not.toHaveProperty('description');
+  });
+
+  it('never uses content:encoded (the full article) as the description', () => {
+    expect(parseOne('<content:encoded><![CDATA[<p>The entire article text.</p>]]></content:encoded>')).not.toHaveProperty('description');
   });
 });

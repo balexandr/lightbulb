@@ -260,3 +260,29 @@ describe('AIService.explainNews paywall handling', () => {
     expect(result.summary).toContain('developing story');
   });
 });
+
+describe('AIService sends the feed description', () => {
+  beforeEach(() => {
+    mockPreferencesService.getPreferences.mockResolvedValue({});
+    mockPreferencesService.getPreferenceBucket.mockReturnValue(unspecifiedBucket);
+    mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
+    mockCacheService.getRelevance.mockResolvedValue(null);
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ fact, relevance }) });
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('includes it when explaining, and in lookups so the server cache key matches', async () => {
+    const item = makeItem({ description: 'Employers no longer report workforce data.' });
+
+    await aiService.explainNews(item);
+    await aiService.peekRelevance(item, unspecifiedBucket);
+
+    for (const [, init] of (global.fetch as jest.Mock).mock.calls) {
+      expect(JSON.parse(init.body).item.description).toBe('Employers no longer report workforce data.');
+    }
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+});

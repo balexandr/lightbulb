@@ -12,6 +12,9 @@ export interface NewsItem {
   publishedAt: Date;
   imageUrl?: string;
   domain?: string;
+  // The feed's own short summary of the story (plain text, capped - see
+  // rssParser). Gives Illuminate more than the headline to work from.
+  description?: string;
   score?: number;
   commentCount?: number;
 }
