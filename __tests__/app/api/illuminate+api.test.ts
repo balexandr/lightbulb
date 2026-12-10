@@ -602,13 +602,13 @@ describe('POST /api/illuminate leaning backstop (§14.5)', () => {
     expect(await response.json()).toEqual({ relevance: { impact: 'Rates hit your mortgage.' } });
   });
 
-  it('rewrites a cut-off or robotic answer once, and never returns the level', async () => {
+  it('rewrites a cut-off or robotic answer once, and returns the level', async () => {
     mockParse
       .mockResolvedValueOnce({ parsed_output: { level: 'none', impact: "This doesn't especially touch your stated region, and the vague" } })
       .mockResolvedValueOnce({ parsed_output: { level: 'none', impact: 'This mostly matters to anglers. It matters to people who fish the' } });
     const response = await POST(makeRequest({ item: makeItem(), needFact: false, needRelevance: true, factSummary: 'Rates rose.' }));
     expect(mockParse).toHaveBeenCalledTimes(2);
-    expect(await response.json()).toEqual({ relevance: { impact: 'Probably no direct effect on you. This mostly matters to anglers.' } });
+    expect(await response.json()).toEqual({ relevance: { impact: 'Probably no direct effect on you. This mostly matters to anglers.', level: 'none' } });
   });
 
   it('includes today\'s date so the model does not guess the year', async () => {

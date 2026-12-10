@@ -1,6 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Speech from 'expo-speech';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Linking, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import { FilterMenu } from '@/components/FilterMenu';
 import { IlluminateButton } from '@/components/IlluminateButton';
 import { IlluminateModal } from '@/components/IlluminateModal';
 import { PaywallModal } from '@/components/PaywallModal';
+import { TodayCard, TodayState } from '@/components/TodayCard';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DISABLED_BY_DEFAULT_SOURCES, feedServesRegion, isLocalFeed, LEAN_LABELS, REGION_LABELS, RSS_FEEDS } from '@/constants/newsConfig';
@@ -25,6 +26,7 @@ import { engagementService } from '@/services/engagementService';
 import { FlagReason, flagService } from '@/services/flagService';
 import { newsService } from '@/services/newsService';
 import { PreferenceBucket, preferencesService } from '@/services/preferencesService';
+import { todayService } from '@/services/todayService';
 import { AIExplanation, NewsItem } from '@/types/news';
 import { applyEngagementRanking } from '@/utils/engagementRanking';
 import { formatCount } from '@/utils/formatCount';
@@ -32,6 +34,7 @@ import { logger } from '@/utils/logger';
 import { isPaywallError, PaywallReason } from '@/utils/paywallError';
 import { formatRelativeTime } from '@/utils/relativeTime';
 import { splitLocalStories } from '@/utils/localStories';
+import { pickTodayCandidates } from '@/utils/todayCandidates';
 import { computeRelevanceTeaser } from '@/utils/relevanceTeaser';
 import { buildRelatedArticlesIndex } from '@/utils/storyClustering';
 import { pickTopStories } from '@/utils/topStories';
@@ -82,6 +85,10 @@ export default function HomeScreen() {
   const [explanationBucket, setExplanationBucket] = useState<PreferenceBucket | null>(null);
   const [fromCache, setFromCache] = useState(false);
   const [readerBucket, setReaderBucket] = useState<PreferenceBucket | null>(null);
+
+  // True once every source has loaded, not just the first (see loadNews).
+  const [feedComplete, setFeedComplete] = useState(false);
+  const [today, setToday] = useState<TodayState>({ status: 'hidden' });
 
   const [rssSources, setRssSources] = useState<string[]>([]);
   const [redditSources, setRedditSources] = useState<string[]>([]);
@@ -182,6 +189,7 @@ export default function HomeScreen() {
   const loadedRegion = useRef<PreferenceBucket['region'] | null>(null);
 
   const loadNews = async (forceRefresh = false, resetSources = false) => {
+    setFeedComplete(false);
     try {
       if (forceRefresh) {
         await newsService.clearCache();
@@ -231,6 +239,7 @@ export default function HomeScreen() {
     } catch (error) {
       logger.error('Error loading news:', error);
     } finally {
+      setFeedComplete(true);
       setLoading(false);
       setRefreshing(false);
     }
@@ -244,6 +253,40 @@ export default function HomeScreen() {
       setFilteredNews(filtered);
     }
   }, [news, selectedSources]);
+
+  // "What affects you today". Waits for the whole feed, since the first
+  // source to land is rarely the reader's city. Works from `news` rather
+  // than the derived lists, which are a render behind at that moment.
+  // Re-asked on a new city or age, or a refresh - todayService keeps the
+  // answer, so most of those never reach the network.
+  const shownTodayKey = useRef<string | null>(null);
+  const todayKey = readerBucket ? `${readerBucket.region}|${readerBucket.age}` : null;
+  useEffect(() => {
+    if (!feedComplete || !readerBucket) return;
+    if (readerBucket.region === 'unspecified') {
+      setToday({ status: 'needs-city' });
+      return;
+    }
+    const visible = selectedSources.size === 0 ? news : news.filter(item => selectedSources.has(item.source.name));
+    const candidates = pickTodayCandidates(visible, relatedArticlesIndex, readerBucket.region);
+    if (candidates.length === 0) {
+      setToday({ status: 'hidden' });
+      return;
+    }
+    let stale = false;
+    // Keep the current answer up during a refresh, but never another city's.
+    const sameReader = shownTodayKey.current === todayKey;
+    shownTodayKey.current = todayKey;
+    setToday(current => (sameReader && current.status === 'ready' ? current : { status: 'loading' }));
+    todayService.getToday(candidates, relatedArticlesIndex, readerBucket).then(stories => {
+      if (!stale) setToday(stories ? { status: 'ready', stories } : { status: 'hidden' });
+    });
+    return () => {
+      stale = true;
+    };
+    // Not on source filters: unticking one shouldn't re-ask.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [feedComplete, todayKey]);
 
   // Intentionally mount-only: loadNews reads selectedSources but we only
   // want the initial fetch here, not a refetch every time filters change.
@@ -582,6 +625,11 @@ export default function HomeScreen() {
 
       <FlatList
         data={feedRows}
+        ListHeaderComponent={
+          filteredNews.length > 0 ? (
+            <TodayCard state={today} onPickCity={() => router.push('/explore')} onOpenStory={story => handleIlluminate(story.item)} />
+          ) : null
+        }
         keyExtractor={(row) => row.key}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

@@ -46,6 +46,12 @@ export default function PrivacyPolicyScreen() {
           Anthropic acts as a data processor for this feature.
         </ThemedText>
         <ThemedText style={styles.paragraph}>
+          If you set a city, opening the app also sends Anthropic, without a tap, the headlines and
+          short summaries of recent stories from your city and a few national ones, plus your age
+          range and region only, to show &quot;What affects you today.&quot; Articles it picks are
+          handled as described above. Your political leaning and gender are never sent for this.
+        </ThemedText>
+        <ThemedText style={styles.paragraph}>
           To keep the app fast and affordable, we cache generated explanations on our own server
           infrastructure (currently Upstash). The cache is keyed by the article and, for the
           personalized portion, by your bucketed age range, political leaning, gender, and region

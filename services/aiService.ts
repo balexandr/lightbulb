@@ -22,8 +22,9 @@ interface IlluminateResponseBody {
 class AIService {
   // The item shape and request plumbing every /api/illuminate call shares
   // - explainNews and peekRelevance differ only in which flags/fields they
-  // set, not in how the request gets built or sent.
-  private buildRequestItem(item: NewsItem, related: NewsItem[] = []) {
+  // set, not in how the request gets built or sent. todayService sends the
+  // same item shape.
+  buildRequestItem(item: NewsItem, related: NewsItem[] = []) {
     const otherOutlets = related.filter(r => r.source.name !== item.source.name).slice(0, MAX_RELATED_SENT);
     return {
       title: item.title,

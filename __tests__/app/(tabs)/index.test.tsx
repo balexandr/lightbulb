@@ -13,6 +13,7 @@ import { crossLeanService } from '@/services/crossLeanService';
 import { engagementService } from '@/services/engagementService';
 import { newsService } from '@/services/newsService';
 import { preferencesService } from '@/services/preferencesService';
+import { todayService } from '@/services/todayService';
 import { NewsItem } from '@/types/news';
 
 import HomeScreen from '@/app/(tabs)/index';
@@ -20,6 +21,7 @@ import HomeScreen from '@/app/(tabs)/index';
 // The screen re-reads preferences on focus; outside a navigator, run that
 // once on mount like the real first focus.
 jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
   useFocusEffect: (effect: () => void) => require('react').useEffect(effect, []),
 }));
 
@@ -46,6 +48,10 @@ jest.mock('@/services/briefingService', () => ({
   briefingService: {
     getScript: jest.fn(),
   },
+}));
+
+jest.mock('@/services/todayService', () => ({
+  todayService: { getToday: jest.fn() },
 }));
 
 jest.mock('@/services/engagementService', () => ({
@@ -86,6 +92,7 @@ function makeItem(overrides: Partial<NewsItem> = {}): NewsItem {
 describe('HomeScreen', () => {
   beforeEach(() => {
     mockNewsService.clearCache.mockResolvedValue();
+    (todayService.getToday as jest.Mock).mockResolvedValue(null);
     mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
     mockEngagementService.getEngagementScores.mockResolvedValue({});
     mockEngagementService.recordIlluminateSession.mockResolvedValue();
@@ -97,6 +104,43 @@ describe('HomeScreen', () => {
   afterEach(async () => {
     jest.clearAllMocks();
     await AsyncStorage.clear();
+  });
+
+  describe('what affects you today', () => {
+    const cityItem = () => makeItem({ id: 'k', title: 'Gas bills may rise', source: { name: 'KJZZ', type: 'rss' }, publishedAt: new Date() });
+
+    it('asks for a city when none is set', async () => {
+      mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
+      render(<HomeScreen />);
+      fireEvent.press(await screen.findByText('Choose city'));
+      expect(require('expo-router').router.push).toHaveBeenCalledWith('/explore');
+      expect(todayService.getToday).not.toHaveBeenCalled();
+    });
+
+    it('shows what it found, and a tap explains that story', async () => {
+      await preferencesService.savePreferences({ location: 'phoenix' });
+      const item = cityItem();
+      mockNewsService.fetchAllNews.mockResolvedValue([item]);
+      mockAiService.explainNews.mockResolvedValue({ summary: 'A fact.', impact: 'Your bill may rise.' });
+      (todayService.getToday as jest.Mock).mockResolvedValue([{ item, impact: 'Your gas bill could rise 10.4%.' }]);
+      render(<HomeScreen />);
+      fireEvent.press(await screen.findByText('Your gas bill could rise 10.4%.'));
+      await waitFor(() => expect(mockAiService.explainNews).toHaveBeenCalledWith(item, []));
+    });
+
+    it('says so when nothing does, and hides when it could not tell', async () => {
+      await preferencesService.savePreferences({ location: 'phoenix' });
+      mockNewsService.fetchAllNews.mockResolvedValue([cityItem()]);
+      (todayService.getToday as jest.Mock).mockResolvedValue([]);
+      const first = render(<HomeScreen />);
+      expect(await screen.findByText('Nothing big for you so far today.')).toBeTruthy();
+      first.unmount();
+
+      (todayService.getToday as jest.Mock).mockResolvedValue(null);
+      render(<HomeScreen />);
+      await waitFor(() => expect(screen.getByText('Gas bills may rise')).toBeTruthy());
+      await waitFor(() => expect(screen.queryByText('What affects you today')).toBeNull());
+    });
   });
 
   it('shows a loading indicator, then the fetched articles', async () => {

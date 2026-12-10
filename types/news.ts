@@ -53,6 +53,9 @@ export interface FactLayer {
 // reader's stated bucket, rather than manufacturing an angle every time.
 export interface RelevanceLayer {
   impact: string;
+  // How much it touches the reader. Absent on answers cached before this
+  // existed.
+  level?: 'direct' | 'some' | 'none';
 }
 
 // What the modal actually renders - assembled client-side from the two

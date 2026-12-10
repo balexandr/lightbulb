@@ -79,6 +79,15 @@ Anthropic acts as a data processor for this feature. See
 [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy) for
 how they handle data submitted to their API.
 
+### "What affects you today"
+
+If you set a city, opening the app also sends Anthropic, without a tap,
+the headlines and short summaries of recent stories from your city and a
+few national ones, plus your **age range and region only**, to pick the
+ones that touch your life. For the stories it picks, the article handling
+above applies too. Your political leaning and gender are never sent for
+this. With no city set, nothing is sent until you tap Illuminate.
+
 ### Caching (why this matters for your privacy)
 
 To avoid generating the same explanation repeatedly and to keep the app
