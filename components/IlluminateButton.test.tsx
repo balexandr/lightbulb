@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { StyleSheet } from 'react-native';
 
 import { AccentColor } from '@/constants/theme';
+import { Bulb } from './Bulb';
 import { IlluminateButton } from './IlluminateButton';
 
 jest.mock('expo-haptics', () => ({
@@ -21,7 +22,7 @@ describe('IlluminateButton', () => {
     render(<IlluminateButton onPress={onPress} />);
 
     expect(screen.getByText('Illuminate')).toBeTruthy();
-    expect(screen.UNSAFE_getByProps({ name: 'lightbulb' })).toBeTruthy();
+    expect(screen.UNSAFE_getByType(Bulb)).toBeTruthy();
     fireEvent.press(screen.getByTestId('illuminate-button'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
@@ -35,11 +36,11 @@ describe('IlluminateButton', () => {
 
     fireEvent(button, 'hoverIn');
     expect(flatStyle().backgroundColor).toBe('#F2C900');
-    expect(screen.UNSAFE_getByProps({ name: 'lightbulb' })).toBeTruthy();
+    expect(screen.UNSAFE_getByType(Bulb)).toBeTruthy();
 
     fireEvent(button, 'hoverOut');
     expect(flatStyle().backgroundColor).toBe(AccentColor);
-    expect(screen.UNSAFE_getByProps({ name: 'lightbulb' })).toBeTruthy();
+    expect(screen.UNSAFE_getByType(Bulb)).toBeTruthy();
   });
 
   it('triggers a light haptic on pressIn, so a real tap has tactile feedback on mobile', () => {

@@ -81,7 +81,7 @@ class AIService {
     if (cachedFact && cachedRelevance) {
       logger.success('Using cached explanation');
       const explanation: AIExplanation = { ...cachedFact, ...cachedRelevance };
-      return cachedSides ? { ...explanation, sides: cachedSides } : { ...explanation, ...(await this.fetchSidesOnly(item, related)) };
+      return cachedSides ? { ...explanation, sides: cachedSides } : explanation;
     }
 
     const needFact = !cachedFact;
@@ -95,7 +95,6 @@ class AIService {
       bucket,
       needFact,
       needRelevance,
-      needSides: !cachedSides,
     });
 
     const paywallError = await paywallErrorFrom(response);
@@ -123,13 +122,12 @@ class AIService {
     }
 
     logger.success('Generated and cached new explanation');
-    return { ...fact, ...relevance, ...(await this.sidesFrom(item, result, cachedSides)) };
+    return { ...fact, ...relevance, ...(cachedSides ? { sides: cachedSides } : {}) };
   }
 
   // Sides are cached on the device only when actually received - a locked
   // answer isn't, so the section appears right after the reader goes Pro.
-  private async sidesFrom(item: NewsItem, result: IlluminateResponseBody, cached: Side[] | null): Promise<Pick<AIExplanation, 'sides' | 'sidesLocked'>> {
-    if (cached) return { sides: cached };
+  private async sidesFrom(item: NewsItem, result: IlluminateResponseBody): Promise<Pick<AIExplanation, 'sides' | 'sidesLocked'>> {
     if (Array.isArray(result.sides)) {
       await cacheService.setSides(item, result.sides);
       return { sides: result.sides };
@@ -137,14 +135,14 @@ class AIService {
     return result.sidesLocked ? { sidesLocked: true } : {};
   }
 
-  // Fact and relevance were already on the device; only sides are missing.
-  // Never metered server-side, and a failure just leaves the section out -
-  // it must not lose a good cached explanation.
-  private async fetchSidesOnly(item: NewsItem, related: NewsItem[]): Promise<Pick<AIExplanation, 'sides' | 'sidesLocked'>> {
+  // Asked for after the explanation is on screen, so the reader doesn't
+  // wait for it. Never metered server-side, and a failure just leaves the
+  // section out.
+  async getSides(item: NewsItem, related: NewsItem[] = []): Promise<Pick<AIExplanation, 'sides' | 'sidesLocked'>> {
     try {
       const response = await this.postIlluminate({ item: this.buildRequestItem(item, related), needFact: false, needRelevance: false, needSides: true });
       if (!response.ok) return {};
-      return await this.sidesFrom(item, await response.json(), null);
+      return await this.sidesFrom(item, await response.json());
     } catch (error: any) {
       logger.info('Sides request failed:', error?.message);
       return {};

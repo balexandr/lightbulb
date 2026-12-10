@@ -89,7 +89,6 @@ describe('AIService.explainNews', () => {
           bucket: { ...unspecifiedBucket, stance: 'moderate' },
           needFact: true,
           needRelevance: true,
-          needSides: true,
         }),
       })
     );
@@ -127,7 +126,6 @@ describe('AIService.explainNews', () => {
           bucket: unspecifiedBucket,
           needFact: false,
           needRelevance: true,
-          needSides: true,
         }),
       })
     );
@@ -308,43 +306,31 @@ describe('AIService "where the sides stand"', () => {
     jest.clearAllMocks();
   });
 
-  it('caches sides that come back with a fresh explanation', async () => {
-    mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
-    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ fact, relevance, sides }) });
+  it('does not hold up the explanation for them', async () => {
+    mockCacheService.getExplanation.mockResolvedValue({ fact, relevance });
+    global.fetch = jest.fn();
+    expect(await aiService.explainNews(makeItem())).toEqual(explanation);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
 
-    const result = await aiService.explainNews(makeItem());
-
-    expect(result.sides).toEqual(sides);
+  it('asks only for sides, and keeps them', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ sides }) });
+    expect(await aiService.getSides(makeItem())).toEqual({ sides });
     expect(mockCacheService.setSides).toHaveBeenCalledWith(expect.anything(), sides);
+    const body = JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body);
+    expect(body).toMatchObject({ needFact: false, needRelevance: false, needSides: true });
+    expect(body.bucket).toBeUndefined();
   });
 
   it('marks sides locked for a non-Pro reader, and never caches the locked state', async () => {
-    mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
-    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ fact, relevance, sides: null, sidesLocked: true }) });
-
-    const result = await aiService.explainNews(makeItem());
-
-    expect(result).toMatchObject({ summary: 'summary', sidesLocked: true });
-    expect(result.sides).toBeUndefined();
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ sides: null, sidesLocked: true }) });
+    expect(await aiService.getSides(makeItem())).toEqual({ sidesLocked: true });
     expect(mockCacheService.setSides).not.toHaveBeenCalled();
   });
 
-  it('with fact and relevance cached, asks only for sides', async () => {
-    mockCacheService.getExplanation.mockResolvedValue({ fact, relevance });
-    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ sides }) });
-
-    const result = await aiService.explainNews(makeItem());
-
-    expect(result).toEqual({ ...explanation, sides });
-    const body = JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body);
-    expect(body).toMatchObject({ needFact: false, needRelevance: false, needSides: true });
-  });
-
-  it('keeps the cached explanation (not the mock) when only the sides request fails', async () => {
-    mockCacheService.getExplanation.mockResolvedValue({ fact, relevance });
+  it('leaves them out when the request fails', async () => {
     global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
-
-    expect(await aiService.explainNews(makeItem())).toEqual(explanation);
+    expect(await aiService.getSides(makeItem())).toEqual({});
   });
 });
 

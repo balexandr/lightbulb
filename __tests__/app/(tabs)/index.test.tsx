@@ -36,6 +36,7 @@ jest.mock('@/services/newsService', () => ({
 jest.mock('@/services/aiService', () => ({
   aiService: {
     explainNews: jest.fn(),
+    getSides: jest.fn(() => Promise.resolve({})),
   },
 }));
 
@@ -283,6 +284,22 @@ describe('HomeScreen', () => {
     fireEvent.press(screen.getByText('Illuminate'));
 
     await waitFor(() => expect(screen.getByText('Shown because: age 25-34, progressive-leaning.')).toBeTruthy());
+  });
+
+  it('shows the explanation first and adds the sides when they arrive', async () => {
+    let sendSides = (_extra: any) => {};
+    (aiService.getSides as jest.Mock).mockReturnValueOnce(new Promise(resolve => { sendSides = resolve; }));
+    mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
+    mockAiService.explainNews.mockResolvedValue({ summary: 'The summary.', impact: 'The impact.' });
+
+    render(<HomeScreen />);
+    await waitFor(() => screen.getByText('A big headline'));
+    fireEvent.press(screen.getByText('Illuminate'));
+    await waitFor(() => screen.getByText('The summary.'));
+    expect(screen.queryByText('Supporters')).toBeNull();
+
+    sendSides({ sides: [{ group: 'Supporters', position: 'It helps.' }] });
+    await waitFor(() => screen.getByText('Supporters'));
   });
 
   it('asks before sending preferences to the AI, and a no keeps them out', async () => {

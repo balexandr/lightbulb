@@ -13,6 +13,7 @@ import { explanationShareMessage } from '@/utils/shareMessage';
 import { describeSourceTrust, findFeedConfig } from '@/utils/sourceTrust';
 import { FlagExplanationPanel } from './FlagExplanationPanel';
 import { LensCompareSection } from './LensCompareSection';
+import { Bulb } from './Bulb';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
@@ -169,7 +170,7 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
           <View style={styles.headerTitleRow}>
             <Animated.View style={{ opacity: pulseAnim }}>
               <View style={[styles.headerIconBadge, { backgroundColor: AccentColor }]}>
-                <MaterialIcons name="lightbulb" size={20} color={OnAccent} />
+                <Bulb size={20} color={OnAccent} />
               </View>
             </Animated.View>
             <View>
@@ -206,9 +207,9 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
           {loading ? (
             <View style={styles.loadingContainer}>
               <Animated.View style={{ opacity: pulseAnim }}>
-                <MaterialIcons name="lightbulb" size={40} color={Colors[colorScheme].accent} />
+                <Bulb size={64} color={AccentColor} />
               </Animated.View>
-              <ActivityIndicator size="large" color={Colors[colorScheme].accent} style={styles.loadingSpinner} />
+              <ActivityIndicator size="small" color={Colors[colorScheme].icon} style={styles.loadingSpinner} />
               <ThemedText style={styles.loadingText}>Illuminating this story...</ThemedText>
             </View>
           ) : explanation ? (

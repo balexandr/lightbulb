@@ -1,4 +1,4 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Bulb } from './Bulb';
 import * as Haptics from 'expo-haptics';
 import { useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text } from 'react-native';
@@ -44,7 +44,7 @@ export function IlluminateButton({ onPress }: IlluminateButtonProps) {
       style={[styles.button, isHovered && styles.buttonHovered]}
     >
       <Animated.View style={[styles.row, { transform: [{ scale }] }]}>
-        <MaterialIcons name="lightbulb" size={14} color={OnAccent} />
+        <Bulb size={14} color={OnAccent} />
         <Text style={styles.text}>Illuminate</Text>
       </Animated.View>
     </Pressable>

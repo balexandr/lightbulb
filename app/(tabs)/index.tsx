@@ -38,6 +38,7 @@ import { applyEngagementRanking } from '@/utils/engagementRanking';
 import { formatCount } from '@/utils/formatCount';
 import { logger } from '@/utils/logger';
 import { isPaywallError, PaywallReason } from '@/utils/paywallError';
+import { beginSpeechAudio, endSpeechAudio } from '@/utils/speechAudio';
 import { formatRelativeTime } from '@/utils/relativeTime';
 import { splitLocalStories } from '@/utils/localStories';
 import { moveToFront, pickLead } from '@/utils/leadStory';
@@ -555,6 +556,12 @@ export default function HomeScreen() {
 
       const result = await aiService.explainNews(item, relatedArticlesIndex.get(item.id) ?? []);
       setExplanation(result);
+      if (!result.sides) {
+        aiService.getSides(item, relatedArticlesIndex.get(item.id) ?? []).then(extra => {
+          // Unless the reader has moved on to something else.
+          setExplanation(current => (current === result ? { ...result, ...extra } : current));
+        });
+      }
       if (result.deadline && result.level !== 'none') {
         saveDeadlines([{ item, deadline: result.deadline }], ownBucket.region);
       }
@@ -635,6 +642,7 @@ export default function HomeScreen() {
   const handleToggleBriefing = async () => {
     if (briefingState === 'speaking') {
       await Speech.stop();
+      endSpeechAudio();
       setBriefingState('idle');
       return;
     }
@@ -654,12 +662,17 @@ export default function HomeScreen() {
       const briefingStories = [...localStories.slice(0, BRIEFING_LOCAL_COUNT), ...topStories, ...moreStories].slice(0, BRIEFING_STORY_COUNT);
       const script = await briefingService.getScript(briefingStories, await aiConsentService.sharedBucket(ownBucket));
 
+      await beginSpeechAudio();
       setBriefingState('speaking');
       Speech.speak(script, {
-        onDone: () => setBriefingState('idle'),
+        onDone: () => {
+          endSpeechAudio();
+          setBriefingState('idle');
+        },
         onStopped: () => setBriefingState('idle'),
         onError: (error) => {
           logger.error('Error speaking briefing:', error);
+          endSpeechAudio();
           setBriefingState('idle');
         },
       });

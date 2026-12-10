@@ -1,12 +1,14 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { ArticleImage } from '@/components/ArticleImage';
+import { Bulb } from '@/components/Bulb';
 import { ThemedText } from '@/components/themed-text';
 import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { TodayStory } from '@/services/todayService';
 import { firstSentence, splitKeyPhrase } from '@/utils/keyPhrase';
+import { splitAtLineBreaks } from '@/utils/lineBreakSpaces';
 
 export type TodayState =
   | { status: 'hidden' }
@@ -23,10 +25,20 @@ interface TodayCardProps {
 // One highlighter stroke per story, on the part that matters most.
 function Highlighted({ text }: { text: string }) {
   const { before, key, after } = splitKeyPhrase(text);
+  const [lines, setLines] = useState<string[]>([]);
   return (
-    <ThemedText style={styles.impact} numberOfLines={5}>
+    <ThemedText
+      style={styles.impact}
+      numberOfLines={5}
+      onTextLayout={event => {
+        const next = event.nativeEvent.lines.map(line => line.text);
+        setLines(current => (current.join('\n') === next.join('\n') ? current : next));
+      }}
+    >
       {before}
-      <Text style={styles.key}>{key}</Text>
+      {splitAtLineBreaks(text, key, before.length, lines).map((run, i) => (
+        <Text key={i} style={run.highlighted && styles.key}>{run.text}</Text>
+      ))}
       {after}
     </ThemedText>
   );
@@ -41,7 +53,7 @@ export function TodayCard({ state, onPickCity, onOpenStory }: TodayCardProps) {
       <View style={[styles.heading, { borderTopColor: colors.text }]}>
         <ThemedText style={styles.title} accessibilityRole="header">What affects you today</ThemedText>
         <View style={styles.bulb}>
-          <MaterialIcons name="lightbulb" size={18} color={OnAccent} />
+          <Bulb size={18} color={OnAccent} />
         </View>
       </View>
 

@@ -10,6 +10,7 @@ import { purchasesService } from '@/services/purchasesService';
 import { logger } from '@/utils/logger';
 import { getApiBaseUrl } from '@/utils/networkUtils';
 import { PaywallReason } from '@/utils/paywallError';
+import { Bulb } from './Bulb';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
@@ -135,7 +136,7 @@ export function PaywallModal({ visible, onClose, onProUnlocked, reason, freeDail
       <ThemedView style={styles.container}>
         <View style={styles.header}>
           <View style={styles.headerTitleRow}>
-            <MaterialIcons name="lightbulb" size={22} color={Colors[colorScheme].accent} />
+            <Bulb size={22} color={Colors[colorScheme].accent} />
             <ThemedText type="title" style={styles.headerTitle}>Lightbulb Pro</ThemedText>
           </View>
           <TouchableOpacity onPress={onClose} style={styles.closeButton} accessibilityLabel="Close">
