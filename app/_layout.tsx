@@ -1,7 +1,10 @@
+import { Besley_700Bold } from '@expo-google-fonts/besley/700Bold';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import 'react-native-reanimated';
 
 import { ThemePreferenceProvider } from '@/hooks/theme-preference';
@@ -25,6 +28,7 @@ export default function RootLayout() {
 // from the provider above it.
 function AppShell() {
   const colorScheme = useColorScheme();
+  const [fontLoaded, fontError] = useFonts({ Besley_700Bold });
 
   useEffect(() => {
     cacheService.clearExpiredCache();
@@ -32,6 +36,10 @@ function AppShell() {
     // on web or when no EXPO_PUBLIC_REVENUECAT_* key is set.
     purchasesService.init();
   }, []);
+
+  // Phones wait a moment for the font (it's in the app, not downloaded);
+  // the web swaps it in.
+  if (!fontLoaded && !fontError && Platform.OS !== 'web') return null;
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>

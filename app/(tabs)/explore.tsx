@@ -7,7 +7,7 @@ import { PaywallModal } from '@/components/PaywallModal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { CITY_REGIONS, Region, REGION_LABELS } from '@/constants/newsConfig';
-import { AccentColor, Colors, OutlineSubtle, SurfaceSubtle } from '@/constants/theme';
+import { AccentColor, Colors, OnAccent, OutlineSubtle, SurfaceSubtle } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useThemePreference } from '@/hooks/theme-preference';
 import { useProStatus } from '@/hooks/use-pro-status';
@@ -20,7 +20,7 @@ import { AgeRange, GenderIdentity, preferencesService, UserPreferences } from '@
 type PoliticalStandpoint = NonNullable<UserPreferences['politicalStandpoint']>;
 
 // One selected look for every choice on this screen, light and dark.
-const SELECTED_FILL = `${AccentColor}1F`;
+const SELECTED_FILL = `${AccentColor}40`;
 
 const APPEARANCE_OPTIONS: { value: ThemePreference; label: string; icon: 'brightness-auto' | 'light-mode' | 'dark-mode' }[] = [
   { value: 'system', label: 'System', icon: 'brightness-auto' },
@@ -420,7 +420,7 @@ export default function ExploreScreen() {
                   <MaterialIcons
                     name={option.icon}
                     size={18}
-                    color={selected ? AccentColor : Colors[colorScheme].icon}
+                    color={selected ? Colors[colorScheme].accent : Colors[colorScheme].icon}
                   />
                   <ThemedText style={[styles.segmentLabel, selected && styles.segmentLabelSelected]}>
                     {option.label}
@@ -469,7 +469,7 @@ export default function ExploreScreen() {
             </ThemedText>
             {proStatus.isPro ? (
               <View style={styles.proRow}>
-                <MaterialIcons name="check-circle" size={18} color={AccentColor} />
+                <MaterialIcons name="check-circle" size={18} color={Colors[colorScheme].accent} />
                 <ThemedText style={styles.proStatusText}>
                   Pro is active - unlimited AI explanations and the daily briefing.
                 </ThemedText>
@@ -697,8 +697,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   proButtonText: {
-    // Dark on amber - white on #F59E0B fails contrast (~2:1).
-    color: '#11181C',
+    color: OnAccent,
     fontSize: 16,
     fontWeight: '600',
   },

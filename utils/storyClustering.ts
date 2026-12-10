@@ -178,7 +178,7 @@ export interface TitleDiffToken {
   // word-overlap only - no scoring, no color-by-source/lean, matching the
   // "checklist not a score" restraint §17.2/LEAN_LABELS already apply
   // elsewhere in this app, so the diff itself can't read as taking a side.
-  // Render callers: one neutral highlight style only (the same amber accent
+  // Render callers: one neutral highlight style only (the same yellow highlight
   // used for badges elsewhere, never color-by-source/lean), bold+background
   // together rather than color alone, no per-outlet divergence scoring.
   shared: boolean;

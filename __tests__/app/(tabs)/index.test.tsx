@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Linking, RefreshControl } from 'react-native';
+import { Linking, RefreshControl, StyleSheet } from 'react-native';
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
@@ -365,8 +365,8 @@ describe('HomeScreen', () => {
       fireEvent.press(screen.getByText('Apply Filter'));
 
       await waitFor(() => {
-        const icon = screen.UNSAFE_getByProps({ name: 'filter-list' });
-        expect(icon.props.color).toBe(AccentColor);
+        const button = screen.getByLabelText(/Open source filters\./);
+        expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe(AccentColor);
       });
       // No notification-style count badge - just the colored icon itself.
       expect(screen.queryByText('1')).toBeNull();
@@ -380,8 +380,8 @@ describe('HomeScreen', () => {
       render(<HomeScreen />);
       await waitFor(() => screen.getByText('BBC story'));
 
-      const icon = screen.UNSAFE_getByProps({ name: 'filter-list' });
-      expect(icon.props.color).not.toBe(AccentColor);
+      const button = screen.getByLabelText('Open source filters');
+      expect(StyleSheet.flatten(button.props.style).backgroundColor).not.toBe(AccentColor);
     });
 
     it('describes the selection count in the accessibility label even without a visible number', async () => {

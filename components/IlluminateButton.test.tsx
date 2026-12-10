@@ -31,14 +31,14 @@ describe('IlluminateButton', () => {
     const button = screen.getByTestId('illuminate-button');
     const flatStyle = () => StyleSheet.flatten(button.props.style);
 
-    expect(flatStyle().backgroundColor).toBe(`${AccentColor}26`);
+    expect(flatStyle().backgroundColor).toBe(AccentColor);
 
     fireEvent(button, 'hoverIn');
-    expect(flatStyle().backgroundColor).toBe(`${AccentColor}59`);
+    expect(flatStyle().backgroundColor).toBe('#F2C900');
     expect(screen.UNSAFE_getByProps({ name: 'lightbulb' })).toBeTruthy();
 
     fireEvent(button, 'hoverOut');
-    expect(flatStyle().backgroundColor).toBe(`${AccentColor}26`);
+    expect(flatStyle().backgroundColor).toBe(AccentColor);
     expect(screen.UNSAFE_getByProps({ name: 'lightbulb' })).toBeTruthy();
   });
 

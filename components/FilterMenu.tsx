@@ -4,7 +4,7 @@ import React from 'react';
 import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { feedServesRegion, isLocalFeed, REGION_LABELS } from '@/constants/newsConfig';
-import { AccentColor, Colors, Divider, SecondaryActionColor } from '@/constants/theme';
+import { AccentColor, Colors, Divider, OnAccent, SecondaryActionColor } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { RegionBucket } from '@/services/preferencesService';
 import { describeSourceTrust, findFeedConfig } from '@/utils/sourceTrust';
@@ -72,7 +72,7 @@ export function FilterMenu({
           { borderColor: Colors[colorScheme].border }
         ]}>
           {selectedSources.has(source) && (
-            <MaterialIcons name="check" size={16} color="#FFFFFF" />
+            <MaterialIcons name="check" size={16} color={OnAccent} />
           )}
         </View>
         <View style={styles.sourceTextContainer}>
@@ -185,7 +185,7 @@ export function FilterMenu({
                       { borderColor: Colors[colorScheme].border }
                     ]}>
                       {selectedSources.has(source) && (
-                        <MaterialIcons name="check" size={16} color="#FFFFFF" />
+                        <MaterialIcons name="check" size={16} color={OnAccent} />
                       )}
                     </View>
                     <ThemedText style={styles.sourceName}>{source}</ThemedText>
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
     backgroundColor: AccentColor,
   },
   selectAllButtonText: {
-    color: '#FFFFFF',
+    color: OnAccent,
     fontWeight: '600',
     fontSize: 14,
   },
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     backgroundColor: AccentColor,
   },
   applyButtonText: {
-    color: '#FFFFFF',
+    color: OnAccent,
     fontSize: 16,
     fontWeight: '600',
   },

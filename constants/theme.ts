@@ -5,18 +5,20 @@
 
 import { Platform } from 'react-native';
 
-// Dark amber: AccentColor itself is too pale for small text on white.
-const tintColorLight = '#B45309';
+const tintColorLight = '#11181C';
 const tintColorDark = '#fff';
 
 // Shared brand accent for buttons/badges (Illuminate, filter chips) and the
 // Illuminate modal's personalized "How Does This Affect You?" section -
 // the one color that specifically means "this is tailored to you."
-// Same value in light and dark mode.
-export const AccentColor = '#F59E0B';
+// Fills only: yellow text or icons can't be read on white, so those use
+// Colors[scheme].accent, or OnAccent on top of an AccentColor fill.
+export const AccentColor = '#FFD91A';
+export const OnAccent = '#11181C';
+
 // A small categorical palette for the Illuminate modal's other info
 // sections, so each reads as its own thing instead of every section
-// reaching for the same amber. Deliberately NOT tied to source lean/stance
+// reaching for the same yellow. Deliberately NOT tied to source lean/stance
 // in any way (lean stays text-only per LEAN_LABELS, never color-coded) -
 // these three only distinguish "what kind of information is this,"
 // matching the lean-color-coding ban's reasoning, not its subject matter.
@@ -51,6 +53,9 @@ export const Colors = {
     tabIconDefault: '#687076',
     tabIconSelected: tintColorLight,
     border: '#e5e5e5',
+    accent: '#11181C',
+    accentSoft: '#FFF6C2',
+    highlight: '#FFE97A',
   },
   dark: {
     text: '#ECEDEE',
@@ -60,8 +65,15 @@ export const Colors = {
     tabIconDefault: '#9BA1A6',
     tabIconSelected: tintColorDark,
     border: '#333333',
+    accent: AccentColor,
+    accentSoft: '#2B2710',
+    highlight: '#5C5014',
   },
 };
+
+// Headlines, the logo, and screen titles. Loaded in app/_layout.tsx, and
+// already bold: don't add a fontWeight, or the web fakes extra thickness.
+export const HeadlineFont = Platform.select({ web: 'Besley_700Bold, Georgia, serif', default: 'Besley_700Bold' });
 
 export const Fonts = Platform.select({
   ios: {

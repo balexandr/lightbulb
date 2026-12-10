@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text } from 'react-native';
 
-import { AccentColor } from '@/constants/theme';
+import { AccentColor, OnAccent } from '@/constants/theme';
 
 interface IlluminateButtonProps {
   onPress: () => void;
@@ -44,7 +44,7 @@ export function IlluminateButton({ onPress }: IlluminateButtonProps) {
       style={[styles.button, isHovered && styles.buttonHovered]}
     >
       <Animated.View style={[styles.row, { transform: [{ scale }] }]}>
-        <MaterialIcons name="lightbulb" size={14} color={AccentColor} />
+        <MaterialIcons name="lightbulb" size={14} color={OnAccent} />
         <Text style={styles.text}>Illuminate</Text>
       </Animated.View>
     </Pressable>
@@ -56,11 +56,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: `${AccentColor}26`,
+    backgroundColor: AccentColor,
     marginLeft: 8,
   },
   buttonHovered: {
-    backgroundColor: `${AccentColor}59`,
+    backgroundColor: '#F2C900',
   },
   row: {
     flexDirection: 'row',
@@ -70,6 +70,6 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 12,
     fontWeight: '600',
-    color: AccentColor,
+    color: OnAccent,
   },
 });

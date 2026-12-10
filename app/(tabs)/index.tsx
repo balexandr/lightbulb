@@ -16,7 +16,7 @@ import { TodayCard, TodayState } from '@/components/TodayCard';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DISABLED_BY_DEFAULT_SOURCES, feedServesRegion, isLocalFeed, LEAN_LABELS, REGION_LABELS, RSS_FEEDS } from '@/constants/newsConfig';
-import { AccentColor, Colors, Divider, Fonts } from '@/constants/theme';
+import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useProStatus } from '@/hooks/use-pro-status';
 import { aiService } from '@/services/aiService';
@@ -98,6 +98,7 @@ export default function HomeScreen() {
 
   const [rssSources, setRssSources] = useState<string[]>([]);
   const [redditSources, setRedditSources] = useState<string[]>([]);
+  const [defaultSources, setDefaultSources] = useState<string[]>([]);
   const [selectedSources, setSelectedSources] = useState<Set<string>>(new Set());
 
   const [comparisonItem, setComparisonItem] = useState<NewsItem | null>(null);
@@ -230,17 +231,18 @@ export default function HomeScreen() {
       setRssSources(rss);
       setRedditSources(reddit);
       
+      // §17.4: only the reader's own city's local sources are fetched at
+      // all (newsService.feedsForRegion); this keeps any stray one off.
+      const defaults = [...rss, ...reddit].filter(source => {
+        if (DISABLED_BY_DEFAULT_SOURCES.includes(source as any)) {
+          return false;
+        }
+        const feed = RSS_FEEDS.find(f => f.name === source);
+        return !feed || !isLocalFeed(feed) || feedServesRegion(feed, userRegion);
+      });
+      setDefaultSources(defaults);
       if (selectedSources.size === 0 || resetSources) {
-        // §17.4: only the reader's own city's local sources are fetched at
-        // all (newsService.feedsForRegion); this keeps any stray one off.
-        const defaultSources = [...rss, ...reddit].filter(source => {
-          if (DISABLED_BY_DEFAULT_SOURCES.includes(source as any)) {
-            return false;
-          }
-          const feed = RSS_FEEDS.find(f => f.name === source);
-          return !feed || !isLocalFeed(feed) || feedServesRegion(feed, userRegion);
-        });
-        setSelectedSources(new Set(defaultSources));
+        setSelectedSources(new Set(defaults));
       }
     } catch (error) {
       logger.error('Error loading news:', error);
@@ -404,8 +406,8 @@ export default function HomeScreen() {
     }
 
     return (
-      <View style={styles.teaserBadge}>
-        <Text style={styles.teaserText}>Relevant to you: {teaser.label}</Text>
+      <View style={[styles.teaserBadge, { backgroundColor: Colors[colorScheme].accentSoft }]}>
+        <Text style={[styles.teaserText, { color: Colors[colorScheme].accent }]}>Relevant to you: {teaser.label}</Text>
       </View>
     );
   };
@@ -606,6 +608,8 @@ export default function HomeScreen() {
   };
 
   const totalSources = rssSources.length + redditSources.length;
+  // Some sources are off until chosen, so "filtered" means changed from that.
+  const isFiltered = selectedSources.size !== defaultSources.length || defaultSources.some(source => !selectedSources.has(source));
 
   if (loading) {
     return (
@@ -624,7 +628,7 @@ export default function HomeScreen() {
         ]}
       >
         <TouchableOpacity
-          style={styles.hamburgerButton}
+          style={[styles.hamburgerButton, isFiltered && styles.hamburgerActive]}
           onPress={handleToggleFilterMenu}
           accessibilityLabel={
             selectedSources.size < totalSources
@@ -635,7 +639,7 @@ export default function HomeScreen() {
           <MaterialIcons
             name={filterMenuVisible ? 'close' : 'filter-list'}
             size={24}
-            color={selectedSources.size < totalSources ? AccentColor : Colors[colorScheme].text}
+            color={isFiltered ? OnAccent : Colors[colorScheme].text}
           />
         </TouchableOpacity>
 
@@ -654,13 +658,13 @@ export default function HomeScreen() {
 
       {filteredNews.length > 0 && (
         <TouchableOpacity
-          style={styles.briefingBanner}
+          style={[styles.briefingBanner, { backgroundColor: Colors[colorScheme].accentSoft }]}
           onPress={handleToggleBriefing}
           disabled={briefingState === 'loading'}
         >
           <View style={styles.briefingRow}>
-            <MaterialIcons name={BRIEFING_ICON[briefingState]} size={16} color={AccentColor} />
-            <Text style={styles.briefingText}>
+            <MaterialIcons name={BRIEFING_ICON[briefingState]} size={16} color={Colors[colorScheme].accent} />
+            <Text style={[styles.briefingText, { color: Colors[colorScheme].accent }]}>
               {BRIEFING_LABEL[briefingState]}
               {briefingIsProOnly && briefingState === 'idle' ? ' · Pro' : ''}
             </Text>
@@ -812,6 +816,10 @@ const styles = StyleSheet.create({
   hamburgerButton: {
     padding: 8,
     marginRight: 12,
+    borderRadius: 20,
+  },
+  hamburgerActive: {
+    backgroundColor: AccentColor,
   },
   headerContent: {
     flex: 1,
@@ -826,7 +834,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
-    backgroundColor: `${AccentColor}1F`,
   },
   briefingRow: {
     flexDirection: 'row',
@@ -836,20 +843,17 @@ const styles = StyleSheet.create({
   briefingText: {
     fontSize: 14,
     fontWeight: '600',
-    color: AccentColor,
   },
   logo: {
-    fontSize: 36,
-    fontWeight: '200',
-    letterSpacing: 2,
-    fontFamily: 'System',
+    fontFamily: HeadlineFont,
+    fontSize: 32,
+    lineHeight: 40,
+    letterSpacing: -1,
   },
   subtitle: {
     fontSize: 13,
     opacity: 0.6,
-    marginTop: 6,
-    letterSpacing: 0.5,
-    fontWeight: '300',
+    letterSpacing: 0.3,
   },
   sectionHeader: {
     fontSize: 13,
@@ -873,15 +877,16 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
   },
   titleLink: {
-    fontFamily: Fonts.serif,
+    fontFamily: HeadlineFont,
     fontSize: 17,
-    fontWeight: '700',
+    letterSpacing: -0.3,
     lineHeight: 23,
     marginBottom: 4,
   },
   leadTitle: {
     fontSize: 22,
     lineHeight: 28,
+    letterSpacing: -0.5,
   },
   metadata: {
     flexDirection: 'row',
@@ -914,12 +919,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 12,
-    backgroundColor: `${AccentColor}26`,
   },
   teaserText: {
     fontSize: 11,
     fontWeight: '600',
-    color: AccentColor,
   },
   engagementRow: {
     flexDirection: 'row',

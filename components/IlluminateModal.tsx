@@ -2,7 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ComponentProps, useEffect, useRef } from 'react';
 import { ActivityIndicator, Animated, Modal, ScrollView, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { AccentColor, Colors, FactColor, Fonts, SidesColor, SuccessColor, TransparencyColor, TrustColor } from '@/constants/theme';
+import { AccentColor, Colors, FactColor, HeadlineFont, OnAccent, SidesColor, SuccessColor, TransparencyColor, TrustColor } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { FlagReason } from '@/services/flagService';
 import { PreferenceBucket } from '@/services/preferencesService';
@@ -66,9 +66,9 @@ function describeBucket(bucket: PreferenceBucket): string {
 // every section header in this modal from "icon, then label" into a
 // consistent, slightly-designed badge-and-label pattern instead of relying
 // on a system spinner/icon font for all its visual interest.
-function IconBadge({ name, tint, size = 16 }: { name: ComponentProps<typeof MaterialIcons>['name']; tint: string; size?: number }) {
+function IconBadge({ name, tint, fill = `${tint}1F`, size = 16 }: { name: ComponentProps<typeof MaterialIcons>['name']; tint: string; fill?: string; size?: number }) {
   return (
-    <View style={[styles.iconBadge, { backgroundColor: `${tint}1F` }]}>
+    <View style={[styles.iconBadge, { backgroundColor: fill }]}>
       <MaterialIcons name={name} size={size} color={tint} />
     </View>
   );
@@ -159,8 +159,8 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
         <View style={styles.header}>
           <View style={styles.headerTitleRow}>
             <Animated.View style={{ opacity: pulseAnim }}>
-              <View style={[styles.headerIconBadge, { backgroundColor: `${AccentColor}1F` }]}>
-                <MaterialIcons name="lightbulb" size={20} color={AccentColor} />
+              <View style={[styles.headerIconBadge, { backgroundColor: AccentColor }]}>
+                <MaterialIcons name="lightbulb" size={20} color={OnAccent} />
               </View>
             </Animated.View>
             <View>
@@ -182,9 +182,7 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
 
         <ScrollView style={styles.content}>
           {sourceName && <ThemedText style={styles.sourceKicker}>{sourceName}</ThemedText>}
-          {/* Serif, not the UI's sans-serif default - the one place in this
-              modal that's the actual story, not the app's chrome around it,
-              so it gets a distinct, editorial typeface to read as such. */}
+          {/* The headline font, like story titles in the feed. */}
           <ThemedText style={styles.articleTitle} numberOfLines={4}>
             {title}
           </ThemedText>
@@ -199,9 +197,9 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
           {loading ? (
             <View style={styles.loadingContainer}>
               <Animated.View style={{ opacity: pulseAnim }}>
-                <MaterialIcons name="lightbulb" size={40} color={AccentColor} />
+                <MaterialIcons name="lightbulb" size={40} color={Colors[colorScheme].accent} />
               </Animated.View>
-              <ActivityIndicator size="large" color={AccentColor} style={styles.loadingSpinner} />
+              <ActivityIndicator size="large" color={Colors[colorScheme].accent} style={styles.loadingSpinner} />
               <ThemedText style={styles.loadingText}>Illuminating this story...</ThemedText>
             </View>
           ) : explanation ? (
@@ -217,9 +215,9 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                 <ThemedText style={styles.basisNote}>{describeBasis(explanation.basis, explanation.outlets)}</ThemedText>
               </View>
 
-              <View style={[styles.card, { backgroundColor: `${AccentColor}14` }]}>
+              <View style={[styles.card, { backgroundColor: Colors[colorScheme].accentSoft }]}>
                 <View style={[styles.sectionHeader, styles.rowWithGap]}>
-                  <IconBadge name="gps-fixed" tint={AccentColor} />
+                  <IconBadge name="gps-fixed" tint={OnAccent} fill={AccentColor} />
                   <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>How Does This Affect You?</ThemedText>
                 </View>
                 <ThemedText style={styles.sectionContent}>{describeImpact(explanation.impact)}</ThemedText>
@@ -332,9 +330,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
     paddingTop: 60,
-    backgroundColor: `${AccentColor}0D`,
     borderBottomWidth: 2,
-    borderBottomColor: `${AccentColor}40`,
+    borderBottomColor: AccentColor,
   },
   headerTitleRow: {
     flexDirection: 'row',
@@ -343,7 +340,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 22,
-    letterSpacing: 0.3,
+    lineHeight: 28,
   },
   headerSubtitle: {
     fontSize: 12,
@@ -382,9 +379,9 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   articleTitle: {
-    fontFamily: Fonts.serif,
+    fontFamily: HeadlineFont,
     fontSize: 22,
-    fontWeight: '700',
+    letterSpacing: -0.5,
     marginBottom: 12,
     lineHeight: 28,
   },

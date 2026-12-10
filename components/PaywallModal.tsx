@@ -135,7 +135,7 @@ export function PaywallModal({ visible, onClose, onProUnlocked, reason, freeDail
       <ThemedView style={styles.container}>
         <View style={styles.header}>
           <View style={styles.headerTitleRow}>
-            <MaterialIcons name="lightbulb" size={22} color={AccentColor} />
+            <MaterialIcons name="lightbulb" size={22} color={Colors[colorScheme].accent} />
             <ThemedText type="title" style={styles.headerTitle}>Lightbulb Pro</ThemedText>
           </View>
           <TouchableOpacity onPress={onClose} style={styles.closeButton} accessibilityLabel="Close">
@@ -152,7 +152,7 @@ export function PaywallModal({ visible, onClose, onProUnlocked, reason, freeDail
           <View style={styles.benefits}>
             {PRO_BENEFITS.map(benefit => (
               <View key={benefit} style={styles.benefitRow}>
-                <MaterialIcons name="check-circle" size={18} color={AccentColor} />
+                <MaterialIcons name="check-circle" size={18} color={Colors[colorScheme].accent} />
                 <ThemedText style={styles.benefitText}>{benefit}</ThemedText>
               </View>
             ))}
@@ -166,7 +166,7 @@ export function PaywallModal({ visible, onClose, onProUnlocked, reason, freeDail
               </ThemedText>
             </ThemedView>
           ) : loadingPackages ? (
-            <ActivityIndicator style={styles.loader} color={AccentColor} />
+            <ActivityIndicator style={styles.loader} color={Colors[colorScheme].accent} />
           ) : packages.length === 0 && !message ? (
             <ThemedView style={styles.infoBox}>
               <ThemedText style={styles.infoText}>{"Pro isn't available to buy right now. Try again later."}</ThemedText>
@@ -190,7 +190,7 @@ export function PaywallModal({ visible, onClose, onProUnlocked, reason, freeDail
             ))
           )}
 
-          {busy && <ActivityIndicator style={styles.loader} color={AccentColor} />}
+          {busy && <ActivityIndicator style={styles.loader} color={Colors[colorScheme].accent} />}
           {message && <ThemedText style={styles.message}>{message}</ThemedText>}
 
           {storeAvailable && (

@@ -2,7 +2,8 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { AccentColor, Divider } from '@/constants/theme';
+import { Colors, Divider } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { TodayStory } from '@/services/todayService';
 
 export type TodayState =
@@ -18,12 +19,13 @@ interface TodayCardProps {
 }
 
 export function TodayCard({ state, onPickCity, onOpenStory }: TodayCardProps) {
+  const colors = Colors[useColorScheme() ?? 'light'];
   if (state.status === 'hidden') return null;
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.accentSoft }]}>
       <View style={styles.heading}>
-        <MaterialIcons name="lightbulb" size={18} color={AccentColor} />
+        <MaterialIcons name="lightbulb" size={18} color={colors.accent} />
         <ThemedText style={styles.title} accessibilityRole="header">What affects you today</ThemedText>
       </View>
 
@@ -36,7 +38,7 @@ export function TodayCard({ state, onPickCity, onOpenStory }: TodayCardProps) {
 
       {state.status === 'loading' && (
         <View style={styles.loading}>
-          <ActivityIndicator size="small" color={AccentColor} />
+          <ActivityIndicator size="small" color={colors.accent} />
           <ThemedText style={styles.note}>Reading today&apos;s stories…</ThemedText>
         </View>
       )}
@@ -71,7 +73,6 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     paddingBottom: 6,
     borderRadius: 12,
-    backgroundColor: `${AccentColor}1F`,
   },
   heading: {
     flexDirection: 'row',

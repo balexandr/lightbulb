@@ -12,7 +12,7 @@ describe('ThemedText', () => {
     render(<ThemedText type="title">Big title</ThemedText>);
     const node = screen.getByText('Big title');
     const flatStyle = Array.isArray(node.props.style) ? Object.assign({}, ...node.props.style) : node.props.style;
-    expect(flatStyle.fontSize).toBe(32);
+    expect(flatStyle.fontSize).toBe(30);
   });
 
   it('prefers an explicit lightColor over the theme default', () => {

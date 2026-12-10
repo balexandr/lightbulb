@@ -1,7 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Image, Modal, ScrollView, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { Colors, Divider } from '@/constants/theme';
+import { Colors, Divider, HeadlineFont } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { NewsItem } from '@/types/news';
 import { logger } from '@/utils/logger';
@@ -18,10 +18,10 @@ import { WordDiff } from './WordDiff';
 // which would otherwise trivially highlight nothing anyway.
 function renderDiffedTitle(title: string, leadTitle: string, isLead: boolean) {
   if (isLead) {
-    return <ThemedText type="defaultSemiBold" style={styles.cardTitle}>{title}</ThemedText>;
+    return <ThemedText style={styles.cardTitle}>{title}</ThemedText>;
   }
 
-  return <WordDiff tokens={diffTitleWords(leadTitle, title)} type="defaultSemiBold" style={styles.cardTitle} />;
+  return <WordDiff tokens={diffTitleWords(leadTitle, title)} style={styles.cardTitle} alreadyBold />;
 }
 
 interface CoverageComparisonModalProps {
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerTitle: {
-    fontSize: 22,
+    fontSize: 19,
   },
   headerActions: {
     flexDirection: 'row',
@@ -183,7 +183,9 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   cardTitle: {
+    fontFamily: HeadlineFont,
+    letterSpacing: -0.3,
     fontSize: 15,
-    lineHeight: 21,
+    lineHeight: 27,
   },
 });

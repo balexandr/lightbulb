@@ -160,6 +160,7 @@ const styles = StyleSheet.create({
   },
   lensChipActive: {
     borderColor: AccentColor,
+    backgroundColor: `${AccentColor}40`,
   },
   lensChipText: {
     fontSize: 12,

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { AccentColor, Colors, Divider } from '@/constants/theme';
+import { Colors, Divider } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SavedDeadline } from '@/services/deadlineService';
 import { formatDeadline, reminderTime } from '@/utils/deadlines';
@@ -29,7 +29,7 @@ export function DeadlinesCard({ deadlines, canRemind, notice, onOpen, onToggleRe
   return (
     <View style={[styles.card, { borderColor: colors.border }]}>
       <View style={styles.heading}>
-        <MaterialIcons name="event" size={18} color={AccentColor} />
+        <MaterialIcons name="event" size={18} color={colors.accent} />
         <ThemedText style={styles.title} accessibilityRole="header">Don&apos;t miss</ThemedText>
       </View>
 
@@ -56,7 +56,7 @@ export function DeadlinesCard({ deadlines, canRemind, notice, onOpen, onToggleRe
               <MaterialIcons
                 name={deadline.reminderId ? 'notifications-active' : 'notification-add'}
                 size={22}
-                color={deadline.reminderId ? AccentColor : colors.icon}
+                color={deadline.reminderId ? colors.accent : colors.icon}
               />
             </TouchableOpacity>
           )}
