@@ -13,6 +13,7 @@ import { AccentColor, Colors, HeadlineFont, OnAccent, OutlineSubtle } from '@/co
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useThemePreference } from '@/hooks/theme-preference';
 import { useProStatus } from '@/hooks/use-pro-status';
+import { aiConsentService } from '@/services/aiConsentService';
 import { crossLeanService } from '@/services/crossLeanService';
 import { notificationService } from '@/services/notificationService';
 import { purchasesService } from '@/services/purchasesService';
@@ -90,6 +91,7 @@ const GENDERS: ChipOption<GenderIdentity>[] = [
 
 export default function ExploreScreen() {
   const [preferences, setPreferences] = useState<UserPreferences>({});
+  const [aiAllowed, setAiAllowed] = useState(false);
   const [crossLeanCount, setCrossLeanCount] = useState(0);
   const [dailyDigestEnabled, setDailyDigestEnabled] = useState(false);
   const [digestPermissionDenied, setDigestPermissionDenied] = useState(false);
@@ -116,12 +118,18 @@ export default function ExploreScreen() {
   const loadPreferences = async () => {
     const prefs = await preferencesService.getPreferences();
     setPreferences(prefs);
+    setAiAllowed((await aiConsentService.get()) === 'allowed');
   };
 
   const handleDailyDigestToggle = async (value: boolean) => {
     const outcome = await notificationService.setDailyDigestEnabled(value);
     setDailyDigestEnabled(outcome === 'ok' && value);
     setDigestPermissionDenied(outcome === 'permission-denied');
+  };
+
+  const handleAiToggle = async (value: boolean) => {
+    await aiConsentService.set(value ? 'allowed' : 'denied');
+    setAiAllowed(value);
   };
 
   const handlePoliticalStandpointChange = async (standpoint: PoliticalStandpoint) => {
@@ -233,11 +241,25 @@ export default function ExploreScreen() {
                 : `You've read from ${crossLeanCount} differently-leaning ${crossLeanCount === 1 ? 'source' : 'sources'} this month.`}
             </ThemedText>
           )}
+          <View style={[styles.toggleRow, styles.aiRow]}>
+            <View style={styles.toggleText}>
+              <ThemedText style={styles.toggleLabel}>Personalize with AI</ThemedText>
+              <ThemedText style={styles.note}>
+                Sends your city and the choices above to our AI provider, Anthropic, to explain stories for you. Off
+                means general explanations.
+              </ThemedText>
+            </View>
+            <Switch
+              value={aiAllowed}
+              onValueChange={handleAiToggle}
+              trackColor={{ true: AccentColor }}
+              accessibilityLabel="Personalize with AI"
+            />
+          </View>
           <View style={styles.privacyRow}>
             <MaterialIcons name="lock" size={14} color={Colors[colorScheme].icon} style={styles.privacyIcon} />
             <ThemedText style={[styles.note, styles.privacyText]}>
-              Stays on this phone, and is never sold or shared with advertisers. Only these broad choices go to our AI
-              provider, to write your explanations.
+              Saved on this phone, and never sold or shared with advertisers.
             </ThemedText>
           </View>
         </Section>
@@ -347,6 +369,9 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: OutlineSubtle,
     paddingTop: 12,
+  },
+  aiRow: {
+    marginTop: 16,
   },
   toggleText: {
     flex: 1,

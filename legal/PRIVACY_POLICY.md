@@ -6,7 +6,7 @@ actual attorney review it — especially the political-preference handling
 below — before publishing or submitting to an app store. Fill in the
 bracketed placeholders before publishing.
 
-Last updated: 2026-12-09 · Effective date: 2026-12-08
+Last updated: 2026-12-10 · Effective date: 2026-12-08
 
 ## Who we are
 
@@ -72,7 +72,8 @@ explanation:
   identifying as "LightbulbBot", and passes it to Anthropic only to write
   the explanation. It is not stored or shown to you. Every other
   publisher's full article text is never fetched or sent.
-- If you've set them: your bucketed age range, political leaning, gender,
+- If you've set them **and allowed it** (the app asks first, and the choice
+  can be changed anytime in Preferences): your bucketed age range, political leaning, gender,
   and region (e.g. "25-34," "progressive," "woman," "northeast") — never
   your exact age, name, or precise location
 

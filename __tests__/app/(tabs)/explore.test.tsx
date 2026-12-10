@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
+import { aiConsentService } from '@/services/aiConsentService';
 import { crossLeanService } from '@/services/crossLeanService';
 import { notificationService } from '@/services/notificationService';
 import { preferencesService } from '@/services/preferencesService';
@@ -166,17 +167,17 @@ describe('ExploreScreen', () => {
       render(<ExploreScreen />);
 
       await waitFor(() => expect(mockNotificationService.isDailyDigestEnabled).toHaveBeenCalled());
-      expect(screen.getByRole('switch').props.value).toBe(true);
+      expect(screen.getByRole('switch', { name: 'Morning alert' }).props.value).toBe(true);
     });
 
     it('enables the digest when the toggle is switched on', async () => {
       render(<ExploreScreen />);
       await waitFor(() => expect(mockNotificationService.isDailyDigestEnabled).toHaveBeenCalled());
 
-      fireEvent(screen.getByRole('switch'), 'valueChange', true);
+      fireEvent(screen.getByRole('switch', { name: 'Morning alert' }), 'valueChange', true);
 
       await waitFor(() => expect(mockNotificationService.setDailyDigestEnabled).toHaveBeenCalledWith(true));
-      expect(screen.getByRole('switch').props.value).toBe(true);
+      expect(screen.getByRole('switch', { name: 'Morning alert' }).props.value).toBe(true);
     });
 
     it('shows a notice and reverts the toggle when permission is denied', async () => {
@@ -184,10 +185,10 @@ describe('ExploreScreen', () => {
       render(<ExploreScreen />);
       await waitFor(() => expect(mockNotificationService.isDailyDigestEnabled).toHaveBeenCalled());
 
-      fireEvent(screen.getByRole('switch'), 'valueChange', true);
+      fireEvent(screen.getByRole('switch', { name: 'Morning alert' }), 'valueChange', true);
 
       await waitFor(() => expect(screen.getByText(/turned off for Lightbulb in your device settings/)).toBeTruthy());
-      expect(screen.getByRole('switch').props.value).toBe(false);
+      expect(screen.getByRole('switch', { name: 'Morning alert' }).props.value).toBe(false);
     });
 
     it('shows an unavailable message instead of a toggle when not supported (web)', async () => {
@@ -195,7 +196,7 @@ describe('ExploreScreen', () => {
       render(<ExploreScreen />);
 
       await waitFor(() => expect(screen.getByText(/Not available on web/)).toBeTruthy());
-      expect(screen.queryByRole('switch')).toBeNull();
+      expect(screen.queryByRole('switch', { name: 'Morning alert' })).toBeNull();
     });
   });
 
@@ -235,6 +236,21 @@ describe('ExploreScreen', () => {
         expect(screen.getByText("You've read from 1 differently-leaning source this month.")).toBeTruthy()
       );
     });
+  });
+
+  it('turns AI personalizing on and off, off until allowed', async () => {
+    render(<ExploreScreen />);
+    const toggle = () => screen.getByRole('switch', { name: 'Personalize with AI' });
+    await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
+    expect(toggle().props.value).toBe(false);
+
+    fireEvent(toggle(), 'valueChange', true);
+    await waitFor(() => expect(toggle().props.value).toBe(true));
+    expect(await aiConsentService.get()).toBe('allowed');
+
+    fireEvent(toggle(), 'valueChange', false);
+    await waitFor(() => expect(toggle().props.value).toBe(false));
+    expect(await aiConsentService.get()).toBe('denied');
   });
 
   it('links to the Privacy Policy and Terms of Service', async () => {

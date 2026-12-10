@@ -21,6 +21,7 @@ import { DISABLED_BY_DEFAULT_SOURCES, feedServesRegion, isLocalFeed, LEAN_LABELS
 import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useProStatus } from '@/hooks/use-pro-status';
+import { aiConsentService } from '@/services/aiConsentService';
 import { aiService } from '@/services/aiService';
 import { briefingService } from '@/services/briefingService';
 import { cacheService } from '@/services/cacheService';
@@ -532,6 +533,13 @@ export default function HomeScreen() {
   };
 
   const handleIlluminate = async (item: NewsItem) => {
+    const ownBucket = preferencesService.getPreferenceBucket(await preferencesService.getPreferences());
+    const onPhone = await cacheService.getExplanation(item, ownBucket);
+    const isOnPhone = !!(onPhone.fact && onPhone.relevance);
+    // Before the sheet opens: iOS can't show an alert over one mid-slide.
+    if (!isOnPhone) await aiConsentService.askIfNeeded(ownBucket);
+    const bucket = await aiConsentService.sharedBucket(ownBucket);
+
     setSelectedItem(item);
     setModalVisible(true);
     setIlluminateLoading(true);
@@ -539,18 +547,16 @@ export default function HomeScreen() {
     setFromCache(false);
 
     try {
-      const preferences = await preferencesService.getPreferences();
-      const bucket = preferencesService.getPreferenceBucket(preferences);
       setExplanationBucket(bucket);
       const cached = await cacheService.getExplanation(item, bucket);
-      if (cached.fact && cached.relevance) {
+      if (isOnPhone || (cached.fact && cached.relevance)) {
         setFromCache(true);
       }
 
       const result = await aiService.explainNews(item, relatedArticlesIndex.get(item.id) ?? []);
       setExplanation(result);
       if (result.deadline && result.level !== 'none') {
-        saveDeadlines([{ item, deadline: result.deadline }], bucket.region);
+        saveDeadlines([{ item, deadline: result.deadline }], ownBucket.region);
       }
       // Dwell time starts once the explanation is actually visible, not
       // from when the modal opened - the loading spinner shouldn't count
@@ -641,12 +647,12 @@ export default function HomeScreen() {
       return;
     }
 
-    setBriefingState('loading');
     try {
+      const ownBucket = preferencesService.getPreferenceBucket(await preferencesService.getPreferences());
+      await aiConsentService.askIfNeeded(ownBucket);
+      setBriefingState('loading');
       const briefingStories = [...localStories.slice(0, BRIEFING_LOCAL_COUNT), ...topStories, ...moreStories].slice(0, BRIEFING_STORY_COUNT);
-      const preferences = await preferencesService.getPreferences();
-      const bucket = preferencesService.getPreferenceBucket(preferences);
-      const script = await briefingService.getScript(briefingStories, bucket);
+      const script = await briefingService.getScript(briefingStories, await aiConsentService.sharedBucket(ownBucket));
 
       setBriefingState('speaking');
       Speech.speak(script, {

@@ -272,7 +272,7 @@ describe('IlluminateModal', () => {
       );
 
       expect(
-        screen.getByText('Shown because: no preferences are set, so this is a general, audience-agnostic explanation.')
+        screen.getByText('Shown because: none of your preferences were used, so this is a general explanation.')
       ).toBeTruthy();
     });
 

@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Linking, RefreshControl, StyleSheet } from 'react-native';
+import { Alert, Linking, RefreshControl, StyleSheet } from 'react-native';
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import * as Speech from 'expo-speech';
 
 import { AccentColor } from '@/constants/theme';
+import { aiConsentService } from '@/services/aiConsentService';
 import { aiService } from '@/services/aiService';
 import { briefingService } from '@/services/briefingService';
 import { cacheService } from '@/services/cacheService';
@@ -133,6 +134,7 @@ describe('HomeScreen', () => {
       mockAiService.explainNews.mockResolvedValue({ summary: 'A fact.', impact: 'Your bill may rise.' });
       (todayService.getToday as jest.Mock).mockResolvedValue([{ item, impact: 'Your gas bill could rise 10.4%.' }]);
       render(<HomeScreen />);
+      await aiConsentService.set('allowed');
       fireEvent.press(await screen.findByText('Your gas bill could rise 10.4%.'));
       await waitFor(() => expect(mockAiService.explainNews).toHaveBeenCalledWith(item, []));
     });
@@ -268,6 +270,7 @@ describe('HomeScreen', () => {
 
   it('shows which preference bucket shaped the explanation in "show your work"', async () => {
     await preferencesService.savePreferences({ ageRange: '25-34', politicalStandpoint: 'progressive' });
+    await aiConsentService.set('allowed');
     mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
     mockAiService.explainNews.mockResolvedValue({
       summary: 'The summary.',
@@ -280,6 +283,22 @@ describe('HomeScreen', () => {
     fireEvent.press(screen.getByText('Illuminate'));
 
     await waitFor(() => expect(screen.getByText('Shown because: age 25-34, progressive-leaning.')).toBeTruthy());
+  });
+
+  it('asks before sending preferences to the AI, and a no keeps them out', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => buttons?.[0].onPress?.());
+    await preferencesService.savePreferences({ ageRange: '25-34' });
+    mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
+    mockAiService.explainNews.mockResolvedValue({ summary: 'The summary.', impact: 'The impact.' });
+
+    render(<HomeScreen />);
+    await waitFor(() => screen.getByText('A big headline'));
+    fireEvent.press(screen.getByText('Illuminate'));
+
+    await waitFor(() => screen.getByText('The summary.'));
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/none of your preferences were used/)).toBeTruthy();
+    alert.mockRestore();
   });
 
   describe('engagement tracking and ranking (§18.2)', () => {

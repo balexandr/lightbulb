@@ -1,6 +1,7 @@
 import { AIExplanation, FactLayer, NewsItem, RelevanceLayer } from '@/types/news';
 
 import { aiService } from './aiService';
+import { aiConsentService } from './aiConsentService';
 import { cacheService } from './cacheService';
 import { PreferenceBucket, preferencesService } from './preferencesService';
 
@@ -68,6 +69,7 @@ describe('AIService.explainNews', () => {
   it('requests both layers on a full cache miss, and caches both independently', async () => {
     mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
     mockPreferencesService.getPreferenceBucket.mockReturnValue({ ...unspecifiedBucket, stance: 'moderate' as any });
+    await aiConsentService.set('allowed');
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
       json: async () => ({ fact, relevance }),
@@ -93,6 +95,17 @@ describe('AIService.explainNews', () => {
     );
     expect(mockCacheService.setFact).toHaveBeenCalledWith(item, fact);
     expect(mockCacheService.setRelevance).toHaveBeenCalledWith(item, { ...unspecifiedBucket, stance: 'moderate' }, relevance);
+  });
+
+  it("never sends the reader's preferences without their yes", async () => {
+    await aiConsentService.set('denied');
+    mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
+    mockPreferencesService.getPreferenceBucket.mockReturnValue({ age: '25-34', stance: 'moderate', region: 'miami', gender: 'woman' });
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ fact, relevance }) });
+
+    await aiService.explainNews(makeItem());
+
+    expect(JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body).bucket).toEqual(unspecifiedBucket);
   });
 
   it('requests only the missing layer on a partial cache hit', async () => {

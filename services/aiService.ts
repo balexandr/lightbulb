@@ -4,6 +4,7 @@ import { logger } from '@/utils/logger';
 import { getApiBaseUrl } from '@/utils/networkUtils';
 import { paywallErrorFrom } from '@/utils/paywallError';
 
+import { aiConsentService } from './aiConsentService';
 import { cacheService } from './cacheService';
 import { PreferenceBucket, preferencesService } from './preferencesService';
 import { purchasesService } from './purchasesService';
@@ -63,13 +64,19 @@ class AIService {
 
   async explainNews(item: NewsItem, related: NewsItem[] = []): Promise<AIExplanation> {
     const preferences = await preferencesService.getPreferences();
-    const bucket = preferencesService.getPreferenceBucket(preferences);
+    const ownBucket = preferencesService.getPreferenceBucket(preferences);
+    // The only one that may leave the phone.
+    const bucket = await aiConsentService.sharedBucket(ownBucket);
 
     logger.debug('Checking cache for', item.url);
-    const [{ fact: cachedFact, relevance: cachedRelevance }, cachedSides] = await Promise.all([
+    const [own, shared, cachedSides] = await Promise.all([
+      cacheService.getExplanation(item, ownBucket),
       cacheService.getExplanation(item, bucket),
       cacheService.getSides(item),
     ]);
+    // One already on the phone (from "What affects you today") is fine to
+    // show either way.
+    const { fact: cachedFact, relevance: cachedRelevance } = own.fact && own.relevance ? own : shared;
 
     if (cachedFact && cachedRelevance) {
       logger.success('Using cached explanation');

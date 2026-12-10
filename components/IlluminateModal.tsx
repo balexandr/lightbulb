@@ -59,7 +59,7 @@ function describeBucket(bucket: PreferenceBucket): string {
   if (bucket.gender !== 'unspecified') parts.push(bucket.gender);
 
   if (parts.length === 0) {
-    return 'Shown because: no preferences are set, so this is a general, audience-agnostic explanation.';
+    return 'Shown because: none of your preferences were used, so this is a general explanation.';
   }
   return `Shown because: ${parts.join(', ')}.`;
 }
@@ -287,7 +287,7 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                 )}
                 <ThemedText style={styles.transparencyText}>
                   We send Claude this headline, its source, the outlet&apos;s own short summary (or the full article,
-                  for outlets that allow it), and — only if you&apos;ve set them — your general age range, region,
+                  for outlets that allow it), and — only if you&apos;ve set them and allowed it — your general age range, region,
                   political leaning, and gender. Never your exact age, name, or location.
                 </ThemedText>
               </View>

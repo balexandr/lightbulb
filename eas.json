@@ -43,6 +43,10 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "appName": "Lightbulb: Local News"
+      }
+    }
   }
 }
