@@ -1,84 +1,59 @@
-# App Store / Google Play listing copy — draft
+# App Store listing copy (draft)
 
-Ready to paste into App Store Connect / Play Console once accounts exist.
-Positioning follows docs/TECHNICAL_GUIDE.md §16.1: lead with "understand
-the full picture," not "AI news summaries" - the compare-coverage and
-Illuminate features are the actual differentiator, not raw
-personalization. Edit freely - this is copy, not legal text, so no
-placeholder-filling ceremony needed before it's usable.
+Ready to paste into App Store Connect. iPhone only at launch, so there's
+no Google Play copy. The pitch is local news and why it matters to the
+reader, the same as getlightbulb.app.
 
-## App Store (Apple)
+**Name** (30 characters max): `Lightbulb: Local News`
 
-**Name** (30 char max - this is 28): `Lightbulb: News, Illuminated`
+**Subtitle** (30 max): `Your city's news, explained`
 
-**Subtitle** (30 char max - this is 23): `Understand every angle`
+**Keywords** (100 max; Apple already searches the words in the name and
+subtitle, so they aren't repeated):
+`philadelphia,phoenix,chicago,headlines,daily,breaking,deadlines,briefing,community,politics,no ads`
 
-**Promotional text** (170 char max, editable without a new build):
-> News from real outlets, with the context to understand why a story
-> lands differently for different people - and how other outlets
-> covered it.
+**Promotional text** (170 max, can change without a new build):
+> Your city's news in plain language. See what happened, why it matters to you, and the dates you don't want to miss. Free, with no account and no ads.
 
-**Keywords** (100 char max, comma-separated, no spaces after commas):
-`news,media literacy,bias,perspective,current events,explain,context,politics,rss,no ads`
-
-**Description:**
-> Lightbulb aggregates headlines from trusted outlets - BBC, NPR, The
-> Guardian, The New York Times, Al Jazeera, and more - and gives you two
-> things generic news apps don't:
+**Description** (4000 max):
+> Lightbulb is a free local news app that tells you what happened in your city and why it matters to you.
 >
-> **Illuminate.** Tap any headline for a short, AI-generated explanation
-> of why it matters - optionally shaped by your own age range, political
-> leaning, or region, so the context actually fits how you'd read it.
-> Every explanation is clearly labeled as AI-generated and separates
-> what happened (the facts) from why it matters to you.
-> Explanations are written from each outlet's headline and short
-> summary (or the full article, where the publisher allows it), and
-> link you to the original story.
+> WHAT AFFECTS YOU TODAY
+> Pick your city and Lightbulb finds the few stories that touch your life. It might be a rate hike on your gas bill or a change to your health coverage.
 >
-> **Compare Coverage.** See how other outlets covered the same story
-> side by side - not just one outlet's framing.
+> DON'T MISS
+> Some stories come with a deadline, like enrolling or applying for something. Lightbulb lists it and can remind you the morning before.
 >
-> No accounts. No ads. No tracking SDKs. Your preferences, if you set
-> any, stay on your device - they're never required to use the app.
+> ILLUMINATE ANY STORY
+> Tap once for a short, plain-language explanation written by AI. The facts are the same for every reader. Why it matters depends on what you choose to share, like your city and age range. If a story probably doesn't affect you, it says so.
 >
-> Lightbulb also supports hyperlocal news for several major cities, an
-> optional daily audio briefing, and a daily-digest notification you can
-> turn on or off anytime.
+> COMPARE COVERAGE
+> See how other outlets covered the same story, side by side.
+>
+> LISTEN
+> Play a short audio briefing of the day's news.
+>
+> 24 US CITIES
+> Austin, the Bay Area, Charlotte, Chicago, Cleveland, Columbus, Dallas–Fort Worth, Detroit, Houston, Indianapolis, Kansas City, Las Vegas, Los Angeles, Miami, Milwaukee, Minneapolis–St. Paul, Nashville, New Orleans, New York City, Philadelphia, Phoenix, San Antonio, San Diego, and Washington, D.C. The big national stories are there too.
+>
+> PRIVATE BY DESIGN
+> No account. No ads. No tracking. Your preferences are optional and saved only on your phone. Personalizing a story uses broad ranges like "25-34", never your exact age or address.
+>
+> Every story links to the original article. Explanations come from the full article where the publisher allows it, and otherwise from its headline and short summary. The app tells you which. AI can make mistakes, so check the original for anything important.
 
-**Support URL:** https://lightbulb-20o9.onrender.com
-**Marketing URL (optional):** same, or leave blank
-**Privacy Policy URL:** https://lightbulb-20o9.onrender.com/privacy
+**Support URL:** https://getlightbulb.app/#support
+**Marketing URL:** https://getlightbulb.app
+**Privacy Policy URL:** https://app.getlightbulb.app/privacy
 
-**Category:** News (primary)
+**Category:** News
 
-## Google Play
+## Before submitting
 
-**Title** (30 char max - same as App Store name above)
-
-**Short description** (80 char max - this is 79):
-> Understand the full picture behind every headline. No ads, no
-> accounts.
-
-**Full description** (4000 char max): same body as the App Store
-description above - Play doesn't require different copy.
-
-**Category:** News & Magazines
-
-**Contact details:** bryanau@gmail.com
-
-**Privacy Policy URL:** https://lightbulb-20o9.onrender.com/privacy
-
-## Before actually submitting either listing
-
-- Re-check the Support/Privacy Policy URLs resolve (Render's free tier
-  spins down when idle - the first request after idle can take 30-60s,
-  which is fine for a person clicking a link but worth knowing if an
-  automated checker times out faster than that).
-- Screenshots: neither store listing can go live without them, and
-  nothing here can generate them - they need to come from an actual
-  build running on a real device or simulator.
-- App Store's age rating questionnaire and Google Play's content rating
-  (IARC) questionnaire: given no ads, no UGC (Reddit path is off by
-  default), and no mature content, this should land at the lowest rating
-  tier on both - but answer the actual questionnaire yourself rather than
-  assuming, since a wrong answer here is a common rejection reason.
+- Check that the copy still matches the app, including Pro: it isn't
+  mentioned here because it's switched off. If the morning alert is on by
+  then, add it, and change "saved only on your phone" to say
+  the alert saves your city (see the privacy policy).
+- Screenshots: take them from a real build. Lead with "What affects you
+  today".
+- Answer Apple's age rating questions honestly: news can cover violence
+  and other mature subjects.
