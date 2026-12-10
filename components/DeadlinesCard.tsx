@@ -73,6 +73,8 @@ export function DeadlinesCard({ deadlines, canRemind, notice, onOpen, onToggleRe
 
       {notice && <ThemedText style={styles.notice}>{notice}</ThemedText>}
 
+      <ThemedText style={styles.disclaimer}>AI finds these dates in news stories. Confirm before you act.</ThemedText>
+
       {deadlines.length > SHORT_LIST && (
         <TouchableOpacity style={styles.more} onPress={() => setShowAll(!showAll)} accessibilityRole="button">
           <ThemedText style={styles.moreText}>{showAll ? 'Show less' : `Show all ${deadlines.length}`}</ThemedText>
@@ -132,6 +134,13 @@ const styles = StyleSheet.create({
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  disclaimer: {
+    fontSize: 12,
+    lineHeight: 18,
+    opacity: 0.65,
+    paddingTop: 2,
+    paddingBottom: 8,
   },
   notice: {
     fontSize: 13,

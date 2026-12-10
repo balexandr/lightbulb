@@ -11,7 +11,7 @@ const build = (b?: PreferenceBucket, extra: Partial<AIExplanation> = {}) =>
 
 it('has the story, who it matters to, and the links', () => {
   expect(build(bucket)).toBe(
-    "T\n\nThe summary.\n\nWhy it matters in Philadelphia: The impact.\n\nFull story: https://example.com/a\n\nYour city's news, explained, by Lightbulb: https://getlightbulb.app"
+    "T\n\nThe summary.\n\nWhy it matters in Philadelphia: The impact.\n\nExplained by AI, which can be wrong. Check the full story before acting on it.\n\nFull story: https://example.com/a\n\nYour city's news, explained, by Lightbulb: https://getlightbulb.app"
   );
 });
 

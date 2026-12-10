@@ -255,6 +255,11 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                 </TouchableOpacity>
               )}
 
+              <ThemedText style={styles.disclaimer}>
+                AI explanations can be wrong and aren&apos;t financial, legal, or medical advice. Check the original story
+                before acting on it.
+              </ThemedText>
+
               {onPeekLens && (
                 <LensCompareSection key={instanceKey} explanation={explanation} bucket={bucket} onPeekLens={onPeekLens} />
               )}
@@ -419,6 +424,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 24,
     opacity: 0.85,
+  },
+  disclaimer: {
+    fontSize: 12,
+    lineHeight: 18,
+    opacity: 0.65,
+    marginTop: -8,
+    marginBottom: 24,
   },
   trustDisclaimer: {
     fontSize: 11,

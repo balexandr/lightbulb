@@ -61,6 +61,10 @@ export function TodayCard({ state, onPickCity, onOpenStory }: TodayCardProps) {
           </ThemedText>
         </TouchableOpacity>
       ))}
+
+      {state.status === 'ready' && state.stories.length > 0 && (
+        <ThemedText style={styles.disclaimer}>Explained by AI, which can be wrong. Not professional advice.</ThemedText>
+      )}
     </View>
   );
 }
@@ -89,6 +93,12 @@ const styles = StyleSheet.create({
   divided: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Divider,
+  },
+  disclaimer: {
+    fontSize: 12,
+    lineHeight: 18,
+    opacity: 0.65,
+    paddingBottom: 8,
   },
   impact: {
     fontSize: 16,

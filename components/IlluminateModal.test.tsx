@@ -22,6 +22,11 @@ describe('IlluminateModal', () => {
     expect(screen.getByText('The impact.')).toBeTruthy();
   });
 
+  it('warns that explanations can be wrong', () => {
+    render(<IlluminateModal visible title="A headline" explanation={explanation} onClose={jest.fn()} />);
+    expect(screen.getByText(/can be wrong and aren't financial, legal, or medical advice/)).toBeTruthy();
+  });
+
   it('says what the explanation was built from', () => {
     const { rerender } = render(<IlluminateModal visible title="A headline" explanation={explanation} onClose={jest.fn()} />);
     expect(screen.getByText(/not the full article/)).toBeTruthy();
