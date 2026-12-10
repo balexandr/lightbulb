@@ -9,6 +9,7 @@ import { PreferenceBucket } from '@/services/preferencesService';
 import { AIExplanation, FactBasis, RelevanceLayer } from '@/types/news';
 import { describeImpact } from '@/utils/lensPresets';
 import { logger } from '@/utils/logger';
+import { explanationShareMessage } from '@/utils/shareMessage';
 import { describeSourceTrust, findFeedConfig } from '@/utils/sourceTrust';
 import { FlagExplanationPanel } from './FlagExplanationPanel';
 import { LensCompareSection } from './LensCompareSection';
@@ -139,9 +140,7 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
   // and the real two-layer explanation, not a marketing paraphrase of it.
   const handleShare = async () => {
     if (!explanation) return;
-    const summary = explanation.summary.trim() || 'No summary available for this story.';
-    const impact = describeImpact(explanation.impact);
-    const message = `${title}\n\n${summary}\n\nWhy this matters to you: ${impact}\n\n${url ? `${url}\n\n` : ''}Explained by Lightbulb: https://getlightbulb.app`;
+    const message = explanationShareMessage({ title, url, explanation, bucket });
     try {
       await Share.share({ message });
     } catch (error: any) {
