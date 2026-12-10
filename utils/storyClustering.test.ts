@@ -113,6 +113,32 @@ describe('buildRelatedArticlesIndex', () => {
   });
 });
 
+describe('local outlets', () => {
+  const strike = (id: string, name: string, place: string) =>
+    makeItem({ id, title: `Detainees start hunger strike at ${place} ICE detention center`, source: { name, type: 'rss' } });
+
+  it('never matches local outlets from different cities', () => {
+    expect(groupRelatedArticles([strike('a', 'WUWM', 'Dodge'), strike('b', 'TPR', 'Pearsall')])).toEqual([]);
+  });
+
+  it('still matches two outlets from the same city', () => {
+    expect(groupRelatedArticles([strike('a', 'WHYY', 'Moshannon'), strike('b', 'Billy Penn', 'Moshannon')]).length
+      + groupRelatedArticles([strike('a', 'WHYY', 'Moshannon'), strike('b', 'Billy Penn', 'Moshannon Valley')]).length).toBe(1);
+  });
+
+  it('needs more in common between a local and a national outlet', () => {
+    const local = makeItem({ id: 'l', title: 'Broward approves data center moratorium construction', source: { name: 'WLRN', type: 'rss' } });
+    const national = makeItem({ id: 'n', title: 'Missouri data center moratorium construction', source: { name: 'Engadget', type: 'rss' } });
+    expect(groupRelatedArticles([local, national])).toEqual([]);
+  });
+
+  it('ignores requests for reader stories', () => {
+    const callout = makeItem({ id: 'c', title: 'Buying ACA health insurance marketplace plans? Tell us about it', source: { name: 'NPR', type: 'rss' } });
+    const story = makeItem({ id: 's', title: 'Buying ACA health insurance marketplace plans gets harder', source: { name: 'BBC', type: 'rss' } });
+    expect(groupRelatedArticles([callout, story])).toEqual([]);
+  });
+});
+
 describe('diffTitleWords', () => {
   it('marks every word shared for identical titles', () => {
     const tokens = diffTitleWords('Senate passes climate bill', 'Senate passes climate bill');

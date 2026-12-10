@@ -60,8 +60,8 @@ function revenueCatSays(entitlements: Record<string, unknown>) {
 function mockBothLayers() {
   mockParse.mockImplementation(async (args: { system: string }) =>
     args.system.includes('neutral news analyst')
-      ? { parsed_output: { summary: 'summary' } }
-      : { parsed_output: { impact: 'impact' } }
+      ? { parsed_output: { summary: 'A summary.' } }
+      : { parsed_output: { impact: 'An impact.' } }
   );
 }
 
@@ -283,7 +283,7 @@ describe('paywall: where the sides stand', () => {
     const response = await illuminatePOST(illuminateRequest({ userId: rcUserId(), body: { item: { title: `Sides ${next()}`, source: { name: 'BBC' } }, needSides: true } }));
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ fact: { summary: 'summary' }, relevance: { impact: 'impact' }, sides: null, sidesLocked: true });
+    expect(await response.json()).toMatchObject({ fact: { summary: 'A summary.' }, relevance: { impact: 'An impact.' }, sides: null, sidesLocked: true });
     expect(mockParse).toHaveBeenCalledTimes(2);
   });
 

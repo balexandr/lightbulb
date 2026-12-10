@@ -22,8 +22,8 @@ jest.mock('@anthropic-ai/sdk', () => {
 // anyway; this just keeps the real (ESM) package out of the test run.
 jest.mock('@upstash/redis', () => ({ Redis: jest.fn() }));
 
-const fact = { summary: 'summary' };
-const relevance = { impact: 'impact' };
+const fact = { summary: 'A summary.' };
+const relevance = { impact: 'An impact.' };
 
 // Each call gets its own IP by default so tests don't share a rate-limit
 // bucket, and each item gets its own title so tests don't share a shared
@@ -234,7 +234,7 @@ describe('POST /api/illuminate', () => {
     await POST(makeRequest({ item: makeItem() }));
 
     const relevanceCallArgs = mockParse.mock.calls[1][0];
-    expect(relevanceCallArgs.system).toMatch(/neutral non-match/i);
+    expect(relevanceCallArgs.system).toMatch(/never stretch to find a connection/i);
   });
 
   it('returns 502 when the fact response is malformed', async () => {
@@ -505,7 +505,7 @@ describe('POST /api/illuminate relevance prompt', () => {
     await POST(makeRequest({ item: makeItem(), needFact: false, needRelevance: true, factSummary: 'a summary' }));
 
     const { system } = mockParse.mock.calls[0][0];
-    expect(system).toContain('at most 3 sentences');
+    expect(system).toContain('at most 45 words');
     expect(system).toContain("Don't restate or recap the summary");
     expect(system).toContain("Never name or refer to the reader's political leaning");
     jest.clearAllMocks();
@@ -600,6 +600,15 @@ describe('POST /api/illuminate leaning backstop (§14.5)', () => {
     const response = await POST(makeRequest({ item: makeItem(), bucket, needFact: false, needRelevance: true, factSummary: 'Rates rose.' }));
 
     expect(await response.json()).toEqual({ relevance: { impact: 'Rates hit your mortgage.' } });
+  });
+
+  it('rewrites a cut-off or robotic answer once, and never returns the level', async () => {
+    mockParse
+      .mockResolvedValueOnce({ parsed_output: { level: 'none', impact: "This doesn't especially touch your stated region, and the vague" } })
+      .mockResolvedValueOnce({ parsed_output: { level: 'none', impact: 'This mostly matters to anglers. It matters to people who fish the' } });
+    const response = await POST(makeRequest({ item: makeItem(), needFact: false, needRelevance: true, factSummary: 'Rates rose.' }));
+    expect(mockParse).toHaveBeenCalledTimes(2);
+    expect(await response.json()).toEqual({ relevance: { impact: 'Probably no direct effect on you. This mostly matters to anglers.' } });
   });
 
   it('includes today\'s date so the model does not guess the year', async () => {

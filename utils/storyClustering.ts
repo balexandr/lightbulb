@@ -1,4 +1,6 @@
+import { isLocalFeed } from '@/constants/newsConfig';
 import { NewsItem } from '@/types/news';
+import { findFeedConfig } from '@/utils/sourceTrust';
 
 // Cheap, local, zero-API-cost heuristic per docs/TECHNICAL_GUIDE.md §16.3 #1
 // ("Coverage comparison view"). Finds articles from *different* outlets
@@ -27,7 +29,7 @@ const TITLE_WEIGHT = 2;
 function isSameStory(score: number, sharedWords: number, sharedTitleWords: number): boolean {
   return (
     (score >= 0.3 && sharedWords >= 4 && sharedTitleWords >= 2) ||
-    (score >= 0.25 && sharedWords >= 5 && sharedTitleWords >= 3)
+    (score >= 0.27 && sharedWords >= 5 && sharedTitleWords >= 3)
   );
 }
 
@@ -85,6 +87,20 @@ function hoursApart(a: Date, b: Date): number {
   return Math.abs(a.getTime() - b.getTime()) / (1000 * 60 * 60);
 }
 
+// Requests for reader stories aren't coverage of anything.
+const CALLOUT_TITLE = /\b(?:tell us|share your (?:story|experience)|we want to hear)\b/i;
+// A city outlet and a national one need this much in common: local
+// versions of a national trend (a data center moratorium here, another
+// there) share vocabulary, not a story.
+const LOCAL_TO_NATIONAL_MIN_WORDS = 6;
+
+// Two local outlets can share a story only if they share a city - three
+// hunger strikes at three detention centers are three stories.
+function localRegionsOf(item: NewsItem): string[] | null {
+  const feed = findFeedConfig(item.source.name);
+  return feed && isLocalFeed(feed) ? feed.localRegions ?? [] : null;
+}
+
 // The match score, or null when the two aren't the same story.
 function matchScore(a: Vector, b: Vector): number | null {
   if (a.item.source.name === b.item.source.name) return null;
@@ -92,6 +108,10 @@ function matchScore(a: Vector, b: Vector): number | null {
   // Same headline word for word: one outlet republishing another (an NPR
   // station running NPR's story), not a second take on it.
   if (a.item.title.trim().toLowerCase() === b.item.title.trim().toLowerCase()) return null;
+  if (CALLOUT_TITLE.test(a.item.title) || CALLOUT_TITLE.test(b.item.title)) return null;
+  const regionsA = localRegionsOf(a.item);
+  const regionsB = localRegionsOf(b.item);
+  if (regionsA && regionsB && !regionsA.some(region => regionsB.includes(region))) return null;
   let score = 0;
   let shared = 0;
   let sharedTitle = 0;
@@ -102,6 +122,7 @@ function matchScore(a: Vector, b: Vector): number | null {
     shared += 1;
     if (a.titleWords.has(word) && b.titleWords.has(word)) sharedTitle += 1;
   });
+  if (!!regionsA !== !!regionsB && shared < LOCAL_TO_NATIONAL_MIN_WORDS) return null;
   return isSameStory(score, shared, sharedTitle) ? score : null;
 }
 
