@@ -48,7 +48,7 @@ own terms and privacy policy, not ours.
 We link to and attribute every article's original publisher; we don't
 reproduce full article text. If you're a publisher and have concerns
 about how your content is presented in the App, contact us at
-bryanau@gmail.com.
+https://getlightbulb.app/#support.
 
 ## 6. Acceptable use
 
@@ -106,4 +106,4 @@ input].
 
 ## 12. Contact us
 
-Questions about these terms: bryanau@gmail.com
+Questions about these terms: https://getlightbulb.app/#support

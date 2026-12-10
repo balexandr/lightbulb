@@ -31,3 +31,12 @@ services:
       # RevenueCat secret API key (sk_...) - server only, never in the app.
       - key: REVENUECAT_SECRET_KEY
         sync: false
+
+  # Marketing/landing page for getlightbulb.app (plain static files in
+  # site/). The web app itself serves app.getlightbulb.app from the
+  # service above.
+  - type: web
+    name: lightbulb-site
+    runtime: static
+    buildCommand: echo "static site, no build"
+    staticPublishPath: ./site

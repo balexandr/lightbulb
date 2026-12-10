@@ -7,6 +7,7 @@ import { FactBasis, FactLayer, RelevanceLayer, SidesLayer } from '@/types/news';
 import { checkMeteredAccess, checkProAccess } from '@/utils/aiAccess';
 import { fetchArticleText, isFullTextHost } from '@/utils/articleText';
 import { findLeaningTalk, stripLeaningSentences } from '@/utils/leaningGuard';
+import { findInventedYears, stripYears } from '@/utils/yearGuard';
 import { getClientIp } from '@/utils/clientIp';
 import { createDailyQuota } from '@/utils/dailyQuota';
 import { RateLimiter } from '@/utils/rateLimiter';
@@ -44,7 +45,7 @@ const DESCRIPTION_MAX_LENGTH = 500;
 
 // Bumped whenever a prompt changes meaningfully, so answers written under
 // the old prompt are never served as if they came from the new one.
-const PROMPT_VERSION = 'v7';
+const PROMPT_VERSION = 'v9';
 
 // Other outlets' coverage of the same story (the client's Compare Coverage
 // grouping). Most outlets don't allow AI to read their articles, so
@@ -100,6 +101,8 @@ Rules:
 - State facts once, consistently - this must read identically no matter who asks.
 - Keep it to 2-3 sentences. When the article text is provided, include the concrete specifics that matter most (who, what changed, numbers, dates, places, what happens next).
 - Never speculate beyond what the headline, description, and article text state.
+- Dates: articles often leave the year out ("July 1", "last November"). Never add a year the text doesn't state - keep the date as written, or use today's date to say "next July" or "last year".
+- Keep conditions exact: who qualifies, from when, and whether something is decided or only proposed.
 - The description is the outlet's own wording and may carry its framing. Use it for concrete facts (who, what, where, who is affected), but report them in neutral language: drop loaded or opinionated wording rather than repeating it, and attribute contested claims to whoever made them.
 - Never reproduce more than a short paraphrase of the headline, description, or article - no verbatim sentences from the article, even if you recognize it from training data.
 - Other outlets' coverage, when provided, was matched to this story by a simple headline comparison and can be wrong. Use a detail from it only if it clearly describes the same event as the main headline; ignore any item that doesn't. Where outlets report different facts or numbers, say so and attribute each rather than picking one.
@@ -220,6 +223,11 @@ function articleTextLoader(item: IlluminateRequestItem): ArticleTextLoader {
   };
 }
 
+// Without it the model guesses the year from its training data.
+function todayLine(): string {
+  return `Today's date: ${new Date().toISOString().slice(0, 10)}`;
+}
+
 function storyBlock(item: IlluminateRequestItem, articleText: string | null): string {
   return [
     `Title: ${item.title}`,
@@ -245,12 +253,14 @@ async function generateFact(anthropic: Anthropic, item: IlluminateRequestItem, l
   const articleText = await loadText();
   const basis: FactBasis = articleText ? 'article' : item.description ? 'summary' : 'headline';
   const outlets = 1 + new Set((item.related ?? []).map(r => r.source.name)).size;
-  const prompt = `${storyBlock(item, articleText)}
+  const story = storyBlock(item, articleText);
+  const prompt = `${todayLine()}
+${story}
 
 Provide a brief, neutral 2-3 sentence summary of what this story describes.`;
 
   try {
-    const response = await anthropic.messages.parse({
+    const ask = (messages: Anthropic.MessageParam[]) => anthropic.messages.parse({
       model: CLAUDE_MODEL,
       max_tokens: MAX_TOKENS,
       // 0, not 0.7 - the prompt's own rule is "must read identically no
@@ -260,14 +270,29 @@ Provide a brief, neutral 2-3 sentence summary of what this story describes.`;
       // that two requests for the same article produce the same thing).
       temperature: 0,
       system: FACT_SYSTEM_PROMPT,
-      messages: [{ role: 'user', content: prompt }],
+      messages,
       output_config: { format: zodOutputFormat(FactLayerSchema) },
     });
+    const response = await ask([{ role: 'user', content: prompt }]);
 
     if (!response.parsed_output) {
       return Response.json({ error: 'Claude fact response did not match expected shape.' }, { status: 502 });
     }
-    const fact: FactLayer = { ...response.parsed_output, basis, ...(!articleText && outlets > 1 ? { outlets } : {}) };
+    let summary = response.parsed_output.summary;
+
+    // Wrong-year backstop (utils/yearGuard.ts): one rewrite, then cut.
+    const invented = findInventedYears(summary, story);
+    if (invented.length > 0) {
+      const retry = await ask([
+        { role: 'user', content: prompt },
+        { role: 'assistant', content: JSON.stringify(response.parsed_output) },
+        { role: 'user', content: `The text never states the year ${invented.join(' or ')}. Rewrite it using the text's own wording for those dates ("last November"), with no year. Keep everything else.` },
+      ]);
+      summary = retry.parsed_output?.summary ?? summary;
+      summary = stripYears(summary, findInventedYears(summary, story));
+    }
+
+    const fact: FactLayer = { summary, basis, ...(!articleText && outlets > 1 ? { outlets } : {}) };
     await factCache.set(cacheKey, fact);
     return fact;
   } catch (error) {
@@ -311,7 +336,7 @@ async function generateRelevance(
     ? `Reader context: ${bucketLines.join(', ')}.`
     : `Reader context: unspecified - give a general, audience-agnostic explanation.`;
 
-  const prompt = `Today's date: ${new Date().toISOString().slice(0, 10)}
+  const prompt = `${todayLine()}
 
 Article summary: ${factSummary}
 
@@ -410,7 +435,8 @@ async function generateSides(anthropic: Anthropic, item: IlluminateRequestItem, 
     return cached;
   }
 
-  const prompt = `${storyBlock(item, await loadText())}
+  const prompt = `${todayLine()}
+${storyBlock(item, await loadText())}
 
 Describe where the main sides stand, following the system rules above.`;
 

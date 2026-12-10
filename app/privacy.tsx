@@ -1,7 +1,8 @@
-import { ScrollView, StyleSheet } from 'react-native';
+import { Linking, ScrollView, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { CONTACT_URL } from '@/constants/links';
 
 // Kept in sync by hand with legal/PRIVACY_POLICY.md - that file is the
 // source of review copy (has the "needs a lawyer" banner and reviewer
@@ -13,7 +14,7 @@ export default function PrivacyPolicyScreen() {
     <ThemedView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <ThemedText type="title" style={styles.title}>Privacy Policy</ThemedText>
-        <ThemedText style={styles.meta}>Last updated: 2026-12-08</ThemedText>
+        <ThemedText style={styles.meta}>Last updated: 2026-12-09</ThemedText>
 
         <ThemedText style={styles.paragraph}>
           Lightbulb doesn&apos;t require you to create an account, sign in, or provide your name,
@@ -99,7 +100,10 @@ export default function PrivacyPolicyScreen() {
 
         <ThemedText type="subtitle" style={styles.heading}>Contact us</ThemedText>
         <ThemedText style={styles.paragraph}>
-          Questions about this policy or your data: bryanau@gmail.com
+          Questions about this policy or your data: use the contact form at{' '}
+          <ThemedText type="link" onPress={() => Linking.openURL(CONTACT_URL)}>getlightbulb.app/#support</ThemedText>. The
+          form asks for your name, email, and message, which are delivered to us by Web3Forms and
+          used only to reply to you. Using it is optional and separate from the app.
         </ThemedText>
       </ScrollView>
     </ThemedView>

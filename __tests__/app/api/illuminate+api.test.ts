@@ -473,6 +473,23 @@ describe('POST /api/illuminate full article text', () => {
     expect((await response.json()).fact.basis).toBe('summary');
   });
 
+  it('tells the fact prompt today\'s date, so it does not guess a year', async () => {
+    mockParse.mockResolvedValueOnce({ parsed_output: fact });
+    await POST(makeRequest({ item: makeItem(), needFact: true, needRelevance: false }));
+    const [[args]] = mockParse.mock.calls;
+    expect(args.messages[0].content).toContain(`Today's date: ${new Date().toISOString().slice(0, 10)}`);
+    expect(args.system).toContain("Never add a year the text doesn't state");
+  });
+
+  it('rewrites a summary with a year the story never states, and cuts it if it stays', async () => {
+    mockParse
+      .mockResolvedValueOnce({ parsed_output: { summary: 'It starts July 1, 2019, statewide.' } })
+      .mockResolvedValueOnce({ parsed_output: { summary: 'It starts July 1, 2019, statewide.' } });
+    const response = await POST(makeRequest({ item: makeItem(), needFact: true, needRelevance: false }));
+    expect(mockParse).toHaveBeenCalledTimes(2);
+    expect((await response.json()).fact.summary).toBe('It starts July 1, statewide.');
+  });
+
   it('marks a fact built from the headline alone', async () => {
     mockParse.mockResolvedValueOnce({ parsed_output: fact });
     const response = await POST(makeRequest({ item: makeItem(), needFact: true, needRelevance: false }));

@@ -6,12 +6,13 @@ actual attorney review it — especially the political-preference handling
 below — before publishing or submitting to an app store. Fill in the
 bracketed placeholders before publishing.
 
-Last updated: 2026-12-08 · Effective date: 2026-12-08
+Last updated: 2026-12-09 · Effective date: 2026-12-08
 
 ## Who we are
 
 Lightbulb is developed by Bryan Alexander. If you have questions about
-this policy or your data, contact us at bryanau@gmail.com.
+this policy or your data, contact us at
+https://getlightbulb.app/#support.
 
 ## No account required
 
@@ -38,7 +39,7 @@ on any server or account we control. You can change or clear any of them
 at any time in Preferences, and clearing them deletes them from your
 device.
 
-We do not currently collect your name, email address, exact age, or
+The app does not collect your name, email address, exact age, or
 precise location, and nothing in the app's Preferences screen asks for
 them.
 
@@ -151,6 +152,14 @@ through a third-party proxy, api.allorigins.win, but that dependency was
 removed after it had a full outage that took every news source down at
 once.
 
+## Contacting us
+
+The contact form on our website (getlightbulb.app) asks for your name,
+email address, and message. It is optional and separate from the app.
+Messages are delivered to us by email through **Web3Forms**, and we use
+them only to reply to you. See
+[Web3Forms' privacy policy](https://web3forms.com/privacy).
+
 ## What we don't do
 
 As of this writing, Lightbulb:
@@ -181,4 +190,4 @@ before that change ships.
 
 ## Contact us
 
-Questions about this policy or your data: bryanau@gmail.com
+Questions about this policy or your data: https://getlightbulb.app/#support

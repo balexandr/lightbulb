@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lightbulb</title>
-<meta name="description" content="Headlines from trusted outlets, each explained in plain language: what happened, and why it matters to you. No account, no ads.">
+<title>Lightbulb: your city's news, and why it matters to you</title>
+<meta name="description" content="Local news for 24 US cities, plus the big national stories, explained in plain language: what happened, and why it matters to you. No account, no ads.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://getlightbulb.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://getlightbulb.app/">
-<meta property="og:title" content="Lightbulb: the news, and why it matters to you">
-<meta property="og:description" content="Headlines from trusted outlets, explained in plain language. No account, no ads.">
+<meta property="og:title" content="Lightbulb: your city's news, and why it matters to you">
+<meta property="og:description" content="Local stories explained in plain language. 24 US cities. No account, no ads.">
 <meta property="og:image" content="https://getlightbulb.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -78,7 +78,7 @@ span.btn.solid:hover{opacity:1}
 .hero{position:relative;isolation:isolate}
 .hero h1{position:relative}
 .hero h1 .you{color:var(--amber)}
-/* hero hook: one real headline, what different readers are told */
+/* hero hook: real local stories, what a reader in that city is told */
 .lens{border-left:3px solid var(--amber);padding:2px 0 2px 16px;display:grid;gap:6px}
 .lens-k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .lens-h{font:500 19px/1.3 Newsreader,Georgia,serif;color:var(--ink)}
@@ -188,6 +188,7 @@ mark{color:inherit;border-radius:2px}
 .row.wide .k{display:flex;gap:10px;align-items:baseline}
 .row.wide .k span{margin:0}
 .readers{gap:32px}
+.readers.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .reader{border-top:3px solid var(--amber);padding-top:14px}
 .reader .who{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
 .reader p{font-size:16px;line-height:1.55}
@@ -212,7 +213,18 @@ td.pro{font-weight:600}
 
 /* closing */
 .close{background:var(--field);color:var(--on-field)}
-.close .in{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 56px;align-items:end}
+.close .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 64px;align-items:start}
+.contact{display:grid;gap:14px}
+.contact label{display:grid;gap:5px;font-size:14px;font-weight:600}
+.contact input,.contact textarea{font:inherit;font-size:16px;font-weight:400;color:#11181C;background:#fff;border:1.5px solid var(--on-field);border-radius:10px;padding:10px 12px;width:100%;color-scheme:light}
+.contact textarea{resize:vertical;min-height:110px}
+.contact input:focus-visible,.contact textarea:focus-visible,.contact .btn:focus-visible{outline:3px solid var(--on-field);outline-offset:2px}
+.contact .hp{display:none}
+.contact .send{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.contact .btn{font-family:inherit;cursor:pointer}
+.contact .btn:disabled{opacity:.6;cursor:default}
+.status-msg{font-size:15px;font-weight:600}
+.fine{font-size:13px;color:var(--on-field-2)}
 .close h2{font-size:clamp(34px,4.6vw,56px)}
 .close .btn.solid{background:var(--fbtn-bg);color:var(--fbtn-fg);border-color:var(--fbtn-bg)}
 .close .btn.quiet{border-color:var(--fquiet);color:var(--on-field-2)}
@@ -292,7 +304,7 @@ footer a:hover{text-decoration:underline}
   .phone{height:560px}
 }
 @media(max-width:760px){
-  .readers{grid-template-columns:minmax(0,1fr)}
+  .readers,.readers.two{grid-template-columns:minmax(0,1fr)}
   .split.facts .copy{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:600px){
@@ -318,34 +330,28 @@ footer a:hover{text-decoration:underline}
 
 <main>
   <section class="band"><div class="hero in">
-    <h1>The news, and why it matters to <span class="you">you</span>.</h1>
+    <h1>Your city’s news, and why it matters to <span class="you">you</span>.</h1>
     <div class="side">
-      <p class="lede">Tap any headline for what happened in plain language, and how it connects to your own life.</p>
+      <p class="lede">Pick your city. Tap any story for what happened in plain language, and how it connects to your own life.</p>
       <div class="lens">
-        <div class="lens-k">One real headline, three readers</div>
+        <div class="lens-k">Three real stories, three cities</div>
         <div class="lens-stories">
           <div class="lens-story">
-            <div class="lens-h">As the Fed Prepares to Raise Rates Again, Debate Deepens Over 2027 Pace <span class="lens-src">NYTimes</span></div>
+            <div class="lens-h">Southwest Gas seeks another rate hike, drops formula rate proposal in favor of other surcharges <span class="lens-src">KJZZ</span></div>
             <div class="lens-r">
-              <p class="lens-line"><span class="who">65+ · the South · Conservative</span><q>…directly affect your fixed-income investments, savings yields, and purchasing power…</q></p>
-              <p class="lens-line"><span class="who">25–34 · Philadelphia · Progressive</span><q>…directly affect borrowing costs for mortgages, student loans, and credit cards…</q></p>
-              <p class="lens-line"><span class="who">45–54 · the Midwest · Libertarian</span><q>…the kind of institutional opacity that affects your ability to anticipate how interest rates and inflation may evolve…</q></p>
+              <p class="lens-line"><span class="who">25–34 · Phoenix</span><q>…raise your utility bills by 10.4% starting spring 2027, on top of the 7.5% increase you paid last year…</q></p>
             </div>
           </div>
           <div class="lens-story">
-            <div class="lens-h">Supreme Court Tangles Over Challenge to Arizona Voter Registration Laws <span class="lens-src">NYTimes</span></div>
+            <div class="lens-h">Florida’s new property tax break: Who qualifies and who has to wait? <span class="lens-src">WLRN</span></div>
             <div class="lens-r">
-              <p class="lens-line"><span class="who">45–54 · the South · Conservative</span><q>…enforce voter ID requirements and maintain voter roll accuracy…</q></p>
-              <p class="lens-line"><span class="who">25–34 · Philadelphia · Progressive</span><q>…how federal law constrains voter ID and registration purge policies nationwide…</q></p>
-              <p class="lens-line"><span class="who">35–44 · the Midwest · Libertarian</span><q>…whether states retain authority over their own election administration or face federal constraints…</q></p>
+              <p class="lens-line"><span class="who">45–54 · Miami</span><q>If you own a home in Miami and have been a permanent resident since before the end of 2026, you’re positioned to see your homestead exemption jump to $150,000 starting January 1, 2027…</q></p>
             </div>
           </div>
           <div class="lens-story">
-            <div class="lens-h">Trump’s EEOC overturns 1966 rule requiring companies to report workers’ race and sex <span class="lens-src">NPR</span></div>
+            <div class="lens-h">Pennsylvanians have one week to lock in 2027 health insurance plans on the ACA marketplace for early coverage <span class="lens-src">WHYY</span></div>
             <div class="lens-r">
-              <p class="lens-line"><span class="who">45–54 · the South · Conservative</span><q>…reduced workplace reporting requirements that many conservatives view as regulatory burden on employers…</q></p>
-              <p class="lens-line"><span class="who">25–34 · Philadelphia · Progressive</span><q>…a significant shift in the government’s capacity to enforce civil rights protections in hiring and employment…</q></p>
-              <p class="lens-line"><span class="who">35–44 · the Midwest · Libertarian</span><q>…reducing regulatory compliance burdens on businesses, though it simultaneously removes a data-collection mechanism…</q></p>
+              <p class="lens-line"><span class="who">45–54 · Philadelphia</span><q>You have until December 15 to act if you use Pennie for health coverage…</q></p>
             </div>
           </div>
         </div>
@@ -367,74 +373,80 @@ footer a:hover{text-decoration:underline}
       <figure class="shot">
         <div class="phone feed" aria-hidden="true">
           <div class="notch"></div>
-          <div class="status"><span>7:04</span><span class="sig"><span class="mi">signal_cellular_alt</span><span class="mi">battery_full</span></span></div>
+          <div class="status"><span>7:40</span><span class="sig"><span class="mi">signal_cellular_alt</span><span class="mi">battery_full</span></span></div>
           <div class="app-h"><span class="mi hdr">filter_list</span><div><div class="w">Lightbulb</div><div class="s">Illuminating the news</div></div><span class="hdr"></span></div>
           <div class="brief"><span class="mi">headset</span> Listen to your daily briefing</div>
           <div class="feedview"><div class="feedtrack">
+          <div class="sec">Local News · Phoenix</div>
+          <div class="card">
+            <h4 class="lead">Mesa approves mixed-use development for expansion of walkable Culdesac neighborhood</h4>
+            <div class="teaser">Relevant to you: Phoenix</div>
+            <img class="thumb" src="/img/culdesac.jpg" alt="">
+            <div class="meta"><span class="src">KJZZ<span class="lean"> • Source: Center</span> • 1h ago</span><span class="pill pulse"><span class="mi">lightbulb</span>Illuminate</span></div>
+          </div>
+          <div class="card">
+            <h4>Arizona asks federal judges to stop takeover of prison healthcare system</h4>
+            <div class="teaser">Relevant to you: Phoenix</div>
+            <img class="thumb" src="/img/prison.jpg" alt="">
+            <div class="meta"><span class="src">KJZZ<span class="lean"> • Source: Center</span> • 1h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+          </div>
+          <div class="card">
+            <h4>California supports deal for Arizona tribes' Colorado River water</h4>
+            <div class="teaser">Relevant to you: Phoenix</div>
+            <img class="thumb" src="/img/river.jpg" alt="">
+            <div class="meta"><span class="src">KJZZ<span class="lean"> • Source: Center</span> • 3h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+          </div>
+          <div class="card">
+            <h4>Industrial Commission to consider heat safety rules for Arizona workplaces</h4>
+            <div class="teaser">Relevant to you: Phoenix</div>
+            <img class="thumb" src="/img/heat.jpg" alt="">
+            <div class="meta"><span class="src">KJZZ<span class="lean"> • Source: Center</span> • 3h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+          </div>
+          <div class="card">
+            <h4>Direct flights between Phoenix and Tokyo to start in 2027</h4>
+            <div class="teaser">Relevant to you: Phoenix</div>
+            <img class="thumb" src="/img/tokyo.jpg" alt="">
+            <div class="meta"><span class="src">KJZZ<span class="lean"> • Source: Center</span> • 4h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+          </div>
           <div class="sec">Top Stories</div>
           <div class="card">
-            <h4 class="lead">Supreme Court Tangles Over Challenge to Arizona Voter Registration Laws</h4>
-            <img class="thumb" src="/img/scotus.jpg" alt="">
-            <div class="meta"><span class="src">NYTimes<span class="lean"> • Source: Left-leaning</span> • 4h ago</span><span class="pill pulse"><span class="mi">lightbulb</span>Illuminate</span></div>
+            <h4>Federal Reserve hikes US interest rate and signals further rises likely in 2027</h4>
+            <img class="thumb" src="/img/fed.jpg" alt="">
+            <div class="meta"><span class="src">BBC<span class="lean"> • Source: Center</span> • 3h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+            <div class="cmp"><span class="mi">compare_arrows</span>See how 3 other outlets covered this</div>
           </div>
           <div class="card">
-            <h4>Executive linked to Megaspeed charged with diverting Nvidia chips worth billions to China</h4>
-            <img class="thumb" src="/img/nvidia.jpg" alt="">
-            <div class="meta"><span class="src">BBC<span class="lean"> • Source: Center</span> • 5h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+            <h4>House Passes Bill to Avert Government Shutdown, but a Deal Is Elusive</h4>
+            <img class="thumb" src="/img/house.jpg" alt="">
+            <div class="meta"><span class="src">NYTimes<span class="lean"> • Source: Left-leaning</span> • 16m ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
             <div class="cmp"><span class="mi">compare_arrows</span>See how 2 other outlets covered this</div>
           </div>
           <div class="card">
-            <h4>DoorDash delivery drones coming to Philly in 2027</h4>
-            <div class="teaser">Relevant to you: Philadelphia</div>
-            <div class="meta"><span class="src">Billy Penn<span class="lean"> • Source: Center</span> • 6h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
-          </div>
-          <div class="sec">More</div>
-          <div class="card">
-            <h4>Montgomery County opens Emergency Behavioral Health Center</h4>
-            <div class="teaser">Relevant to you: Philadelphia</div>
-            <img class="thumb" src="/img/montco.jpg" alt="">
-            <div class="meta"><span class="src">WHYY<span class="lean"> • Source: Center</span> • 3h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
-          </div>
-          <div class="card">
-            <h4>Batman and Daredevil comic book author Frank Miller dies at 69</h4>
-            <img class="thumb" src="/img/miller.jpg" alt="">
-            <div class="meta"><span class="src">BBC<span class="lean"> • Source: Center</span> • 4h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+            <h4>Nvidia cuts Jensen Huang's pay to $1 after affair and return to AI chipmaker</h4>
+            <img class="thumb" src="/img/huang.jpg" alt="">
+            <div class="meta"><span class="src">NPR<span class="lean"> • Source: Left-leaning</span> • 52m ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
             <div class="cmp"><span class="mi">compare_arrows</span>See how 2 other outlets covered this</div>
-          </div>
-          <div class="card">
-            <h4>Trump cut funding for an Arctic climate report. Scientists produced it anyway</h4>
-            <div class="meta"><span class="src">NPR<span class="lean"> • Source: Left-leaning</span> • 5h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
-          </div>
-          <div class="card">
-            <h4>Rome opens ruins of gladiator training school to the public after €3.5m restoration</h4>
-            <img class="thumb" src="/img/rome.jpg" alt="">
-            <div class="meta"><span class="src">The Guardian<span class="lean"> • Source: Left-leaning</span> • 7h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
-          </div>
-          <div class="card">
-            <h4>Why Even College-Educated Workers Are Falling Behind</h4>
-            <img class="thumb" src="/img/workers.jpg" alt="">
-            <div class="meta"><span class="src">NYTimes<span class="lean"> • Source: Left-leaning</span> • 22h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
           </div>
           </div></div>
         </div>
-        <figcaption class="cap"><b>A calm, clean feed</b>Top stories from the outlets you pick, plus local news if you set a region.</figcaption>
+        <figcaption class="cap"><b>Your city comes first</b>Local stories from public and nonprofit newsrooms, then the big national ones.</figcaption>
       </figure>
 
       <figure class="shot">
         <div class="phone" aria-hidden="true">
           <div class="notch"></div>
-          <div class="status"><span>7:04</span><span class="sig"><span class="mi">signal_cellular_alt</span><span class="mi">battery_full</span></span></div>
+          <div class="status"><span>7:40</span><span class="sig"><span class="mi">signal_cellular_alt</span><span class="mi">battery_full</span></span></div>
           <div class="mh">
             <div class="mh-l"><span class="badge amber"><span class="mi">lightbulb</span></span><div><div class="mt">Illuminate</div><div class="ms">Fact, then personal context</div></div></div>
             <div class="mh-r"><span class="mi">ios_share</span><span class="mi">close</span></div>
           </div>
           <div class="mc">
-            <div class="kicker">NYTimes</div>
-            <div class="atitle">Supreme Court Tangles Over Challenge to Arizona Voter Registration Laws</div>
+            <div class="kicker">KJZZ</div>
+            <div class="atitle">Southwest Gas seeks another rate hike, drops formula rate proposal in favor of other surcharges</div>
             <div class="sect fact"><div class="sh"><span class="badge blue"><span class="mi">description</span></span>What's This About?</div>
-              <p>The Supreme Court heard arguments regarding whether federal law restricts Arizona's voter identification requirements and its efforts to remove voters from registration rolls shortly before elections. The case centers on the tension between state authority over voting procedures and federal protections for voter registration under federal law.</p></div>
+              <p>Southwest Gas is requesting a 10.4% rate increase from the Arizona Corporation Commission this week to address a $101 million expense backlog, after the commission approved a 7.5% increase last year. […] If approved, the new rates would take effect in spring 2027.</p><p class="disc">Based on the full article.</p></div>
             <div class="sect you"><div class="sh"><span class="badge amber"><span class="mi">gps_fixed</span></span>How Does This Affect You?</div>
-              <p>This case directly affects voting access rules in Arizona, but its outcome could set precedent for how federal law constrains voter ID and registration purge policies nationwide, potentially influencing voting procedures in your state and others with similar practices.</p></div>
+              <p>Southwest Gas is asking Arizona regulators this week to raise your utility bills by 10.4% starting spring 2027, on top of the 7.5% increase you paid last year […]</p></div>
             <div class="sect trust"><div class="sh"><span class="badge teal"><span class="mi">verified</span></span>Source Trust</div>
               <p>Public broadcaster · corrections policy · bylined</p><p class="disc">Self-assessed, not independently verified.</p></div>
           </div>
@@ -445,59 +457,56 @@ footer a:hover{text-decoration:underline}
       <figure class="shot">
         <div class="phone" aria-hidden="true">
           <div class="notch"></div>
-          <div class="status"><span>7:04</span><span class="sig"><span class="mi">signal_cellular_alt</span><span class="mi">battery_full</span></span></div>
+          <div class="status"><span>7:40</span><span class="sig"><span class="mi">signal_cellular_alt</span><span class="mi">battery_full</span></span></div>
           <div class="mh">
             <div class="mh-l"><span class="mi">compare_arrows</span><div class="mt">Coverage Comparison</div></div>
             <div class="mh-r"><span class="mi">ios_share</span><span class="mi">close</span></div>
           </div>
           <div class="mc">
-            <p class="cintro">3 outlets are covering a story like this one. Here's how each one framed it - highlighted words differ from the first headline below.</p>
-            <div class="cc"><div class="csrc">BBC</div><h4 class="b">Executive linked to Megaspeed charged with diverting Nvidia chips worth billions to China</h4><div class="ctrust">Public broadcaster · corrections policy · bylined</div></div>
-            <div class="cc"><div class="csrc">Al Jazeera</div><h4><mark>US</mark> <mark>government</mark> <mark>accuses</mark> <mark>executive</mark> <mark>of</mark> diverting Nvidia <mark>AI</mark> <mark>chips</mark> to China</h4><div class="ctrust">Public broadcaster · corrections policy · bylined</div></div>
-            <div class="cc"><div class="csrc">NYTimes</div><h4><mark>Megaspeed,</mark> <mark>an</mark> <mark>Nvidia</mark> <mark>Customer,</mark> <mark>Had</mark> <mark>Multiple</mark> <mark>Contacts</mark> <mark>With</mark> <mark>China’s</mark> <mark>Spy</mark> <mark>Agency</mark></h4><div class="ctrust">Newspaper · corrections policy · bylined</div></div>
+            <p class="cintro">4 outlets are covering a story like this one. Here's how each one framed it - highlighted words differ from the first headline below.</p>
+            <div class="cc"><div class="csrc">BBC</div><h4 class="b">Federal Reserve hikes US interest rate and signals further rises likely in 2027</h4><div class="ctrust">Public broadcaster · corrections policy · bylined</div></div>
+            <div class="cc"><div class="csrc">Al Jazeera</div><h4><mark>US</mark> Federal Reserve <mark>raises</mark> interest <mark>rates</mark> <mark>in</mark> <mark>final</mark> <mark>meeting</mark> <mark>of</mark> <mark>the</mark> <mark>year</mark></h4><div class="ctrust">Public broadcaster · corrections policy · bylined</div></div>
+            <div class="cc"><div class="csrc">NPR</div><h4><mark>The</mark> Federal Reserve <mark>raises</mark> <mark>key</mark> interest rate <mark>despite</mark> <mark>pressure</mark> <mark>from</mark> <mark>Trump</mark> <mark>to</mark> <mark>cut</mark></h4><div class="ctrust">Public broadcaster · corrections policy · bylined</div></div>
+            <div class="cc"><div class="csrc">CBC</div><h4><mark>U.S.</mark> Federal Reserve <mark>lifts</mark> <mark>key</mark> interest rate <mark>despite</mark> <mark>Trump's</mark> <mark>pressure</mark></h4><div class="ctrust">Public broadcaster · corrections policy · bylined</div></div>
           </div>
         </div>
         <figcaption class="cap"><b>See how others framed it</b>Every outlet's headline on the same story, with the differences marked.</figcaption>
       </figure>
     </div>
     <div class="dots" role="group" aria-label="App screens"></div>
-    <p class="note">Real headlines and times as of 7:04 p.m. ET, December 8, 2026. Explanations are Lightbulb’s actual output. Photos blurred.</p>
+    <p class="note">Real headlines and times as of 7:40 p.m. ET, December 9, 2026. Explanations are Lightbulb’s actual output, trimmed to fit. Photos blurred.</p>
   </div>
 
   <section class="band reveal" id="how">
     <div class="in split facts">
       <div class="copy">
         <h2>Same facts for everyone. Your own reason to care.</h2>
-        <p class="lede">Every explanation has two parts. The summary is written once and is identical for every reader. The relevance changes with the broad context you choose to share: an age range, a region, and a general political leaning. Both come from the headline and the outlet's own short summary, or the full article where the publisher allows it. The app tells you which.</p>
-        <p class="lede">It explains why a story touches your life. It never tells you what to think about it.</p>
+        <p class="lede">Every explanation has two parts. The summary is written once and is identical for every reader. The relevance changes with the broad context you choose to share, like your city and age range. Many local stories are read in full, because those newsrooms allow it. Most national ones come from the headline and the outlet's short summary. The app tells you which.</p>
+        <p class="lede">It explains why a story touches your life, or says so when it doesn't. It never tells you what to think about it.</p>
       </div>
       <div class="story">
         <div class="head">
-          <h3>Supreme Court Tangles Over Challenge to Arizona Voter Registration Laws</h3>
-          <div class="src">NYTimes · December 8, 2026</div>
+          <h3>Minnesota delays Medicaid work requirements by 6 months</h3>
+          <div class="src">MPR News · December 8, 2026 · Based on the full article</div>
         </div>
         <div class="row">
           <div class="k">What happened<span>Same for every reader</span></div>
-          <p>The Supreme Court heard arguments regarding whether federal law restricts Arizona's voter identification requirements and its efforts to remove voters from registration rolls shortly before elections. The case centers on the tension between state authority over voting procedures and federal protections for voter registration under federal law.</p>
+          <p>Minnesota is delaying enforcement of new federal Medicaid work requirements by six months until July 1, 2027, using a federally authorized hold-harmless period. The delay affects approximately 243,000 Medicaid recipients ages 21-64 who would otherwise need to demonstrate 80 hours monthly of work, school, or volunteer activity to maintain coverage. During the six-month delay, the state will continue verifying eligibility but will not terminate coverage for those who fail to meet the requirements, giving officials time to prepare and inform the public.</p>
         </div>
         <div class="row wide">
           <div class="k">Why it matters<span>Depends on the reader</span></div>
-          <div class="readers">
+          <div class="readers two">
             <div class="reader">
-              <div class="who">45–54 · The South · Conservative</div>
-              <p>This case directly affects voting procedures in your region and nationwide, as it determines whether states like those in the South can enforce voter ID requirements and maintain voter roll accuracy—core issues in the ongoing debate over election administration that conservative voters have emphasized as important to election integrity.</p>
+              <div class="who">25–34 · Minneapolis</div>
+              <p>You're in the age group directly affected by Minnesota's Medicaid work requirements, which will start enforcing July 1, 2027—meaning if you're currently on Medicaid, you'll need to document 80 hours monthly of work, school, or volunteer activity to keep your coverage after that date.</p>
             </div>
             <div class="reader">
-              <div class="who">25–34 · Philadelphia · Progressive</div>
-              <p>This case directly affects voting access rules in Arizona, but its outcome could set precedent for how federal law constrains voter ID and registration purge policies nationwide, potentially influencing voting procedures in your state and others with similar practices.</p>
-            </div>
-            <div class="reader">
-              <div class="who">35–44 · The Midwest · Libertarian</div>
-              <p>This case directly affects voting procedures in your region and nationwide, testing whether states retain authority over their own election administration or face federal constraints—a core tension between state and federal power that libertarian-leaning voters typically monitor closely.</p>
+              <div class="who">65+ · Minneapolis</div>
+              <p>…Medicaid work requirements apply to adults ages 21-64, and you're outside that range. The story is broadly relevant to the general public the same way it would be to anyone interested in how their state implements federal health policy, but it doesn't create direct personal effects for someone 65 and older.</p>
             </div>
           </div>
         </div>
-        <p class="small" style="margin-top:12px">Lightbulb's actual output for this story, unedited. One headline, three readers, three different reasons it matters.</p>
+        <p class="small" style="margin-top:12px">Lightbulb's actual output, trimmed for length. Same city, same story. It matters to one reader and not the other.</p>
       </div>
     </div>
   </section>
@@ -518,15 +527,16 @@ footer a:hover{text-decoration:underline}
     <div class="in price-wrap">
       <div style="display:grid;gap:18px">
         <h2>The news is free. Pro unlocks <span class="hl">unlimited AI</span>.</h2>
-        <p class="lede">AI explanations cost real money to run, so the free plan includes a few each day. Pro removes the limit and adds the daily briefing.</p>
+        <p class="lede">AI explanations cost real money to run, so the free plan includes a few each day. Pro removes the limit and adds the daily briefing and Where the Sides Stand, which lays out each side of a debate.</p>
       </div>
       <div class="scroll">
         <table>
           <thead><tr><th></th><th>Free<small>$0</small></th><th class="pro">Pro<small>Monthly or yearly, in the app</small></th></tr></thead>
           <tbody>
-            <tr><th>News feed and source filters</th><td class="yes">Included</td><td class="yes pro">Included</td></tr>
+            <tr><th>Local and national news feed</th><td class="yes">Included</td><td class="yes pro">Included</td></tr>
             <tr><th>Coverage comparison</th><td class="yes">Included</td><td class="yes pro">Included</td></tr>
             <tr><th>AI explanations</th><td class="yes">3 a day</td><td class="yes pro">Unlimited</td></tr>
+            <tr><th>Where the Sides Stand</th><td class="no">Not included</td><td class="yes pro">Included</td></tr>
             <tr><th>Daily audio briefing</th><td class="no">Not included</td><td class="yes pro">Included</td></tr>
           </tbody>
         </table>
@@ -536,13 +546,20 @@ footer a:hover{text-decoration:underline}
 
   <section class="band close reveal" id="support">
     <div class="in">
-      <div style="display:grid;gap:16px">
-        <h2>Read the news like someone explained it.</h2>
-        <p style="max-width:36em">Questions, bugs, or a subscription issue? Email <a href="mailto:bryanau@gmail.com">bryanau@gmail.com</a> for a reply from a real person. Subscriptions are managed and refunded through your App Store or Google Play account.</p>
+      <div style="display:grid;gap:16px;align-content:start">
+        <h2>Questions? Ask a real person.</h2>
+        <p style="max-width:36em">Bugs, ideas, or a subscription issue, send it here. Subscriptions are managed and refunded through your App Store or Google Play account.</p>
       </div>
-      <div class="ctas">
-        <span class="btn solid" aria-disabled="true">Coming soon to iPhone and Android</span>
-      </div>
+      <form class="contact" id="contact" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="f00b6678-e1e4-44c6-af97-9cdea6713132">
+        <input type="hidden" name="subject" value="Lightbulb contact form">
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label>Name<input type="text" name="name" autocomplete="name" required maxlength="100"></label>
+        <label>Email<input type="email" name="email" autocomplete="email" required maxlength="200"></label>
+        <label>Message<textarea name="message" rows="4" required maxlength="5000"></textarea></label>
+        <div class="send"><button class="btn solid" type="submit">Send message</button><p class="status-msg" role="status"></p></div>
+        <p class="fine">Used only to reply to you.</p>
+      </form>
     </div>
   </section>
 </main>
@@ -558,7 +575,7 @@ footer a:hover{text-decoration:underline}
     <nav aria-label="Footer">
       <a href="https://app.getlightbulb.app/privacy">Privacy Policy</a>
       <a href="https://app.getlightbulb.app/terms">Terms of Service</a>
-      <a href="mailto:bryanau@gmail.com">Contact</a>
+      <a href="#support">Contact</a>
     </nav>
   </div>
 </footer>
@@ -677,6 +694,24 @@ footer a:hover{text-decoration:underline}
     mark();
     startAuto();
   }
+  // Contact form: sends in place. Without JS it posts normally.
+  const form = document.getElementById('contact');
+  if (form) form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = form.querySelector('button'), msg = form.querySelector('.status-msg');
+    btn.disabled = true;
+    msg.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const out = await res.json();
+      if (!res.ok || !out.success) throw new Error(out.message);
+      form.reset();
+      msg.textContent = 'Sent. Thank you!';
+    } catch {
+      msg.textContent = "Couldn't send. Please try again.";
+    }
+    btn.disabled = false;
+  });
   // Nav jump: the section you land on glows once ("illuminates").
   // Handled here (not the browser's default jump) so the section is shown
   // in its final position before the scroll target is measured - otherwise

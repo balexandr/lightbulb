@@ -1,7 +1,8 @@
-import { ScrollView, StyleSheet } from 'react-native';
+import { Linking, ScrollView, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { CONTACT_URL } from '@/constants/links';
 
 // Kept in sync by hand with legal/TERMS_OF_SERVICE.md - see that file's
 // header for why (review-copy banner vs. clean end-user rendering here).
@@ -79,7 +80,8 @@ export default function TermsOfServiceScreen() {
 
         <ThemedText type="subtitle" style={styles.heading}>Contact us</ThemedText>
         <ThemedText style={styles.paragraph}>
-          Questions about these terms: bryanau@gmail.com
+          Questions about these terms: use the contact form at{' '}
+          <ThemedText type="link" onPress={() => Linking.openURL(CONTACT_URL)}>getlightbulb.app/#support</ThemedText>
         </ThemedText>
       </ScrollView>
     </ThemedView>
