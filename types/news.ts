@@ -36,12 +36,21 @@ export interface FilterConfig {
 // Missing (older cache entries) means 'summary'.
 export type FactBasis = 'article' | 'summary' | 'headline';
 
+// Something an ordinary reader can do by a certain day. `date` is
+// YYYY-MM-DD.
+export interface Deadline {
+  date: string;
+  action: string;
+}
+
 export interface FactLayer {
   summary: string;
   basis?: FactBasis;
   // How many outlets' headlines/summaries it was built from, when more
   // than one (and no full article).
   outlets?: number;
+  // Only when the story has one (utils/deadlines.ts checks it).
+  deadline?: Deadline;
 }
 
 // Preference-dependent: why this matters to *this* reader and its likely

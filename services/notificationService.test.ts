@@ -9,10 +9,10 @@ jest.mock('expo-notifications', () => ({
   getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(),
   scheduleNotificationAsync: jest.fn(),
-  cancelAllScheduledNotificationsAsync: jest.fn(),
+  cancelScheduledNotificationAsync: jest.fn(),
   setNotificationChannelAsync: jest.fn(),
   getExpoPushTokenAsync: jest.fn(),
-  SchedulableTriggerInputTypes: { DAILY: 'daily' },
+  SchedulableTriggerInputTypes: { DAILY: 'daily', DATE: 'date' },
   AndroidImportance: { DEFAULT: 3 },
 }));
 
@@ -116,12 +116,12 @@ describe('NotificationService', () => {
   describe('setDailyDigestEnabled(false)', () => {
     it('cancels any scheduled notification and persists the disabled state', async () => {
       await notificationService.setDailyDigestEnabled(true);
-      mockNotifications.cancelAllScheduledNotificationsAsync.mockClear();
+      mockNotifications.cancelScheduledNotificationAsync.mockClear();
 
       const outcome = await notificationService.setDailyDigestEnabled(false);
 
       expect(outcome).toBe('ok');
-      expect(mockNotifications.cancelAllScheduledNotificationsAsync).toHaveBeenCalled();
+      expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalled();
       await expect(notificationService.isDailyDigestEnabled()).resolves.toBe(false);
     });
   });

@@ -6,6 +6,7 @@ import { PreferenceBucket } from '@/services/preferencesService';
 import { FactBasis, FactLayer, RelevanceLayer, SidesLayer } from '@/types/news';
 import { dropUnfinishedSentence, findImpactProblems, isUnfinished } from '@/utils/answerGuard';
 import { fetchArticleText, isFullTextHost } from '@/utils/articleText';
+import { checkDeadline } from '@/utils/deadlines';
 import { findLeaningTalk, stripLeaningSentences } from '@/utils/leaningGuard';
 import { createSharedCache } from '@/utils/sharedCache';
 import { simpleHash } from '@/utils/textUtils';
@@ -36,7 +37,7 @@ const DESCRIPTION_MAX_LENGTH = 500;
 
 // Bumped whenever a prompt changes meaningfully, so answers written under
 // the old prompt are never served as if they came from the new one.
-const PROMPT_VERSION = 'v13';
+const PROMPT_VERSION = 'v14';
 
 // Other outlets' coverage of the same story (the client's Compare Coverage
 // grouping). Most outlets don't allow AI to read their articles, so
@@ -72,6 +73,7 @@ function relevanceCacheKey(item: IlluminateRequestItem, bucket: PreferenceBucket
 
 const FactLayerSchema = z.object({
   summary: z.string().min(1),
+  deadline: z.object({ date: z.string(), action: z.string() }).nullable(),
 });
 
 // min(1) only rejects a literal empty string from the model - a fresh
@@ -95,6 +97,7 @@ Rules:
 - Keep it to 2-3 sentences. When the article text is provided, include the concrete specifics that matter most (who, what changed, numbers, dates, places, what happens next).
 - Summarize only the story in the headline. If the text also covers other stories (a newsletter or newscast), ignore them.
 - Write complete sentences with no quotation marks, and no closing comment about what the story reflects or highlights.
+- deadline: the one date by which ordinary readers must do something themselves to get or keep something - enroll, apply, register, file, vote, comment, claim, renew. Give the date as YYYY-MM-DD (work out the year from today's date) and the action in at most 12 plain words, starting with a verb and saying what it's for (Enroll in a Pennie health plan for January 1 coverage). Only a date the text states. Use null for anything else: a meeting, vote, or ruling by officials, a sale, show, or event, a law taking effect, or a deadline that only applies to officials or businesses.
 - Never speculate beyond what the headline, description, and article text state.
 - Dates: articles often leave the year out ("July 1", "last November"). Never add a year the text doesn't state - keep the date as written, or use today's date to say "next July" or "last year".
 - Keep conditions exact: who qualifies, from when, and whether something is decided or only proposed.
@@ -282,7 +285,13 @@ Provide a brief, neutral 2-3 sentence summary of what this story describes.`;
       summary = dropUnfinishedSentence(stripDates(summary, findInventedDates(summary, story), story));
     }
 
-    const fact: FactLayer = { summary, basis, ...(!articleText && outlets > 1 ? { outlets } : {}) };
+    const deadline = checkDeadline(response.parsed_output.deadline, story);
+    const fact: FactLayer = {
+      summary,
+      basis,
+      ...(!articleText && outlets > 1 ? { outlets } : {}),
+      ...(deadline ? { deadline } : {}),
+    };
     await factCache.set(cacheKey, fact);
     return fact;
   } catch (error) {

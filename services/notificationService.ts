@@ -19,6 +19,9 @@ const REGISTERED_KEY = '@lightbulb_morning_alert';
 // Re-register this often, so the server can tell a live phone from a dead
 // one (it forgets a phone after 60 days).
 const REFRESH_MS = 7 * 24 * 60 * 60 * 1000;
+// Its own id, so replacing it never touches deadline reminders.
+const MORNING_REMINDER_ID = 'morning-reminder';
+const DEADLINE_CHANNEL_ID = 'deadlines';
 const DIGEST_HOUR = 8;
 const DIGEST_MINUTE = 0;
 const ANDROID_CHANNEL_ID = 'daily-digest';
@@ -121,9 +124,10 @@ class NotificationService {
     const alerted = city ? await this.register(city, saved) : false;
 
     // Cancel first so a second daily trigger never stacks on the first.
-    await Notifications.cancelAllScheduledNotificationsAsync();
+    await Notifications.cancelScheduledNotificationAsync(MORNING_REMINDER_ID);
     if (enabled && !alerted) {
       await Notifications.scheduleNotificationAsync({
+        identifier: MORNING_REMINDER_ID,
         content: {
           title: 'Your morning news is ready',
           body: "Open Lightbulb to see what's happening today.",
@@ -178,6 +182,31 @@ class NotificationService {
       body: JSON.stringify({ token, region }),
     });
     if (!response.ok) throw new Error(`Alerts request failed (${response.status})`);
+  }
+
+  // A one-time, on-device reminder (services/deadlineService.ts).
+  async scheduleReminder(title: string, body: string, at: Date): Promise<{ id: string } | 'permission-denied' | 'unsupported'> {
+    if (!isSupported()) return 'unsupported';
+    if (!(await this.requestPermission())) return 'permission-denied';
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync(DEADLINE_CHANNEL_ID, {
+        name: 'Deadline reminders',
+        importance: Notifications.AndroidImportance.DEFAULT,
+      });
+    }
+    const id = await Notifications.scheduleNotificationAsync({
+      content: { title, body },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: at,
+        channelId: Platform.OS === 'android' ? DEADLINE_CHANNEL_ID : undefined,
+      },
+    });
+    return { id };
+  }
+
+  async cancelReminder(id: string): Promise<void> {
+    if (isSupported()) await Notifications.cancelScheduledNotificationAsync(id);
   }
 
   private async requestPermission(): Promise<boolean> {

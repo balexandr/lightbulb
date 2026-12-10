@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArticleImage } from '@/components/ArticleImage';
 import { CoverageComparisonModal } from '@/components/CoverageComparisonModal';
+import { DeadlinesCard } from '@/components/DeadlinesCard';
 import { FilterMenu } from '@/components/FilterMenu';
 import { IlluminateButton } from '@/components/IlluminateButton';
 import { IlluminateModal } from '@/components/IlluminateModal';
@@ -22,13 +23,14 @@ import { aiService } from '@/services/aiService';
 import { briefingService } from '@/services/briefingService';
 import { cacheService } from '@/services/cacheService';
 import { crossLeanService } from '@/services/crossLeanService';
+import { deadlineService, SavedDeadline } from '@/services/deadlineService';
 import { engagementService } from '@/services/engagementService';
 import { FlagReason, flagService } from '@/services/flagService';
 import { newsService } from '@/services/newsService';
 import { notificationService } from '@/services/notificationService';
 import { PreferenceBucket, preferencesService } from '@/services/preferencesService';
 import { todayService } from '@/services/todayService';
-import { AIExplanation, NewsItem } from '@/types/news';
+import { AIExplanation, Deadline, NewsItem } from '@/types/news';
 import { applyEngagementRanking } from '@/utils/engagementRanking';
 import { formatCount } from '@/utils/formatCount';
 import { logger } from '@/utils/logger';
@@ -90,6 +92,9 @@ export default function HomeScreen() {
   // True once every source has loaded, not just the first (see loadNews).
   const [feedComplete, setFeedComplete] = useState(false);
   const [today, setToday] = useState<TodayState>({ status: 'hidden' });
+
+  const [deadlines, setDeadlines] = useState<SavedDeadline[]>([]);
+  const [deadlineNotice, setDeadlineNotice] = useState<string | null>(null);
 
   const [rssSources, setRssSources] = useState<string[]>([]);
   const [redditSources, setRedditSources] = useState<string[]>([]);
@@ -255,6 +260,39 @@ export default function HomeScreen() {
     }
   }, [news, selectedSources]);
 
+  // Deadlines from stories that affect the reader, kept on the phone.
+  useEffect(() => {
+    let stale = false;
+    deadlineService.list(readerRegion).then(list => {
+      if (!stale) setDeadlines(list);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [readerRegion]);
+
+  const saveDeadlines = async (found: { item: NewsItem; deadline?: Deadline }[], region: PreferenceBucket['region']) => {
+    const real = found.flatMap(({ item, deadline }) => (deadline ? [{ item, deadline }] : []));
+    if (real.length === 0) return;
+    await deadlineService.add(real, region);
+    setDeadlines(await deadlineService.list(region));
+  };
+
+  const handleToggleReminder = async (deadline: SavedDeadline) => {
+    const outcome = await deadlineService.toggleReminder(deadline.id);
+    setDeadlineNotice(
+      outcome === 'permission-denied'
+        ? 'Notifications are off for Lightbulb. Turn them on in your phone settings, then try again.'
+        : outcome === 'too-late' ? "It's too late to set a reminder for this one." : null
+    );
+    setDeadlines(await deadlineService.list(readerRegion));
+  };
+
+  const handleDismissDeadline = async (deadline: SavedDeadline) => {
+    await deadlineService.dismiss(deadline.id);
+    setDeadlines(await deadlineService.list(readerRegion));
+  };
+
   // "What affects you today". Waits for the whole feed, since the first
   // source to land is rarely the reader's city. Works from `news` rather
   // than the derived lists, which are a render behind at that moment.
@@ -279,8 +317,10 @@ export default function HomeScreen() {
     const sameReader = shownTodayKey.current === todayKey;
     shownTodayKey.current = todayKey;
     setToday(current => (sameReader && current.status === 'ready' ? current : { status: 'loading' }));
-    todayService.getToday(candidates, relatedArticlesIndex, readerBucket).then(stories => {
-      if (!stale) setToday(stories ? { status: 'ready', stories } : { status: 'hidden' });
+    todayService.getToday(candidates, relatedArticlesIndex, readerBucket).then(async stories => {
+      if (stale) return;
+      setToday(stories ? { status: 'ready', stories } : { status: 'hidden' });
+      await saveDeadlines((stories ?? []).map(({ item, deadline }) => ({ item, deadline })), readerBucket.region);
     });
     return () => {
       stale = true;
@@ -446,6 +486,9 @@ export default function HomeScreen() {
 
       const result = await aiService.explainNews(item, relatedArticlesIndex.get(item.id) ?? []);
       setExplanation(result);
+      if (result.deadline && result.level !== 'none') {
+        saveDeadlines([{ item, deadline: result.deadline }], bucket.region);
+      }
       // Dwell time starts once the explanation is actually visible, not
       // from when the modal opened - the loading spinner shouldn't count
       // toward "read fully" (§18.2).
@@ -629,7 +672,17 @@ export default function HomeScreen() {
         data={feedRows}
         ListHeaderComponent={
           filteredNews.length > 0 ? (
-            <TodayCard state={today} onPickCity={() => router.push('/explore')} onOpenStory={story => handleIlluminate(story.item)} />
+            <>
+              <TodayCard state={today} onPickCity={() => router.push('/explore')} onOpenStory={story => handleIlluminate(story.item)} />
+              <DeadlinesCard
+                deadlines={deadlines}
+                canRemind={notificationService.isSupported()}
+                notice={deadlineNotice}
+                onOpen={deadline => handleIlluminate(deadline.item)}
+                onToggleReminder={handleToggleReminder}
+                onDismiss={handleDismissDeadline}
+              />
+            </>
           ) : null
         }
         keyExtractor={(row) => row.key}

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { FactLayer, NewsItem, RelevanceLayer } from '@/types/news';
+import { Deadline, FactLayer, NewsItem, RelevanceLayer } from '@/types/news';
 import { logger } from '@/utils/logger';
 import { getApiBaseUrl } from '@/utils/networkUtils';
 
@@ -11,6 +11,7 @@ import { PreferenceBucket } from './preferencesService';
 export interface TodayStory {
   item: NewsItem;
   impact: string;
+  deadline?: Deadline;
 }
 
 interface StoredToday {
@@ -55,7 +56,7 @@ class TodayService {
       for (const { index, fact, relevance } of body.stories) {
         const item = candidates[index];
         if (!item) continue;
-        stories.push({ item, impact: relevance.impact });
+        stories.push({ item, impact: relevance.impact, ...(fact.deadline ? { deadline: fact.deadline } : {}) });
         // So tapping it opens instantly and doesn't use up a free
         // explanation.
         await cacheService.setFact(item, fact);
