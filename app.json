@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "lightbulb",
+    "name": "Lightbulb",
     "slug": "lightbulb",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.balexandr.lightbulb",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
