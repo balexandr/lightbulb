@@ -433,16 +433,17 @@ export default function ExploreScreen() {
 
         <ThemedView style={styles.section}>
           <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Daily Digest
+            Morning Alert
           </ThemedText>
           <ThemedText style={styles.sectionDescription}>
-            A once-a-day reminder to open the app - scheduled entirely on this device, no
-            account or server involved.
+            One local story that affects you, at most once a day. Pick a city above to get
+            it; without one, it&apos;s a simple reminder. To send it, our server keeps your
+            city and an alert ID for this phone, and deletes both when you turn it off.
           </ThemedText>
 
           {notificationService.isSupported() ? (
             <View style={styles.toggleRow}>
-              <ThemedText style={styles.toggleLabel}>Remind me every morning</ThemedText>
+              <ThemedText style={styles.toggleLabel}>Alert me in the morning</ThemedText>
               <Switch value={dailyDigestEnabled} onValueChange={handleDailyDigestToggle} />
             </View>
           ) : (

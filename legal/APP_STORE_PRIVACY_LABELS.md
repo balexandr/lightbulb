@@ -34,6 +34,7 @@ under Apple's actual definitions before you rely on it.
 | Browsing History | No | — | We don't track which articles you open across sessions |
 | Search History | No | — | No in-app search feature currently |
 | **Identifiers — User ID** | ⚠️ Yes | Likely "Linked to You", purpose App Functionality | Added with Lightbulb Pro: RevenueCat's random anonymous app user ID, sent with each AI request for free-tier metering and Pro checks, and to RevenueCat. Not a device/advertising ID. It is tied to purchase history, so treat it as linked. No tracking. |
+| **Identifiers — Device ID** | ⚠️ Yes | Ask a reviewer (likely "Linked to You"), purpose App Functionality | Only with the opt-in morning alert: a push token stored on our server with the reader's city (so the Location row above applies too, stored this time). Deleted when turned off or after 60 days unused. No tracking. |
 | **Purchases — Purchase History** | ⚠️ Yes | Likely "Linked to You", purpose App Functionality | Lightbulb Pro subscription, via Apple IAP + RevenueCat. Check RevenueCat's current App Store privacy guidance for exactly what its SDK collects (it publishes one) and mirror it here. |
 | Usage Data (product interaction, ad data) | No | — | No analytics SDK integrated as of this writing |
 | Diagnostics (crash/performance data) | No | — | No crash reporting SDK integrated as of this writing |

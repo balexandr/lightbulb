@@ -1,0 +1,32 @@
+# Wakes the server hourly through the US morning to send the morning alert
+# (app/api/send-alerts+api.ts), which decides which cities are due and
+# never sends to one twice in a day. Does nothing until ALERT_CRON_SECRET
+# is set here (repo secret) and on Render, to the same value.
+name: Morning alert
+
+on:
+  schedule:
+    - cron: '17 11-18 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: morning-alert
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Send alerts
+        env:
+          SECRET: ${{ secrets.ALERT_CRON_SECRET }}
+        run: |
+          if [ -z "$SECRET" ]; then
+            echo "ALERT_CRON_SECRET is not set - alerts are off."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 600 -X POST \
+            -H "Authorization: Bearer $SECRET" \
+            https://lightbulb-20o9.onrender.com/api/send-alerts

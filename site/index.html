@@ -26,7 +26,7 @@
    PICTURE three app screens (feed, explanation, coverage comparison) standing in a full-bleed amber field
    COLOUR white or near-black ground (theme), ink, brand amber #F59E0B as flat fields that stay amber in both themes
    TYPE Newsreader (the app's headlines are serif) + Inter
-   LAYOUT laptop: nav, title left with intro + buttons right, amber band of phones; phone: title, buttons, swipeable phones */
+   LAYOUT laptop: nav, title across, intro + button left of the examples, amber band of phones; phone: title, buttons, swipeable phones */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121415);--ink:light-dark(#11181C,#ECEDEE);--muted:light-dark(#4b545a,#a3aab0);--line:light-dark(#e6e3dc,#2a2e30);--amber:#F59E0B;--amber-ink:light-dark(#9a5b00,#FBBF24);--field:#F59E0B;--on-field:#11181C;--on-field-2:#3a2a00;--fbtn-bg:#11181C;--fbtn-fg:#fff;--fquiet:rgba(17,24,28,.3);--glow-bg:light-dark(rgba(255,236,170,.55),rgba(245,158,11,.16));--glow:light-dark(rgba(255,214,120,.75),rgba(245,158,11,.35));--glow-ink:light-dark(#11181C,#FBBF24)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -63,8 +63,17 @@ span.btn.solid:hover{opacity:1}
 /* hero */
 
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 56px;align-items:center}
-.hero h1{font-size:clamp(44px,6.4vw,84px);text-wrap:balance}
+.hero h1{font-size:clamp(40px,7vw,96px)}
+.hero h1 .ln{display:block;text-wrap:balance}
 .hero .side{display:grid;gap:22px;padding-bottom:8px}
+/* laptop: headline across the top, then intro + button beside the examples */
+@media(min-width:901px){
+  .hero{gap:40px}
+  .hero h1,.hero .side{grid-column:1/-1}
+  .hero .side{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr;gap:20px 64px}
+  .hero .side>*{grid-column:1}
+  .hero .side .lens{grid-column:2;grid-row:1/4}
+}
 .ctas{display:flex;flex-wrap:wrap;gap:10px}
 .small{font-size:13px;color:var(--muted)}
 
@@ -330,7 +339,7 @@ footer a:hover{text-decoration:underline}
 
 <main>
   <section class="band"><div class="hero in">
-    <h1>Your city’s news, and why it matters to <span class="you">you</span>.</h1>
+    <h1><span class="ln">Your city’s news,</span> <span class="ln">and why it matters to <span class="you">you</span>.</span></h1>
     <div class="side">
       <p class="lede">Pick your city. Tap any story for what happened in plain language, and how it connects to your own life.</p>
       <div class="lens">
@@ -517,7 +526,7 @@ footer a:hover{text-decoration:underline}
       <div class="rules">
         <div><b>No account</b><p>No sign-in, no email, no profile. Open it and read.</p></div>
         <div><b>No ads, no data sales</b><p>Nothing about you is sold or shared with advertisers.</p></div>
-        <div><b>Your preferences stay on your phone</b><p>Only broad ranges, never exact answers, are used to personalize an explanation.</p></div>
+        <div><b>Your preferences stay on your phone</b><p>Only broad ranges, never exact answers, are used to personalize an explanation. The optional morning alert saves just your city and an alert ID.</p></div>
         <div><b>Publishers get the click</b><p>Every story links to the original article. Lightbulb never republishes it.</p></div>
       </div>
     </div>

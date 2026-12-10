@@ -46,7 +46,7 @@ collected only to personalize the Illuminate feature.
 | App info and performance — Crash logs | No | No | — | No crash-reporting tool integrated as of this writing |
 | App info and performance — Diagnostics | No | No | — | |
 | App info and performance — Other performance data | No | No | — | |
-| **Device or other IDs** | ⚠️ Yes | ⚠️ Yes (RevenueCat, as processor) | Required for AI features | RevenueCat's random anonymous app user ID, sent with each AI request (free-tier metering, Pro checks). Not the advertising ID or a hardware ID. Never sent to Anthropic, never stored with preferences. |
+| **Device or other IDs** | ⚠️ Yes | ⚠️ Yes (RevenueCat, as processor) | Required for AI features | RevenueCat's random anonymous app user ID, sent with each AI request (free-tier metering, Pro checks). Also, only with the opt-in morning alert, a push token stored with the reader's city and sent through Expo and Google; deleted when turned off or after 60 days unused. Not the advertising ID or a hardware ID. Never sent to Anthropic. The Pro ID is never stored with preferences. |
 
 ## Data security practices section (separate from the table above)
 
@@ -56,7 +56,8 @@ collected only to personalize the Illuminate feature.
   encryption only, no custom crypto).
 - **Users can request data deletion:** No account exists to delete. All
   optional preferences (age range, political leaning, gender, region) are
-  stored device-local only and can be cleared anytime in the app's
+  stored device-local only (the opt-in morning alert also stores the
+  city on our server until it's turned off) and can be cleared anytime in the app's
   Preferences screen - state that path explicitly in the form's free-text
   field rather than leaving it blank, since there's no "delete my account"
   flow to point to instead.

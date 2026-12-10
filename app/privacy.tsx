@@ -28,7 +28,7 @@ export default function PrivacyPolicyScreen() {
           political profile), a gender (Woman, Man, or Non-binary, with an explicit &quot;Prefer
           not to say&quot; choice), and a location (a metro area such as Philadelphia, or a
           broad region - never your address, zip code, or device location). All of these are stored only on your device, never on a server or
-          account we control. You can change or clear any of them anytime in Preferences.
+          account we control (except your city, if you turn on the morning alert). You can change or clear any of them anytime in Preferences.
         </ThemedText>
         <ThemedText style={styles.paragraph}>
           We do not currently collect your name, email address, exact age, or precise location.
@@ -50,6 +50,13 @@ export default function PrivacyPolicyScreen() {
           short summaries of recent stories from your city and a few national ones, plus your age
           range and region only, to show &quot;What affects you today.&quot; Articles it picks are
           handled as described above. Your political leaning and gender are never sent for this.
+        </ThemedText>
+        <ThemedText style={styles.paragraph}>
+          If you turn on the morning alert (off by default) and have set a city, our server stores
+          an alert ID for your phone and your city, and nothing else with them, to send you a local
+          story. Alerts are delivered through Expo and Apple or Google, which receive the alert ID
+          and the alert&apos;s text. Turning it off deletes both from our server as soon as the app
+          can reach it; otherwise they are deleted after 60 days without you opening the app.
         </ThemedText>
         <ThemedText style={styles.paragraph}>
           To keep the app fast and affordable, we cache generated explanations on our own server
@@ -93,7 +100,7 @@ export default function PrivacyPolicyScreen() {
         <ThemedText style={styles.paragraph}>
           As of this writing, Lightbulb shows no ads, uses no analytics or crash-reporting tools,
           doesn&apos;t collect hardware device or advertising identifiers or precise location (the
-          only identifier is the anonymous one described above), and doesn&apos;t sell or share
+          only identifiers are the anonymous one and the optional alert ID described above), and doesn&apos;t sell or share
           your data for advertising. If any of this
           changes, we&apos;ll update this policy first.
         </ThemedText>

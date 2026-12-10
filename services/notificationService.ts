@@ -1,21 +1,33 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { CITY_REGIONS, Region } from '@/constants/newsConfig';
 import { logger } from '@/utils/logger';
+import { getApiBaseUrl } from '@/utils/networkUtils';
 
-// §16.3 #2: a daily digest nudge, built as an on-device scheduled local
-// notification - no server, no push tokens, no accounts. Deliberately
-// generic content ("your briefing is ready"), not a real headline: this is
-// scheduled once and fires on-device with no network access at that
-// moment, so it can't know what's actually in today's feed without a
-// background-fetch pipeline this app doesn't have. Tapping it just opens
-// the app, where the real (already-built) news feed and audio briefing
-// (§17.3) take over.
+import { preferencesService } from './preferencesService';
+
+// The morning alert, opt-in. With a city set, the server sends one real
+// local story (app/api/send-alerts+api.ts); for that it keeps this phone's
+// alert id and city. Without a city, or when the server or push isn't
+// available, it falls back to a plain on-device reminder.
 const ENABLED_KEY = '@lightbulb_daily_digest_enabled';
+// What the server currently holds for this phone.
+const REGISTERED_KEY = '@lightbulb_morning_alert';
+// Re-register this often, so the server can tell a live phone from a dead
+// one (it forgets a phone after 60 days).
+const REFRESH_MS = 7 * 24 * 60 * 60 * 1000;
 const DIGEST_HOUR = 8;
 const DIGEST_MINUTE = 0;
 const ANDROID_CHANNEL_ID = 'daily-digest';
+
+interface Registration {
+  token: string;
+  region: Region;
+  at: number;
+}
 
 // 'ok' covers both directions - the requested on/off state was applied
 // successfully. Only enabling can actually fail (permission or platform).
@@ -60,8 +72,8 @@ class NotificationService {
     }
 
     if (!enabled) {
-      await Notifications.cancelAllScheduledNotificationsAsync();
       await AsyncStorage.setItem(ENABLED_KEY, 'false');
+      await this.sync();
       return 'ok';
     }
 
@@ -73,29 +85,99 @@ class NotificationService {
 
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
-        name: 'Daily digest',
+        name: 'Morning alert',
         importance: Notifications.AndroidImportance.DEFAULT,
       });
     }
 
-    // Cancel first so re-enabling (or changing the time, in the future)
-    // never stacks a second daily trigger alongside the old one.
-    await Notifications.cancelAllScheduledNotificationsAsync();
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: '📰 Your daily briefing is ready',
-        body: "Open Lightbulb to catch up on what's happening today.",
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DAILY,
-        hour: DIGEST_HOUR,
-        minute: DIGEST_MINUTE,
-        channelId: Platform.OS === 'android' ? ANDROID_CHANNEL_ID : undefined,
-      },
-    });
-
     await AsyncStorage.setItem(ENABLED_KEY, 'true');
+    await this.sync();
     return 'ok';
+  }
+
+  private syncing: Promise<void> = Promise.resolve();
+
+  // Makes the server and the on-device reminder match the reader's
+  // setting and city. Runs whenever Home comes into view, so a new city is
+  // picked up and a failed turn-off is tried again. One at a time, so a
+  // quick on-off can't finish in the wrong order.
+  sync(): Promise<void> {
+    if (!isSupported()) return Promise.resolve();
+    this.syncing = this.syncing.then(() =>
+      this.runSync().catch(error => logger.info('Morning alert sync failed:', error?.message))
+    );
+    return this.syncing;
+  }
+
+  private async runSync(): Promise<void> {
+    const enabled = await this.isDailyDigestEnabled();
+    const location = (await preferencesService.getPreferences()).location;
+    const city = enabled && location && CITY_REGIONS.includes(location) ? location : null;
+    const saved = await this.getRegistration();
+
+    if (saved && !city) {
+      await this.unregister(saved);
+    }
+    const alerted = city ? await this.register(city, saved) : false;
+
+    // Cancel first so a second daily trigger never stacks on the first.
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    if (enabled && !alerted) {
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: 'Your morning news is ready',
+          body: "Open Lightbulb to see what's happening today.",
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DAILY,
+          hour: DIGEST_HOUR,
+          minute: DIGEST_MINUTE,
+          channelId: Platform.OS === 'android' ? ANDROID_CHANNEL_ID : undefined,
+        },
+      });
+    }
+  }
+
+  private async getRegistration(): Promise<Registration | null> {
+    const raw = await AsyncStorage.getItem(REGISTERED_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }
+
+  // True when the server will alert this phone.
+  private async register(region: Region, saved: Registration | null): Promise<boolean> {
+    if (saved && saved.region === region && Date.now() - saved.at < REFRESH_MS) return true;
+    try {
+      const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+      const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
+      if (saved && saved.token !== token) await this.post(saved.token, null);
+      await this.post(token, region);
+      const registration: Registration = { token, region, at: Date.now() };
+      await AsyncStorage.setItem(REGISTERED_KEY, JSON.stringify(registration));
+      return true;
+    } catch (error: any) {
+      logger.info('Could not set up the morning alert:', error?.message);
+      // A refresh that failed still leaves the old one standing.
+      return saved?.region === region;
+    }
+  }
+
+  private async unregister(saved: Registration): Promise<void> {
+    try {
+      await this.post(saved.token, null);
+      await AsyncStorage.removeItem(REGISTERED_KEY);
+    } catch (error: any) {
+      // Kept, so the next sync tries again.
+      logger.info('Could not turn off the morning alert yet:', error?.message);
+    }
+  }
+
+  private async post(token: string, region: Region | null): Promise<void> {
+    const response = await fetch(`${getApiBaseUrl()}/api/alerts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, region }),
+    });
+    if (!response.ok) throw new Error(`Alerts request failed (${response.status})`);
   }
 
   private async requestPermission(): Promise<boolean> {

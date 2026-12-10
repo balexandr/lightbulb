@@ -25,6 +25,7 @@ import { crossLeanService } from '@/services/crossLeanService';
 import { engagementService } from '@/services/engagementService';
 import { FlagReason, flagService } from '@/services/flagService';
 import { newsService } from '@/services/newsService';
+import { notificationService } from '@/services/notificationService';
 import { PreferenceBucket, preferencesService } from '@/services/preferencesService';
 import { todayService } from '@/services/todayService';
 import { AIExplanation, NewsItem } from '@/types/news';
@@ -302,6 +303,7 @@ export default function HomeScreen() {
   // teaser updates, and a new city refetches with its own local sources.
   useFocusEffect(
     useCallback(() => {
+      notificationService.sync();
       preferencesService.getPreferences().then(preferences => {
         const bucket = preferencesService.getPreferenceBucket(preferences);
         setReaderBucket(bucket);

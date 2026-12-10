@@ -11,6 +11,7 @@ jest.mock('expo-notifications', () => ({
   scheduleNotificationAsync: jest.fn(),
   cancelAllScheduledNotificationsAsync: jest.fn(),
   setNotificationChannelAsync: jest.fn(),
+  getExpoPushTokenAsync: jest.fn(),
   SchedulableTriggerInputTypes: { DAILY: 'daily' },
   AndroidImportance: { DEFAULT: 3 },
 }));
@@ -122,6 +123,76 @@ describe('NotificationService', () => {
       expect(outcome).toBe('ok');
       expect(mockNotifications.cancelAllScheduledNotificationsAsync).toHaveBeenCalled();
       await expect(notificationService.isDailyDigestEnabled()).resolves.toBe(false);
+    });
+  });
+
+  describe('morning alert', () => {
+    const TOKEN = 'ExponentPushToken[abc]';
+    const fetchMock = jest.fn();
+    const sent = () => fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body));
+    const setCity = (location?: string) => AsyncStorage.setItem('@lightbulb_user_preferences', JSON.stringify({ location, politicalStandpoint: 'moderate', ageRange: '25-34' }));
+
+    beforeEach(() => {
+      fetchMock.mockReset().mockResolvedValue({ ok: true });
+      global.fetch = fetchMock as any;
+      mockNotifications.getExpoPushTokenAsync.mockResolvedValue({ data: TOKEN } as any);
+    });
+
+    it('registers the phone and city, and nothing else, in place of the reminder', async () => {
+      await setCity('phoenix');
+      await notificationService.setDailyDigestEnabled(true);
+      expect(sent()).toEqual([{ token: TOKEN, region: 'phoenix' }]);
+      expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    });
+
+    it('never contacts the server while it is off, or with no city', async () => {
+      await setCity('phoenix');
+      await notificationService.sync();
+      await setCity();
+      await notificationService.setDailyDigestEnabled(true);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(mockNotifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
+    });
+
+    it('falls back to the reminder when alerts are not available', async () => {
+      await setCity('phoenix');
+      fetchMock.mockResolvedValue({ ok: false, status: 503 });
+      expect(await notificationService.setDailyDigestEnabled(true)).toBe('ok');
+      expect(mockNotifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
+
+      fetchMock.mockResolvedValue({ ok: true });
+      mockNotifications.scheduleNotificationAsync.mockClear();
+      await notificationService.sync();
+      expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    });
+
+    it('asks again only for a new city', async () => {
+      await setCity('phoenix');
+      await notificationService.setDailyDigestEnabled(true);
+      await notificationService.sync();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await setCity('miami');
+      await notificationService.sync();
+      expect(sent()[1]).toEqual({ token: TOKEN, region: 'miami' });
+    });
+
+    it('tells the server to forget the phone when turned off, retrying if it must', async () => {
+      await setCity('phoenix');
+      await notificationService.setDailyDigestEnabled(true);
+      fetchMock.mockRejectedValueOnce(new Error('offline'));
+      await notificationService.setDailyDigestEnabled(false);
+      await notificationService.sync();
+      await notificationService.sync();
+      expect(sent().slice(1)).toEqual([{ token: TOKEN, region: null }, { token: TOKEN, region: null }]);
+    });
+
+    it('forgets the phone when the city is cleared', async () => {
+      await setCity('phoenix');
+      await notificationService.setDailyDigestEnabled(true);
+      await setCity();
+      await notificationService.sync();
+      expect(sent()[1]).toEqual({ token: TOKEN, region: null });
+      expect(mockNotifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
     });
   });
 });

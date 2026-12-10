@@ -45,3 +45,6 @@ app-example
 
 # local agent-handoff docs, not for version control
 /docs
+
+# local archives
+*.zip

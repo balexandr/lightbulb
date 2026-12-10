@@ -50,6 +50,10 @@ jest.mock('@/services/briefingService', () => ({
   },
 }));
 
+jest.mock('@/services/notificationService', () => ({
+  notificationService: { sync: jest.fn() },
+}));
+
 jest.mock('@/services/todayService', () => ({
   todayService: { getToday: jest.fn() },
 }));

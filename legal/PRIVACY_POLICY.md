@@ -35,7 +35,8 @@ In the app's Preferences screen, you may optionally set:
   device location)
 
 All of these are stored **only on your device** (local app storage), not
-on any server or account we control. You can change or clear any of them
+on any server or account we control, with one exception: if you turn on
+the morning alert, our server stores your city (see "Morning alert"). You can change or clear any of them
 at any time in Preferences, and clearing them deletes them from your
 device.
 
@@ -87,6 +88,17 @@ few national ones, plus your **age range and region only**, to pick the
 ones that touch your life. For the stories it picks, the article handling
 above applies too. Your political leaning and gender are never sent for
 this. With no city set, nothing is sent until you tap Illuminate.
+
+### Morning alert (optional, off by default)
+
+If you turn on the morning alert and have set a city, our server stores
+**an alert ID for your phone (a push token) and your city**, so it can
+send you a local story. Nothing else is stored with them: not your age,
+political leaning, gender, or Lightbulb Pro identifier. Alerts are
+delivered through **Expo** and **Apple** or **Google**, which receive the
+alert ID and the alert's text. Turning the alert off deletes both from
+our server (as soon as the app can reach it); otherwise they are deleted
+after 60 days without you opening the app.
 
 ### Caching (why this matters for your privacy)
 
@@ -179,8 +191,9 @@ As of this writing, Lightbulb:
 - Does not use analytics or tracking SDKs
 - Does not use crash-reporting tools
 - Does not collect hardware device identifiers, advertising IDs, or
-  precise location (the only identifier is the random, anonymous one
-  described under Lightbulb Pro)
+  precise location (the only identifiers are the random, anonymous one
+  described under Lightbulb Pro and, if you turn it on, the morning
+  alert's ID)
 - Does not sell or share your data with third parties for advertising
 
 If any of this changes (e.g. ads, analytics, or accounts are added
