@@ -132,21 +132,36 @@ span.btn.solid:hover{opacity:1}
 .status{display:flex;justify-content:space-between;align-items:center;padding:10px 22px 4px;font-size:12px;font-weight:600}
 .status .mi{font-size:14px;margin-left:3px}
 .notch{position:absolute;top:7px;left:50%;width:84px;height:22px;margin-left:-42px;background:#11181C;border-radius:12px}
-.app-h{display:grid;grid-template-columns:24px 1fr 24px;align-items:center;text-align:center;padding:8px 12px 8px;border-bottom:1px solid rgba(128,128,128,.2)}
-.app-h .hdr{font-size:20px}
-.app-h .w{font:700 22px/1.1 Besley,Georgia,serif;letter-spacing:-.03em}
-.app-h .s{font-size:9.5px;opacity:.6;letter-spacing:.4px;font-weight:300;margin-top:3px}
-.brief{margin:8px 12px 0;padding:8px;border-radius:8px;background:light-dark(#FFF6C2,#2b2710);color:var(--yellow-ink);font-size:10.5px;font-weight:600;text-align:center}
-.brief .mi{font-size:13px;margin-right:3px;vertical-align:-2px}
-.sec{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.5;margin:12px 12px 6px}
-.card{margin:0 10px 9px;padding:11px;border-radius:10px;background:var(--ph-bg);box-shadow:0 1px 4px light-dark(rgba(0,0,0,.1),rgba(0,0,0,.5))}
-.card h4,.atitle,.cc h4{letter-spacing:-.02em}
-.card h4{margin:0 0 3px;font:700 13px/1.3 Besley,Georgia,serif}
-.card h4.lead{font-size:16px;line-height:1.25}
-.thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin:8px 0 6px;background:var(--ph-bg)}
-.teaser{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:10px;background:light-dark(#FFF6C2,#2b2710);color:var(--yellow-ink);font-size:9.5px;font-weight:600}
-.meta{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-top:6px}
-.meta .src{font-size:9.5px;opacity:.6;flex:1;line-height:1.5}
+.app-h{display:grid;grid-template-columns:24px 1fr 24px;align-items:center;text-align:center;padding:4px 12px 5px}
+.app-h .hdr{font-size:18px}
+.app-h .w{font:700 30px/1.1 Besley,Georgia,serif;letter-spacing:-.04em}
+.dateline{display:flex;justify-content:space-between;margin:0 12px;padding:4px 0;border:solid var(--ph-ink);border-width:1px 0;font-size:9.5px;font-weight:500}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:16px 12px 0;padding:6px 0 4px;border-top:2px solid var(--ph-ink);font:700 15.5px/1.3 Besley,Georgia,serif;letter-spacing:-.02em}
+.sec.first{margin-top:10px}
+.sec .badge{width:20px;height:20px}
+.slim{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:10px;align-items:start}
+.slim img{width:80px;height:60px;object-fit:cover;border-radius:3px}
+.feedtrack>.slim{margin:0 12px;padding:8px 0}
+.feedtrack>.slim+.slim{border-top:1px solid var(--ph-border)}
+.slim p,.dl p{font-size:11.5px;line-height:1.38}
+.phone .src{font-size:9px;opacity:.65}
+.key{background:#FFD91A;color:#11181C}
+.phone .ai{margin:4px 12px 0;font-size:8px;letter-spacing:-.01em;opacity:.6}
+.dl{display:grid;grid-template-columns:36px 1fr;gap:9px;align-items:center;margin:4px 12px 8px}
+.cal{border:1.5px solid var(--ph-ink);border-radius:4px;overflow:hidden;text-align:center}
+.cal b{display:block;background:#FFD91A;color:#11181C;font-size:7.5px;letter-spacing:.06em;line-height:1.6}
+.cal span{font:700 16px/1.35 Besley,Georgia,serif}
+.art{margin:0 12px;padding:9px 0 5px;border-bottom:1px solid var(--ph-border)}
+.art:has(.wide){padding-top:2px}
+.art h4{margin:0;font:700 13.5px/1.2 Besley,Georgia,serif}
+.art h4.lead{font-size:20px;line-height:1.15}
+.art .wide{display:block;width:calc(100% + 24px);max-width:none;margin:0 -12px 9px;aspect-ratio:3/2;object-fit:cover}
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:6px 0 10px;border-top:1px solid var(--ph-border);background:light-dark(#f7f7f7,#1c1e1f);font-size:8.5px;text-align:center}
+.tabs>span{display:grid;gap:1px;opacity:.5}
+.tabs>.on{opacity:1}
+.tabs .mi{font-size:18px}
+.art h4,.atitle,.cc h4{letter-spacing:-.02em}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
 .pill{display:inline-flex;align-items:center;gap:2px;background:var(--yellow);color:#11181C;border-radius:12px;padding:3px 7px;font-weight:600;font-size:10px;white-space:nowrap}
 .pill .mi{font-size:11px}
 .cmp{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:10px;opacity:.7}
@@ -221,17 +236,19 @@ mark{color:inherit;border-radius:2px}
 .price-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px 64px;align-items:start}
 .price-wrap .intro{display:grid;gap:18px}
 .peek{display:grid;gap:14px}
-.peek-card{border:1px solid var(--line);border-radius:16px;padding:20px 22px 8px}
-.peek-card.yellow{background:light-dark(#FFF6C2,#2b2710);border-color:transparent}
-.peek-card h3{display:flex;align-items:center;gap:8px;font:700 17px/1.3 "Libre Franklin",system-ui,sans-serif;letter-spacing:0}
-.peek-card h3 .mi{color:var(--yellow-ink);font-size:22px}
-.peek-item{padding:14px 0}
-.peek-item+.peek-item{border-top:1px solid light-dark(rgba(17,24,28,.14),rgba(236,237,238,.16))}
-.peek-item p{font-size:17px;line-height:1.5}
-.peek-item span:not(.mi){font-size:13px;color:var(--muted)}
-.peek-item b{font-size:14px}
-.peek-item.bell{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.peek-item.bell>.mi{color:var(--yellow-ink);font-size:26px;flex:none}
+.peek-sec{border-top:3px solid var(--ink);padding-top:10px}
+.peek-sec h3{display:flex;justify-content:space-between;align-items:center;font-size:21px;margin:0 0 4px}
+.peek-row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:16px;align-items:start;padding:12px 0}
+.peek-row+.peek-row{border-top:1px solid var(--line)}
+.peek-row.date{grid-template-columns:52px minmax(0,1fr);align-items:center}
+.peek-row img{width:112px;height:84px;object-fit:cover;border-radius:4px}
+.peek-row p{margin:0;font-size:17px;line-height:1.4}
+.peek-row div:not(.cal)>span:last-child{font-size:13px;color:var(--muted)}
+.peek .badge{width:28px;height:28px}
+.peek .badge .mi{font-size:18px}
+.peek .cal{--ph-ink:var(--ink);border-width:2px;border-radius:6px}
+.peek .cal b{font-size:11px}
+.peek .cal>span{font-size:22px}
 
 /* closing */
 .close{background:var(--field);color:var(--on-field)}
@@ -396,63 +413,29 @@ footer a:hover{text-decoration:underline}
       <figure class="shot">
         <div class="phone feed" aria-hidden="true">
           <div class="notch"></div>
-          <div class="status"><span>7:40</span><span class="sig"><span class="mi">signal_cellular_alt</span><span class="mi">battery_full</span></span></div>
-          <div class="app-h"><span class="mi hdr">filter_list</span><div><div class="w">Lightbulb</div><div class="s">Illuminating the news</div></div><span class="hdr"></span></div>
-          <div class="brief"><span class="mi">headset</span> Listen to your daily briefing</div>
+          <div class="status"><span>12:16</span><span class="sig"><span class="mi">signal_cellular_alt</span><span class="mi">battery_full</span></span></div>
           <div class="feedview"><div class="feedtrack">
-          <div class="sec">Local News · Phoenix</div>
-          <div class="card">
-            <h4 class="lead">Mesa approves mixed-use development for expansion of walkable Culdesac neighborhood</h4>
-            <div class="teaser">Relevant to you: Phoenix</div>
-            <img class="thumb" src="/img/culdesac.jpg" alt="">
-            <div class="meta"><span class="src">KJZZ<span class="lean"> • Source: Center</span> • 1h ago</span><span class="pill pulse"><span class="mi">lightbulb</span>Illuminate</span></div>
-          </div>
-          <div class="card">
-            <h4>Arizona asks federal judges to stop takeover of prison healthcare system</h4>
-            <div class="teaser">Relevant to you: Phoenix</div>
-            <img class="thumb" src="/img/prison.jpg" alt="">
-            <div class="meta"><span class="src">KJZZ<span class="lean"> • Source: Center</span> • 1h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
-          </div>
-          <div class="card">
-            <h4>California supports deal for Arizona tribes' Colorado River water</h4>
-            <div class="teaser">Relevant to you: Phoenix</div>
-            <img class="thumb" src="/img/river.jpg" alt="">
-            <div class="meta"><span class="src">KJZZ<span class="lean"> • Source: Center</span> • 3h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
-          </div>
-          <div class="card">
-            <h4>Industrial Commission to consider heat safety rules for Arizona workplaces</h4>
-            <div class="teaser">Relevant to you: Phoenix</div>
-            <img class="thumb" src="/img/heat.jpg" alt="">
-            <div class="meta"><span class="src">KJZZ<span class="lean"> • Source: Center</span> • 3h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
-          </div>
-          <div class="card">
-            <h4>Direct flights between Phoenix and Tokyo to start in 2027</h4>
-            <div class="teaser">Relevant to you: Phoenix</div>
-            <img class="thumb" src="/img/tokyo.jpg" alt="">
-            <div class="meta"><span class="src">KJZZ<span class="lean"> • Source: Center</span> • 4h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
-          </div>
-          <div class="sec">Top Stories</div>
-          <div class="card">
-            <h4>Federal Reserve hikes US interest rate and signals further rises likely in 2027</h4>
-            <img class="thumb" src="/img/fed.jpg" alt="">
-            <div class="meta"><span class="src">BBC<span class="lean"> • Source: Center</span> • 3h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
-            <div class="cmp"><span class="mi">compare_arrows</span>See how 3 other outlets covered this</div>
-          </div>
-          <div class="card">
-            <h4>House Passes Bill to Avert Government Shutdown, but a Deal Is Elusive</h4>
-            <img class="thumb" src="/img/house.jpg" alt="">
-            <div class="meta"><span class="src">NYTimes<span class="lean"> • Source: Left-leaning</span> • 16m ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
-            <div class="cmp"><span class="mi">compare_arrows</span>See how 2 other outlets covered this</div>
-          </div>
-          <div class="card">
-            <h4>Nvidia cuts Jensen Huang's pay to $1 after affair and return to AI chipmaker</h4>
-            <img class="thumb" src="/img/huang.jpg" alt="">
-            <div class="meta"><span class="src">NPR<span class="lean"> • Source: Left-leaning</span> • 52m ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
-            <div class="cmp"><span class="mi">compare_arrows</span>See how 2 other outlets covered this</div>
-          </div>
+          <div class="app-h"><span class="mi hdr">filter_list</span><div class="w">Lightbulb</div><span class="mi hdr">headset</span></div>
+          <div class="dateline"><span>Philadelphia edition</span><span>Thursday, December 10</span></div>
+          <div class="sec first"><span>What affects you today</span><span class="badge yellow"><span class="mi">lightbulb</span></span></div>
+          <div class="slim"><div><p>If you buy health insurance through Pennie, you must pick a plan <span class="key">by December 15</span>.</p><span class="src">WHYY</span></div><img src="/img/pennie.jpg" alt=""></div>
+          <div class="slim"><div><p>You may be affected if your drinking water comes from the contaminated area in Bucks County.</p><span class="src">WHYY</span></div><img src="/img/water.jpg" alt=""></div>
+          <div class="slim"><div><p><span class="key">If you rent an affordable apartment in Philadelphia</span>, your building may be one of over 1,400 units being renovated over the next eight years, …</p><span class="src">WHYY</span></div><img src="/img/homes.jpg" alt=""></div>
+          <p class="ai">Explained by AI, which can be wrong. Not professional advice.</p>
+          <div class="sec"><span>Don’t miss</span></div>
+          <div class="dl"><div class="cal"><b>DEC</b><span>15</span></div><div><p>Enroll in or change a Pennie health plan for January 1 coverage</p><span class="src">Tue, Dec 15 · WHYY</span></div></div>
+          <p class="ai">AI finds these dates in news stories. Confirm before you act.</p>
+          <div class="sec"><span>Local News · Philadelphia</span></div>
+          <div class="art"><img class="wide" src="/img/amazon.jpg" alt=""><h4 class="lead">What Gov. Shapiro’s agreement with Amazon means for the Falls Township data center</h4><div class="meta"><span class="src"><b>WHYY</b> · <span class="lean">Source: Center · </span>7h ago</span><span class="pill pulse"><span class="mi">lightbulb</span>Illuminate</span></div></div>
+          <div class="art"><div class="slim"><h4>This historic Philly sorority chapter is celebrating 100 years</h4><img src="/img/sorority.jpg" alt=""></div><div class="meta"><span class="src"><b>Billy Penn</b> · <span class="lean">Source: Center · </span>16m ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div></div>
+          <div class="art"><div class="slim"><h4>The first electronic computer was invented in Philly at Penn</h4><img src="/img/eniac.jpg" alt=""></div><div class="meta"><span class="src"><b>Billy Penn</b> · <span class="lean">Source: Center · </span>3h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div></div>
+          <div class="sec"><span>Top Stories</span></div>
+          <div class="art"><img class="wide" src="/img/inflation.jpg" alt=""><h4 class="lead">Inflation Eased in November, but Price Increases Remain Widespread</h4><div class="meta"><span class="src"><b>NYTimes</b> · <span class="lean">Source: Left-leaning · </span>15m ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div><div class="cmp"><span class="mi">compare_arrows</span>See how 2 other outlets covered this</div></div>
+          <div class="art"><div class="slim"><h4>What can Germany’s far-right AfD do with its new power in east?</h4><img src="/img/germany.jpg" alt=""></div><div class="meta"><span class="src"><b>BBC</b> · <span class="lean">Source: Center · </span>1h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div><div class="cmp"><span class="mi">compare_arrows</span>See how 2 other outlets covered this</div></div>
           </div></div>
+          <div class="tabs"><span class="on"><span class="mi">home</span>Home</span><span><span class="mi">settings</span>Preferences</span></div>
         </div>
-        <figcaption class="cap"><b>Your city comes first</b>Local stories from public and nonprofit newsrooms, then the big national ones.</figcaption>
+        <figcaption class="cap"><b>Your city comes first</b>What affects you, then your city’s biggest stories, then the day’s top news.</figcaption>
       </figure>
 
       <figure class="shot">
@@ -497,7 +480,7 @@ footer a:hover{text-decoration:underline}
       </figure>
     </div>
     <div class="dots" role="group" aria-label="App screens"></div>
-    <p class="note">Real headlines and times as of 7:40 p.m. ET, December 9, 2026. Explanations are Lightbulb’s actual output, trimmed to fit. Photos blurred.</p>
+    <p class="note">Real headlines from December 9 and 10, 2026. Explanations are Lightbulb’s actual output, trimmed to fit. Photos blurred.</p>
   </div>
 
   <section class="band reveal" id="today">
@@ -508,16 +491,16 @@ footer a:hover{text-decoration:underline}
         <p class="lede">All of it is free.</p>
       </div>
       <div class="peek">
-        <div class="peek-card yellow">
-          <h3><span class="mi" aria-hidden="true">lightbulb</span>What affects you today</h3>
-          <div class="peek-item"><p>If you buy health insurance through Pennie, you must complete plan selections by December 15.</p><span>WHYY</span></div>
-          <div class="peek-item"><p>If you’re on Medical Assistance in Pennsylvania, new work requirements and more frequent renewals take effect in January 2027.</p><span>WHYY</span></div>
+        <div class="peek-sec">
+          <h3>What affects you today<span class="badge yellow"><span class="mi" aria-hidden="true">lightbulb</span></span></h3>
+          <div class="peek-row"><div><p>If you buy health insurance through Pennie, you must pick a plan <span class="key">by December 15</span>.</p><span>WHYY</span></div><img src="/img/pennie.jpg" alt=""></div>
+          <div class="peek-row"><div><p><span class="key">If you rent an affordable apartment in Philadelphia</span>, your building may be one of over 1,400 units being renovated over the next eight years, …</p><span>WHYY</span></div><img src="/img/homes.jpg" alt=""></div>
         </div>
-        <div class="peek-card">
-          <h3><span class="mi" aria-hidden="true">event</span>Don’t miss</h3>
-          <div class="peek-item bell"><div><b>Tue, Dec 15</b><p>Enroll in or change a Pennie health plan for January 1 coverage</p><span>WHYY</span></div><span class="mi" aria-hidden="true">notifications_active</span></div>
+        <div class="peek-sec">
+          <h3>Don’t miss</h3>
+          <div class="peek-row date"><div class="cal" aria-hidden="true"><b>DEC</b><span>15</span></div><div><p>Enroll in or change a Pennie health plan for January 1 coverage</p><span>Tue, Dec 15 · WHYY</span></div></div>
         </div>
-        <p class="small">Lightbulb’s actual output for Philadelphia, December 10, 2026, trimmed to fit. Set a reminder and your phone buzzes the morning before.</p>
+        <p class="small">Lightbulb’s actual output for Philadelphia, December 10, 2026, trimmed to fit. Photos blurred. Set a reminder and your phone buzzes the morning before.</p>
       </div>
     </div>
   </section>
