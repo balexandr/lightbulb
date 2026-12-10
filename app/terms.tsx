@@ -1,5 +1,6 @@
 import { Linking, ScrollView, StyleSheet } from 'react-native';
 
+import { PageTitle } from '@/components/PageTitle';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { CONTACT_URL } from '@/constants/links';
@@ -9,6 +10,7 @@ import { CONTACT_URL } from '@/constants/links';
 export default function TermsOfServiceScreen() {
   return (
     <ThemedView style={styles.container}>
+      <PageTitle title="Terms of Service" path="/terms" />
       <ScrollView contentContainerStyle={styles.content}>
         <ThemedText type="title" style={styles.title}>Terms of Service</ThemedText>
         <ThemedText style={styles.meta}>Last updated: 2026-12-08</ThemedText>

@@ -1,5 +1,6 @@
 import { Linking, ScrollView, StyleSheet } from 'react-native';
 
+import { PageTitle } from '@/components/PageTitle';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { CONTACT_URL } from '@/constants/links';
@@ -12,6 +13,7 @@ import { CONTACT_URL } from '@/constants/links';
 export default function PrivacyPolicyScreen() {
   return (
     <ThemedView style={styles.container}>
+      <PageTitle title="Privacy Policy" path="/privacy" />
       <ScrollView contentContainerStyle={styles.content}>
         <ThemedText type="title" style={styles.title}>Privacy Policy</ThemedText>
         <ThemedText style={styles.meta}>Last updated: 2026-12-09</ThemedText>
