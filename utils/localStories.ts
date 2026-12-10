@@ -1,5 +1,6 @@
 import { feedServesRegion, Region } from '@/constants/newsConfig';
 import { NewsItem } from '@/types/news';
+import { moveToFront } from '@/utils/leadStory';
 import { findFeedConfig } from '@/utils/sourceTrust';
 
 export const LOCAL_STORIES_COUNT = 5;
@@ -22,16 +23,16 @@ export function isCityStory(item: NewsItem, region: Region | 'unspecified', now:
 }
 
 // The reader's own city's latest stories, pulled out for the section at
-// the top of the feed. Everything else stays in `rest`, in order, so a
+// the top of the feed, opening with the one `pickLead` chooses. Everything else stays in `rest`, in order, so a
 // story never shows twice and none is dropped.
 export function splitLocalStories(
   items: NewsItem[],
   region: Region | 'unspecified',
-  now: number = Date.now()
+  now: number = Date.now(),
+  pickLead: (cityStories: NewsItem[]) => NewsItem | undefined = stories => stories[0]
 ): { local: NewsItem[]; rest: NewsItem[] } {
-  const local = items
-    .filter(item => isCityStory(item, region, now))
-    .slice(0, LOCAL_STORIES_COUNT);
+  const cityStories = items.filter(item => isCityStory(item, region, now));
+  const local = moveToFront(cityStories, pickLead(cityStories)).slice(0, LOCAL_STORIES_COUNT);
   const localIds = new Set(local.map(item => item.id));
   return { local, rest: items.filter(item => !localIds.has(item.id)) };
 }

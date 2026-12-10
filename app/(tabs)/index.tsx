@@ -2,7 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Speech from 'expo-speech';
 import { router, useFocusEffect } from 'expo-router';
 import { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Linking, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArticleImage } from '@/components/ArticleImage';
@@ -37,6 +37,7 @@ import { logger } from '@/utils/logger';
 import { isPaywallError, PaywallReason } from '@/utils/paywallError';
 import { formatRelativeTime } from '@/utils/relativeTime';
 import { splitLocalStories } from '@/utils/localStories';
+import { moveToFront, pickLead } from '@/utils/leadStory';
 import { pickTodayCandidates } from '@/utils/todayCandidates';
 import { computeRelevanceTeaser } from '@/utils/relevanceTeaser';
 import { buildRelatedArticlesIndex } from '@/utils/storyClustering';
@@ -75,6 +76,19 @@ const BRIEFING_LABEL: Record<BriefingState, string> = {
   error: 'Briefing unavailable — tap to retry',
 };
 
+// The paper's edition, under the logo.
+function editionName(region: PreferenceBucket['region']): string {
+  if (region === 'unspecified') return 'National edition';
+  if (region === 'outside-us') return 'World edition';
+  return `${REGION_LABELS[region].replace(/^the /, '')} edition`;
+}
+
+const BRIEFING_STATUS: Record<Exclude<BriefingState, 'idle'>, string> = {
+  loading: 'Preparing your briefing...',
+  speaking: 'Playing your daily briefing',
+  error: "The briefing isn't available. Tap the icon to retry.",
+};
+
 export default function HomeScreen() {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [filteredNews, setFilteredNews] = useState<NewsItem[]>([]);
@@ -91,6 +105,8 @@ export default function HomeScreen() {
 
   // True once every source has loaded, not just the first (see loadNews).
   const [feedComplete, setFeedComplete] = useState(false);
+  // Ids of the city's biggest stories, biggest first (todayService).
+  const [frontPage, setFrontPage] = useState<string[]>([]);
   const [today, setToday] = useState<TodayState>({ status: 'hidden' });
 
   const [deadlines, setDeadlines] = useState<SavedDeadline[]>([]);
@@ -151,14 +167,18 @@ export default function HomeScreen() {
   );
 
   const readerRegion = readerBucket?.region ?? 'unspecified';
+  const shownAbove = useMemo(() => (today.status === 'ready' ? today.stories.map(story => story.item.id) : []), [today]);
   const { local: localStories, rest: otherStories } = useMemo(
-    () => splitLocalStories(rankedNews, readerRegion),
-    [rankedNews, readerRegion]
+    () => splitLocalStories(rankedNews, readerRegion, Date.now(), stories => pickLead(stories, frontPage, relatedArticlesIndex, shownAbove)),
+    [rankedNews, readerRegion, frontPage, relatedArticlesIndex, shownAbove]
   );
 
   const topStories = useMemo(
-    () => pickTopStories(otherStories, relatedArticlesIndex, TOP_STORIES_COUNT, localStories),
-    [otherStories, relatedArticlesIndex, localStories]
+    () => {
+      const top = pickTopStories(otherStories, relatedArticlesIndex, TOP_STORIES_COUNT, localStories);
+      return moveToFront(top, pickLead(top, frontPage, relatedArticlesIndex, shownAbove));
+    },
+    [otherStories, relatedArticlesIndex, localStories, frontPage, shownAbove]
   );
   const moreStories = useMemo(() => {
     const topIds = new Set(topStories.map(item => item.id));
@@ -176,11 +196,11 @@ export default function HomeScreen() {
     const rows: FeedRow[] = [];
     const addSection = (key: string, label: string, items: NewsItem[]) => {
       if (items.length === 0) return;
-      // Only the very first story on the screen gets the lead card.
-      const isFirstSection = rows.length === 0;
+      // The city section and Top Stories each open with a big picture.
+      const hasLead = rows.length === 0 || key === 'header-top';
       rows.push({ type: 'header', key, label });
       items.forEach((item, i) => {
-        rows.push({ type: 'article', key: item.id, item, isLead: isFirstSection && i === 0 });
+        rows.push({ type: 'article', key: item.id, item, isLead: hasLead && i === 0 });
       });
     };
     if (readerRegion !== 'unspecified') {
@@ -298,10 +318,10 @@ export default function HomeScreen() {
   // "What affects you today". Waits for the whole feed, since the first
   // source to land is rarely the reader's city. Works from `news` rather
   // than the derived lists, which are a render behind at that moment.
-  // Re-asked on a new city or age, or a refresh - todayService keeps the
+  // Re-asked on a new city, or a refresh - todayService keeps the
   // answer, so most of those never reach the network.
   const shownTodayKey = useRef<string | null>(null);
-  const todayKey = readerBucket ? `${readerBucket.region}|${readerBucket.age}` : null;
+  const todayKey = readerBucket?.region ?? null;
   useEffect(() => {
     if (!feedComplete || !readerBucket) return;
     if (readerBucket.region === 'unspecified') {
@@ -319,8 +339,12 @@ export default function HomeScreen() {
     const sameReader = shownTodayKey.current === todayKey;
     shownTodayKey.current = todayKey;
     setToday(current => (sameReader && current.status === 'ready' ? current : { status: 'loading' }));
-    todayService.getToday(candidates, relatedArticlesIndex, readerBucket).then(async stories => {
+    todayService.getToday(readerBucket).then(async all => {
+      // Made for the whole city, so leave out any source this reader turned off.
+      const stories = all && selectedSources.size > 0 ? all.filter(story => selectedSources.has(story.item.source.name)) : all;
+      const front = await todayService.getFrontPage(readerBucket);
       if (stale) return;
+      setFrontPage(front);
       setToday(stories ? { status: 'ready', stories } : { status: 'hidden' });
       await saveDeadlines((stories ?? []).map(({ item, deadline }) => ({ item, deadline })), readerBucket.region);
     });
@@ -401,14 +425,15 @@ export default function HomeScreen() {
       return null;
     }
     const teaser = computeRelevanceTeaser(item, readerBucket);
-    if (!teaser) {
+    // No need to repeat the city under the city's own section title.
+    if (!teaser || localStories.includes(item)) {
       return null;
     }
 
     return (
-      <View style={[styles.teaserBadge, { backgroundColor: Colors[colorScheme].accentSoft }]}>
-        <Text style={[styles.teaserText, { color: Colors[colorScheme].accent }]}>Relevant to you: {teaser.label}</Text>
-      </View>
+      <Text style={[styles.teaserText, { color: Colors[colorScheme].accent, backgroundColor: Colors[colorScheme].accentSoft }]} numberOfLines={1}>
+        Relevant to you: {teaser.label}
+      </Text>
     );
   };
 
@@ -426,7 +451,7 @@ export default function HomeScreen() {
     if (!leanLabel) {
       return null;
     }
-    return <ThemedText style={styles.leanTag}> • Source: {leanLabel}</ThemedText>;
+    return <ThemedText style={styles.leanTag}> · Source: {leanLabel}</ThemedText>;
   };
 
   // Only Reddit items carry score/commentCount (see newsService's Reddit
@@ -650,26 +675,38 @@ export default function HomeScreen() {
           ]}>
             Lightbulb
           </Text>
-          <ThemedText style={styles.subtitle}>Illuminating the news</ThemedText>
         </View>
 
-        <View style={styles.headerRight} />
+        {filteredNews.length > 0 ? (
+          <TouchableOpacity
+            style={[styles.headerRight, briefingState === 'speaking' && styles.hamburgerActive]}
+            onPress={handleToggleBriefing}
+            disabled={briefingState === 'loading'}
+            accessibilityRole="button"
+            accessibilityLabel={`${BRIEFING_LABEL[briefingState]}${briefingIsProOnly && briefingState === 'idle' ? ' · Pro' : ''}`}
+          >
+            <MaterialIcons
+              name={BRIEFING_ICON[briefingState]}
+              size={24}
+              color={briefingState === 'speaking' ? OnAccent : Colors[colorScheme].text}
+            />
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.headerRight} />
+        )}
       </ThemedView>
+      <View style={[styles.dateline, { borderColor: Colors[colorScheme].text }]}>
+        <ThemedText style={styles.datelineText}>{editionName(readerRegion)}</ThemedText>
+        <ThemedText style={styles.datelineText}>
+          {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+        </ThemedText>
+      </View>
 
-      {filteredNews.length > 0 && (
-        <TouchableOpacity
-          style={[styles.briefingBanner, { backgroundColor: Colors[colorScheme].accentSoft }]}
-          onPress={handleToggleBriefing}
-          disabled={briefingState === 'loading'}
-        >
-          <View style={styles.briefingRow}>
-            <MaterialIcons name={BRIEFING_ICON[briefingState]} size={16} color={Colors[colorScheme].accent} />
-            <Text style={[styles.briefingText, { color: Colors[colorScheme].accent }]}>
-              {BRIEFING_LABEL[briefingState]}
-              {briefingIsProOnly && briefingState === 'idle' ? ' · Pro' : ''}
-            </Text>
-          </View>
-        </TouchableOpacity>
+      {/* The button is only an icon, so say what it's doing. */}
+      {briefingState !== 'idle' && (
+        <ThemedText style={styles.briefingStatus} accessibilityLiveRegion="polite">
+          {BRIEFING_STATUS[briefingState]}
+        </ThemedText>
       )}
 
       <FlatList
@@ -695,38 +732,37 @@ export default function HomeScreen() {
         }
         renderItem={({ item: row }) => {
           if (row.type === 'header') {
-            return <ThemedText style={styles.sectionHeader}>{row.label}</ThemedText>;
+            return (
+              <View style={[styles.sectionHeader, { borderTopColor: Colors[colorScheme].text }]}>
+                <ThemedText style={styles.sectionTitle} accessibilityRole="header">{row.label}</ThemedText>
+              </View>
+            );
           }
           const { item, isLead } = row;
           return (
-            <ThemedView style={styles.card}>
-              <TouchableOpacity onPress={() => handleOpenArticle(item)}>
+            <ThemedView style={[styles.card, isLead && styles.leadCard]}>
+              {isLead && item.imageUrl && (
+                <TouchableOpacity onPress={() => handleOpenArticle(item)} style={styles.leadImage}>
+                  <ArticleImage uri={item.imageUrl} variant="lead" />
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity style={styles.headlineRow} onPress={() => handleOpenArticle(item)}>
                 <ThemedText
-                  numberOfLines={3}
+                  numberOfLines={4}
                   style={[styles.titleLink, isLead && styles.leadTitle]}
                 >
                   {item.title}
                 </ThemedText>
+                {!isLead && item.imageUrl && <ArticleImage uri={item.imageUrl} variant="thumb" />}
               </TouchableOpacity>
-              {renderRelevanceTeaser(item)}
-              {item.imageUrl && (
-                <TouchableOpacity onPress={() => handleOpenArticle(item)}>
-                  <ArticleImage uri={item.imageUrl} variant={isLead ? 'lead' : 'default'} />
-                </TouchableOpacity>
-              )}
               <ThemedView style={styles.metadata}>
-                <View style={styles.sourceContainer}>
-                  {item.source.icon && (
-                    <Image
-                      source={{ uri: item.source.icon }}
-                      style={styles.sourceIcon}
-                    />
-                  )}
-                  <ThemedText style={styles.source} numberOfLines={2}>
-                    {item.source.name}
+                <View style={styles.metaText}>
+                  <ThemedText style={styles.source} numberOfLines={1}>
+                    <Text style={styles.sourceName}>{item.source.name}</Text>
                     {renderLeanTag(item)}
-                    {' • '}{formatRelativeTime(item.publishedAt)}
+                    {' · '}{formatRelativeTime(item.publishedAt)}
                   </ThemedText>
+                  {renderRelevanceTeaser(item)}
                 </View>
                 <IlluminateButton onPress={() => handleIlluminate(item)} />
               </ThemedView>
@@ -808,10 +844,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 20,
-    paddingBottom: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: Divider,
+    paddingHorizontal: 16,
+    paddingBottom: 8,
   },
   hamburgerButton: {
     padding: 8,
@@ -827,102 +861,112 @@ const styles = StyleSheet.create({
   },
   headerRight: {
     width: 40,
+    height: 40,
+    marginLeft: 12,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  briefingBanner: {
+  briefingStatus: {
+    fontSize: 13,
+    lineHeight: 18,
     marginHorizontal: 16,
-    marginTop: 12,
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  briefingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  briefingText: {
-    fontSize: 14,
-    fontWeight: '600',
+    marginTop: 8,
   },
   logo: {
     fontFamily: HeadlineFont,
-    fontSize: 32,
-    lineHeight: 40,
-    letterSpacing: -1,
+    fontSize: 40,
+    lineHeight: 48,
+    letterSpacing: -1.6,
   },
-  subtitle: {
+  dateline: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: 16,
+    paddingVertical: 5,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+  },
+  datelineText: {
     fontSize: 13,
-    opacity: 0.6,
-    letterSpacing: 0.3,
+    lineHeight: 18,
+    fontWeight: '500',
   },
   sectionHeader: {
-    fontSize: 13,
-    fontWeight: '700',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    opacity: 0.5,
+    borderTopWidth: 3,
     marginHorizontal: 16,
-    marginTop: 20,
-    marginBottom: 8,
+    marginTop: 22,
+    paddingTop: 10,
+    paddingBottom: 8,
   },
-  card: {
-    padding: 16,
-    marginHorizontal: 16,
-    marginBottom: 12,
-    borderRadius: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  titleLink: {
+  sectionTitle: {
     fontFamily: HeadlineFont,
-    fontSize: 17,
-    letterSpacing: -0.3,
-    lineHeight: 23,
-    marginBottom: 4,
-  },
-  leadTitle: {
-    fontSize: 22,
+    fontSize: 21,
     lineHeight: 28,
     letterSpacing: -0.5,
   },
-  metadata: {
+  card: {
+    marginHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 6,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Divider,
+  },
+  leadCard: {
+    paddingTop: 0,
+  },
+  leadImage: {
+    marginHorizontal: -16,
+  },
+  headlineRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    gap: 14,
+  },
+  titleLink: {
+    flex: 1,
+    fontFamily: HeadlineFont,
+    fontSize: 18,
+    lineHeight: 23,
+    letterSpacing: -0.4,
+  },
+  leadTitle: {
+    fontSize: 27,
+    lineHeight: 33,
+    letterSpacing: -0.9,
+  },
+  metadata: {
+    minHeight: 30,
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 8,
   },
-  sourceContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    opacity: 0.6,
+  // Two lines fit beside the Illuminate button, so the relevance tag
+  // doesn't make a story taller.
+  metaText: {
     flex: 1,
+    alignItems: 'flex-start',
   },
-  sourceIcon: {
-    width: 16,
-    height: 16,
-    marginRight: 6,
-    borderRadius: 2,
+  sourceName: {
+    fontWeight: '700',
   },
   source: {
-    fontSize: 12,
+    fontSize: 11,
+    lineHeight: 15,
+    opacity: 0.65,
   },
   leanTag: {
-    fontSize: 12,
-    opacity: 0.6,
-  },
-  teaserBadge: {
-    alignSelf: 'flex-start',
-    marginTop: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
+    fontSize: 11,
+    lineHeight: 15,
   },
   teaserText: {
     fontSize: 11,
+    lineHeight: 15,
     fontWeight: '600',
+    paddingHorizontal: 4,
+    borderRadius: 3,
+    overflow: 'hidden',
   },
   engagementRow: {
     flexDirection: 'row',
@@ -938,10 +982,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   comparisonRow: {
-    marginTop: 10,
-    paddingTop: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Divider,
+    marginTop: 8,
   },
   rowWithGap: {
     flexDirection: 'row',

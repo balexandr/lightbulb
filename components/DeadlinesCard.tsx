@@ -1,12 +1,12 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Colors, Divider } from '@/constants/theme';
+import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SavedDeadline } from '@/services/deadlineService';
-import { formatDeadline, reminderTime } from '@/utils/deadlines';
+import { formatDeadline, parseDay, reminderTime } from '@/utils/deadlines';
 
 const SHORT_LIST = 3;
 
@@ -20,6 +20,21 @@ interface DeadlinesCardProps {
   onDismiss: (deadline: SavedDeadline) => void;
 }
 
+// A little tear-off calendar page.
+function CalendarPage({ date }: { date: string }) {
+  const colors = Colors[useColorScheme() ?? 'light'];
+  const day = parseDay(date);
+  if (!day) return null;
+  return (
+    <View style={[styles.page, { borderColor: colors.text }]} accessible={false} importantForAccessibility="no-hide-descendants">
+      <View style={styles.pageTop}>
+        <Text style={styles.pageMonth}>{day.toLocaleDateString('en-US', { month: 'short' }).toUpperCase()}</Text>
+      </View>
+      <Text style={[styles.pageDay, { color: colors.text }]}>{day.getDate()}</Text>
+    </View>
+  );
+}
+
 export function DeadlinesCard({ deadlines, canRemind, notice, onOpen, onToggleReminder, onDismiss }: DeadlinesCardProps) {
   const [showAll, setShowAll] = useState(false);
   const colors = Colors[useColorScheme() ?? 'light'];
@@ -27,9 +42,8 @@ export function DeadlinesCard({ deadlines, canRemind, notice, onOpen, onToggleRe
   const shown = showAll ? deadlines : deadlines.slice(0, SHORT_LIST);
 
   return (
-    <View style={[styles.card, { borderColor: colors.border }]}>
-      <View style={styles.heading}>
-        <MaterialIcons name="event" size={18} color={colors.accent} />
+    <View style={styles.card}>
+      <View style={[styles.heading, { borderTopColor: colors.text }]}>
         <ThemedText style={styles.title} accessibilityRole="header">Don&apos;t miss</ThemedText>
       </View>
 
@@ -41,9 +55,11 @@ export function DeadlinesCard({ deadlines, canRemind, notice, onOpen, onToggleRe
             accessibilityRole="button"
             accessibilityHint="Explains this story"
           >
-            <ThemedText style={styles.date}>{formatDeadline(deadline.date)}</ThemedText>
-            <ThemedText style={styles.action}>{deadline.action}</ThemedText>
-            <ThemedText style={styles.source} numberOfLines={1}>{deadline.item.source.name}</ThemedText>
+            <CalendarPage date={deadline.date} />
+            <View style={styles.words}>
+              <ThemedText style={styles.action}>{deadline.action}</ThemedText>
+              <ThemedText style={styles.source} numberOfLines={1}>{formatDeadline(deadline.date)} · {deadline.item.source.name}</ThemedText>
+            </View>
           </TouchableOpacity>
           {canRemind && (deadline.reminderId || reminderTime(deadline.date)) && (
             <TouchableOpacity
@@ -87,21 +103,18 @@ export function DeadlinesCard({ deadlines, canRemind, notice, onOpen, onToggleRe
 const styles = StyleSheet.create({
   card: {
     marginHorizontal: 16,
-    marginTop: 12,
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 6,
-    borderRadius: 12,
-    borderWidth: 1,
+    marginTop: 14,
   },
   heading: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+    borderTopWidth: 3,
+    paddingTop: 10,
+    paddingBottom: 2,
   },
   title: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontFamily: HeadlineFont,
+    fontSize: 21,
+    lineHeight: 28,
+    letterSpacing: -0.5,
   },
   row: {
     flexDirection: 'row',
@@ -114,11 +127,36 @@ const styles = StyleSheet.create({
   },
   main: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
-  date: {
-    fontSize: 13,
-    lineHeight: 19,
+  words: {
+    flex: 1,
+  },
+  page: {
+    width: 50,
+    borderWidth: 2,
+    borderRadius: 6,
+    overflow: 'hidden',
+    alignItems: 'center',
+  },
+  pageTop: {
+    alignSelf: 'stretch',
+    backgroundColor: AccentColor,
+    alignItems: 'center',
+  },
+  pageMonth: {
+    fontSize: 11,
+    lineHeight: 16,
     fontWeight: '700',
+    letterSpacing: 0.5,
+    color: OnAccent,
+  },
+  pageDay: {
+    fontFamily: HeadlineFont,
+    fontSize: 22,
+    lineHeight: 31,
   },
   action: {
     fontSize: 16,

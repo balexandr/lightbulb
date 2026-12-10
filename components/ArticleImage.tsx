@@ -9,7 +9,9 @@ interface ArticleImageProps {
   uri: string;
   // 'lead' is the first story in the feed - given a taller max height so it
   // reads as the top story instead of just another same-sized card.
-  variant?: 'default' | 'lead';
+  // 'thumb' is the small picture beside a headline - the one place a
+  // photo is cropped, since it's too small to read letterboxed.
+  variant?: 'default' | 'lead' | 'thumb';
 }
 
 // Before the real image size is known (first render, or still loading),
@@ -61,6 +63,20 @@ export function ArticleImage({ uri, variant = 'default' }: ArticleImageProps) {
   const appBackground = useThemeColor({}, 'background');
   const backgroundColor = naturalSize ? appBackground : SurfaceSubtle;
 
+  if (variant === 'thumb') {
+    const isLogo = naturalSize !== null && naturalSize.height < SMALL_IMAGE_THRESHOLD;
+    return (
+      <View style={[styles.thumb, { backgroundColor }]}>
+        <Image
+          source={{ uri }}
+          style={styles.image}
+          contentFit={isLogo ? 'contain' : 'cover'}
+          onLoad={event => setNaturalSize(event.source)}
+        />
+      </View>
+    );
+  }
+
   let height = DEFAULT_HEIGHT;
   if (naturalSize) {
     if (naturalSize.height < SMALL_IMAGE_THRESHOLD) {
@@ -89,9 +105,13 @@ export function ArticleImage({ uri, variant = 'default' }: ArticleImageProps) {
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 8,
-    marginTop: 12,
-    marginBottom: 8,
+    marginBottom: 10,
+    overflow: 'hidden',
+  },
+  thumb: {
+    width: 112,
+    height: 84,
+    borderRadius: 4,
     overflow: 'hidden',
   },
   image: {

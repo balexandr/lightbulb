@@ -1,10 +1,12 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
+import { ArticleImage } from '@/components/ArticleImage';
 import { ThemedText } from '@/components/themed-text';
-import { Colors, Divider } from '@/constants/theme';
+import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { TodayStory } from '@/services/todayService';
+import { firstSentence, splitKeyPhrase } from '@/utils/keyPhrase';
 
 export type TodayState =
   | { status: 'hidden' }
@@ -18,15 +20,29 @@ interface TodayCardProps {
   onOpenStory: (story: TodayStory) => void;
 }
 
+// One highlighter stroke per story, on the part that matters most.
+function Highlighted({ text }: { text: string }) {
+  const { before, key, after } = splitKeyPhrase(text);
+  return (
+    <ThemedText style={styles.impact} numberOfLines={5}>
+      {before}
+      <Text style={styles.key}>{key}</Text>
+      {after}
+    </ThemedText>
+  );
+}
+
 export function TodayCard({ state, onPickCity, onOpenStory }: TodayCardProps) {
   const colors = Colors[useColorScheme() ?? 'light'];
   if (state.status === 'hidden') return null;
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.accentSoft }]}>
-      <View style={styles.heading}>
-        <MaterialIcons name="lightbulb" size={18} color={colors.accent} />
+    <View style={styles.card}>
+      <View style={[styles.heading, { borderTopColor: colors.text }]}>
         <ThemedText style={styles.title} accessibilityRole="header">What affects you today</ThemedText>
+        <View style={styles.bulb}>
+          <MaterialIcons name="lightbulb" size={18} color={OnAccent} />
+        </View>
       </View>
 
       {state.status === 'needs-city' && (
@@ -50,15 +66,16 @@ export function TodayCard({ state, onPickCity, onOpenStory }: TodayCardProps) {
       {state.status === 'ready' && state.stories.map((story, i) => (
         <TouchableOpacity
           key={story.item.id}
-          style={[styles.row, i > 0 && styles.divided]}
+          style={[styles.row, styles.story, i > 0 && styles.divided]}
           onPress={() => onOpenStory(story)}
           accessibilityRole="button"
           accessibilityHint="Explains this story"
         >
-          <ThemedText style={styles.impact}>{story.impact}</ThemedText>
-          <ThemedText style={styles.source} numberOfLines={1}>
-            {story.item.source.name} · {story.item.title}
-          </ThemedText>
+          <View style={styles.words}>
+            <Highlighted text={firstSentence(story.impact)} />
+            <ThemedText style={styles.source}>{story.item.source.name}</ThemedText>
+          </View>
+          {story.item.imageUrl && <ArticleImage uri={story.item.imageUrl} variant="thumb" />}
         </TouchableOpacity>
       ))}
 
@@ -72,23 +89,43 @@ export function TodayCard({ state, onPickCity, onOpenStory }: TodayCardProps) {
 const styles = StyleSheet.create({
   card: {
     marginHorizontal: 16,
-    marginTop: 12,
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 6,
-    borderRadius: 12,
+    marginTop: 14,
   },
   heading: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'space-between',
+    borderTopWidth: 3,
+    paddingTop: 10,
+    paddingBottom: 2,
+  },
+  bulb: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: AccentColor,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  key: {
+    backgroundColor: AccentColor,
+    color: OnAccent,
   },
   title: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontFamily: HeadlineFont,
+    fontSize: 21,
+    lineHeight: 28,
+    letterSpacing: -0.5,
   },
   row: {
-    paddingVertical: 10,
+    paddingVertical: 11,
+  },
+  story: {
+    flexDirection: 'row',
+    gap: 14,
+  },
+  words: {
+    flex: 1,
   },
   divided: {
     borderTopWidth: StyleSheet.hairlineWidth,
@@ -102,7 +139,7 @@ const styles = StyleSheet.create({
   },
   impact: {
     fontSize: 16,
-    lineHeight: 23,
+    lineHeight: 22,
   },
   action: {
     fontSize: 14,

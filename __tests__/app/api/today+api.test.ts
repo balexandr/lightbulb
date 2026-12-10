@@ -1,4 +1,6 @@
 import { POST } from '@/app/api/today+api';
+import { NewsItem } from '@/types/news';
+import { fetchCityNews } from '@/utils/serverNews';
 
 const mockParse = jest.fn();
 
@@ -10,19 +12,27 @@ jest.mock('@anthropic-ai/sdk', () => {
 });
 
 jest.mock('@upstash/redis', () => ({ Redis: jest.fn() }));
+jest.mock('@/utils/serverNews', () => ({ fetchCityNews: jest.fn() }));
+
+const mockNews = fetchCityNews as jest.Mock;
 
 let n = 0;
-const story = () => ({ title: `Today story ${++n}`, source: { name: 'BBC' } });
+// Newest first, as fetchCityNews gives them.
+const stories = (count: number): NewsItem[] =>
+  Array.from({ length: count }, (_, i) => {
+    const id = `story ${++n}`;
+    return { id, title: `Today ${id}`, url: `https://example.com/${n}`, source: { name: 'KJZZ', type: 'rss' }, publishedAt: new Date(Date.now() - i * 60_000) };
+  });
 
-function request(body: unknown, ip = `10.8.0.${++n % 250}`): Request {
-  return new Request('http://localhost/api/today', { method: 'POST', headers: { 'x-forwarded-for': ip }, body: JSON.stringify(body) });
-}
+const request = (body: unknown, ip = `10.8.0.${++n % 250}`) =>
+  new Request('http://localhost/api/today', { method: 'POST', headers: { 'x-forwarded-for': ip }, body: JSON.stringify(body) });
+const ask = async () => (await POST(request({ region: 'phoenix' }))).json();
 
 // Answers by which prompt is asking; relevance levels are keyed by title.
-function claude({ picks, levels = {}, failFact = '' }: { picks: number[]; levels?: Record<string, string>; failFact?: string }) {
+function claude({ picks, frontPage = [], levels = {}, failFact = '' }: { picks: number[]; frontPage?: number[]; levels?: Record<string, string>; failFact?: string }) {
   mockParse.mockImplementation(async (args: any) => {
     const text: string = args.messages[0].content;
-    if (args.system.startsWith('You choose')) return { parsed_output: { picks } };
+    if (args.system.startsWith('You choose')) return { parsed_output: { picks, frontPage } };
     if (args.system.startsWith('You are a neutral')) {
       const title = text.match(/Title: (.*)/)![1];
       if (title === failFact) throw new Error('boom');
@@ -35,71 +45,92 @@ function claude({ picks, levels = {}, failFact = '' }: { picks: number[]; levels
 }
 
 describe('POST /api/today', () => {
+  let day = 0;
+
   beforeEach(() => {
     process.env.ANTHROPIC_API_KEY = 'test-key';
+    jest.spyOn(console, 'error').mockImplementation(() => {});
     mockParse.mockReset();
+    mockNews.mockReset();
+    // A new day each, so no test sees another's saved answer.
+    jest.useFakeTimers({ now: new Date(Date.UTC(2027, 0, ++day * 3, 18)), doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask', 'setTimeout'] });
   });
 
-  const bucket = { region: 'phoenix', age: '25-34' };
+  afterEach(() => jest.useRealTimers());
 
-  it('drops stories that do not touch the reader and puts direct ones first', async () => {
-    const items = [story(), story(), story()];
-    claude({ picks: [1, 2, 3], levels: { [items[0].title]: 'some', [items[1].title]: 'none' } });
-    const body = await (await POST(request({ items, bucket }))).json();
-    expect(body.stories.map((s: any) => s.index)).toEqual([2, 0]);
-    expect(body.stories[0].relevance.impact).toBe(`Your ${items[2].title}.`);
+  it('drops stories that do not touch people there and puts direct ones first', async () => {
+    const news = stories(3);
+    mockNews.mockResolvedValue(news);
+    claude({ picks: [1, 2, 3], levels: { [news[0].title]: 'some', [news[1].title]: 'none' } });
+    const body = await ask();
+    expect(body.stories.map((s: any) => s.item.id)).toEqual([news[2].id, news[0].id]);
+    expect(body.stories[0].relevance.impact).toBe(`Your ${news[2].title}.`);
   });
 
   it('shows at most three, and ignores impossible picks', async () => {
-    const items = [story(), story(), story(), story()];
+    const news = stories(4);
+    mockNews.mockResolvedValue(news);
     claude({ picks: [99, 0, 1, 1, 2, 3, 4] });
-    const body = await (await POST(request({ items, bucket }))).json();
-    expect(body.stories.map((s: any) => s.index)).toEqual([0, 1, 2]);
+    expect((await ask()).stories.map((s: any) => s.item.id)).toEqual(news.slice(0, 3).map(s => s.id));
   });
 
-  it('caches the answer, even an empty one', async () => {
-    const items = [story()];
+  it('ranks the biggest stories, separately from the picks', async () => {
+    const news = stories(3);
+    mockNews.mockResolvedValue(news);
+    claude({ picks: [], frontPage: [3, 99, 1, 3] });
+    expect((await ask()).frontPage).toEqual([news[2].id, news[0].id]);
+  });
+
+  it('pays once per city per day, however many readers and stories', async () => {
+    mockNews.mockImplementation(async () => stories(2));
     claude({ picks: [] });
-    expect(await (await POST(request({ items, bucket }))).json()).toEqual({ stories: [] });
-    await POST(request({ items, bucket }));
+    const all = await Promise.all([ask(), ask(), ask()]);
+    all.push(await ask());
     expect(mockParse).toHaveBeenCalledTimes(1);
+    expect(all.every(body => Array.isArray(body.stories))).toBe(true);
+
+    await POST(request({ region: 'miami' }));
+    expect(mockParse).toHaveBeenCalledTimes(2);
+
+    jest.setSystemTime(Date.now() + 24 * 60 * 60 * 1000);
+    await ask();
+    expect(mockParse).toHaveBeenCalledTimes(3);
   });
 
-  it('never uses political leaning or gender, even if sent', async () => {
-    claude({ picks: [1] });
-    await POST(request({ items: [story()], bucket: { ...bucket, stance: 'progressive', gender: 'woman' } }));
-    const sent = mockParse.mock.calls.map(([args]) => args.messages[0].content).join('\n');
-    expect(sent).not.toMatch(/progressive|woman/);
+  it('keeps the good stories when one fails', async () => {
+    const news = stories(2);
+    mockNews.mockResolvedValue(news);
+    claude({ picks: [1, 2], failFact: news[0].title });
+    expect((await ask()).stories.map((s: any) => s.item.id)).toEqual([news[1].id]);
   });
 
-  it('keeps the good stories when one fails, and does not cache that', async () => {
-    const items = [story(), story()];
-    claude({ picks: [1, 2], failFact: items[0].title });
-    const body = await (await POST(request({ items, bucket }))).json();
-    expect(body.stories.map((s: any) => s.index)).toEqual([1]);
-    claude({ picks: [1, 2] });
-    expect((await (await POST(request({ items, bucket }))).json()).stories).toHaveLength(2);
+  it('after a failure, waits before paying to try again', async () => {
+    mockNews.mockResolvedValue(stories(1));
+    mockParse.mockRejectedValue(new Error('boom'));
+    expect((await POST(request({ region: 'phoenix' }))).status).toBe(502);
+    expect((await POST(request({ region: 'phoenix' }))).status).toBe(502);
+    expect(mockParse).toHaveBeenCalledTimes(1);
+
+    jest.setSystemTime(Date.now() + 16 * 60 * 1000);
+    claude({ picks: [] });
+    expect((await POST(request({ region: 'phoenix' }))).status).toBe(200);
   });
 
-  it('fails when every story fails', async () => {
-    const items = [story()];
-    claude({ picks: [1], failFact: items[0].title });
-    expect((await POST(request({ items, bucket }))).status).toBe(502);
-  });
-
-  it('rejects bad requests', async () => {
-    expect((await POST(request({ items: [], bucket }))).status).toBe(400);
-    expect((await POST(request({ items: Array.from({ length: 17 }, story), bucket }))).status).toBe(400);
-    expect((await POST(request({ items: [{ title: 'x' }], bucket }))).status).toBe(400);
-    expect((await POST(request({ items: [story()] }))).status).toBe(400);
+  it('spends nothing when no news loads', async () => {
+    mockNews.mockResolvedValue([]);
+    expect((await POST(request({ region: 'phoenix' }))).status).toBe(502);
     expect(mockParse).not.toHaveBeenCalled();
   });
 
+  it.each([[{}], [{ region: 'atlantis' }], [{ region: 'toString' }], [{ region: 4 }]])('rejects %j', async body => {
+    expect((await POST(request(body))).status).toBe(400);
+    expect(mockNews).not.toHaveBeenCalled();
+  });
+
   it('rate-limits one IP', async () => {
-    claude({ picks: [] });
     const statuses = [];
-    for (let i = 0; i < 11; i++) statuses.push((await POST(request({ items: [story()], bucket }, '10.7.7.7'))).status);
-    expect(statuses.slice(0, 10).every(s => s === 200)).toBe(true);
-    expect(statuses[10]).toBe(429);
+    for (let i = 0; i < 31; i++) statuses.push((await POST(request({ region: 'nope' }, '10.7.7.7'))).status);
+    expect(statuses[29]).toBe(400);
+    expect(statuses[30]).toBe(429);
   });
 });

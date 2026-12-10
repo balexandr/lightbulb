@@ -19,6 +19,6 @@ describe('pickTodayCandidates', () => {
 
   it('never sends more than the server accepts', () => {
     const items = [...Array(30)].flatMap((_, i) => [item(`k${i}`, 'KJZZ'), item(`n${i}`, 'NPR')]);
-    expect(pickTodayCandidates(items, new Map(), 'phoenix', NOW)).toHaveLength(16);
+    expect(pickTodayCandidates(items, new Map(), 'phoenix', NOW)).toHaveLength(24);
   });
 });

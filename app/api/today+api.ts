@@ -1,24 +1,79 @@
 import Anthropic from '@anthropic-ai/sdk';
 
-import { PreferenceBucket } from '@/services/preferencesService';
+import { Region, REGION_LABELS } from '@/constants/newsConfig';
+import { FactLayer, NewsItem, RelevanceLayer } from '@/types/news';
 import { getClientIp } from '@/utils/clientIp';
+import { MemoryCache } from '@/utils/memoryCache';
 import { RateLimiter } from '@/utils/rateLimiter';
+import { editionDate } from '@/utils/regionTime';
+import { fetchCityNews } from '@/utils/serverNews';
 import { createSharedCache } from '@/utils/sharedCache';
-import { anthropicErrorResponse, articleCacheKey, IlluminateRequestItem, normalizeItem } from '@/utils/storyExplainer';
-import { findAffecting, MAX_CANDIDATES, PICK_VERSION, TodayStory } from '@/utils/todayPicker';
+import { anthropicErrorResponse, normalizeItem } from '@/utils/storyExplainer';
+import { buildRelatedArticlesIndex } from '@/utils/storyClustering';
+import { pickTodayCandidates } from '@/utils/todayCandidates';
+import { findAffecting, PICK_VERSION } from '@/utils/todayPicker';
 
-// "What affects you today": reads the reader's local and top stories and
-// returns the few that actually touch their life (utils/todayPicker.ts).
-//
-// Free for everyone and never metered: it's the reason to open the app.
-// The app asks a few times a day at most, so the limit is tight.
-const RATE_LIMIT_MAX_REQUESTS = 10;
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const rateLimiter = new RateLimiter(RATE_LIMIT_MAX_REQUESTS, RATE_LIMIT_WINDOW_MS);
+// "What affects you today", plus a ranking of the city's biggest stories
+// (utils/todayPicker.ts). Free for everyone and never metered, so it's made
+// once per city per day and shared: the AI bill grows with cities, not
+// readers. That's also why the server reads the news itself rather than
+// taking stories from the app - nobody can plant a story for a whole city.
+interface Today {
+  stories: { item: NewsItem; fact: FactLayer; relevance: RelevanceLayer }[];
+  // Ids, biggest first.
+  frontPage: string[];
+}
 
-// Keyed by the exact stories, so one client can't plant an answer for
-// another.
-const todayCache = createSharedCache<TodayStory[]>('today:', 24 * 60 * 60 * 1000, 500);
+const rateLimiter = new RateLimiter(30, 10 * 60 * 1000);
+
+const TTL_MS = 36 * 60 * 60 * 1000;
+const todayCache = createSharedCache<Today>('today:', TTL_MS, 200);
+// In front of the shared one, so a Redis outage can't mean paying again
+// for every reader.
+const localCache = new MemoryCache<Today>(TTL_MS, 200);
+// Readers who arrive while it's being made wait for that one.
+const inFlight = new Map<string, Promise<Today | Response>>();
+// After a failure, how long before anyone's request may try (and pay) again.
+const recentFailures = new MemoryCache<true>(15 * 60 * 1000, 200);
+
+const unavailable = () => Response.json({ error: 'Not available right now.' }, { status: 502 });
+
+async function makeToday(key: string, region: Region, apiKey: string): Promise<Today | Response> {
+  const saved = await todayCache.get(key);
+  if (saved) {
+    localCache.set(key, saved);
+    return saved;
+  }
+  try {
+    const news = await fetchCityNews(region);
+    const candidates = pickTodayCandidates(news, buildRelatedArticlesIndex(news), region);
+    if (candidates.length === 0) throw new Error('no news loaded');
+    const items = candidates.map(item =>
+      normalizeItem({ title: item.title, domain: item.domain, source: { name: item.source.name }, description: item.description, url: item.url })
+    );
+    const { stories, frontPage, failures } = await findAffecting(new Anthropic({ apiKey }), items, {
+      region,
+      age: 'unspecified',
+      stance: 'unspecified',
+      gender: 'unspecified',
+    });
+    if (failures.length > 0 && stories.length === 0) {
+      recentFailures.set(key, true);
+      return failures[0];
+    }
+    const made: Today = {
+      stories: stories.map(({ index, fact, relevance }) => ({ item: candidates[index], fact, relevance })),
+      frontPage: frontPage.map(index => candidates[index].id),
+    };
+    localCache.set(key, made);
+    await todayCache.set(key, made);
+    return made;
+  } catch (error) {
+    console.error(`Today failed for ${region}:`, error);
+    recentFailures.set(key, true);
+    return anthropicErrorResponse(error);
+  }
+}
 
 export async function POST(request: Request): Promise<Response> {
   const rateLimit = rateLimiter.check(getClientIp(request));
@@ -34,48 +89,28 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ error: 'AI explanations are not configured on this server.' }, { status: 503 });
   }
 
-  let body: { items?: IlluminateRequestItem[]; bucket?: Partial<PreferenceBucket> };
+  let body: { region?: unknown };
   try {
     body = await request.json();
   } catch {
     return Response.json({ error: 'Invalid request body.' }, { status: 400 });
   }
-  if (!Array.isArray(body?.items) || body.items.length === 0 || body.items.length > MAX_CANDIDATES) {
-    return Response.json({ error: `items must hold 1 to ${MAX_CANDIDATES} stories.` }, { status: 400 });
+  if (typeof body?.region !== 'string' || !Object.hasOwn(REGION_LABELS, body.region)) {
+    return Response.json({ error: 'A known region is required.' }, { status: 400 });
   }
-  if (body.items.some(item => typeof item?.title !== 'string' || !item.title || typeof item?.source?.name !== 'string' || !item.source.name)) {
-    return Response.json({ error: 'Every item requires a title and source.name.' }, { status: 400 });
-  }
-  // Only city and age are used - never political leaning or gender, even
-  // if sent: this runs without the reader tapping anything.
-  const bucket: PreferenceBucket = {
-    age: body.bucket?.age ?? 'unspecified',
-    region: body.bucket?.region ?? 'unspecified',
-    stance: 'unspecified',
-    gender: 'unspecified',
-  };
-  if (bucket.region === 'unspecified') {
-    return Response.json({ error: 'A region is required.' }, { status: 400 });
-  }
+  const region = body.region as Region;
 
-  const items = body.items.map(normalizeItem);
-  const cacheKey = `${PICK_VERSION}::${items.map(articleCacheKey).join('-')}::${bucket.region}::${bucket.age}`;
-  const cached = await todayCache.get(cacheKey);
-  if (cached) {
-    return Response.json({ stories: cached });
-  }
+  const key = `${PICK_VERSION}::${region}::${editionDate(region, new Date())}`;
+  const ready = localCache.get(key);
+  if (ready) return Response.json(ready);
+  if (recentFailures.get(key)) return unavailable();
 
-  const anthropic = new Anthropic({ apiKey });
-  try {
-    const { stories, failures } = await findAffecting(anthropic, items, bucket);
-    if (failures.length > 0 && stories.length === 0) {
-      return failures[0];
-    }
-    if (failures.length === 0) {
-      await todayCache.set(cacheKey, stories);
-    }
-    return Response.json({ stories });
-  } catch (error) {
-    return anthropicErrorResponse(error);
+  let making = inFlight.get(key);
+  if (!making) {
+    making = makeToday(key, region, apiKey).finally(() => inFlight.delete(key));
+    inFlight.set(key, making);
   }
+  const result = await making;
+  // A Response body can be read once, so waiting readers each get their own.
+  return result instanceof Response ? unavailable() : Response.json(result);
 }

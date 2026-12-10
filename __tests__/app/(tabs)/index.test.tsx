@@ -55,7 +55,7 @@ jest.mock('@/services/notificationService', () => ({
 }));
 
 jest.mock('@/services/todayService', () => ({
-  todayService: { getToday: jest.fn() },
+  todayService: { getToday: jest.fn(), getFrontPage: jest.fn() },
 }));
 
 jest.mock('@/services/engagementService', () => ({
@@ -97,6 +97,7 @@ describe('HomeScreen', () => {
   beforeEach(() => {
     mockNewsService.clearCache.mockResolvedValue();
     (todayService.getToday as jest.Mock).mockResolvedValue(null);
+    (todayService.getFrontPage as jest.Mock).mockResolvedValue([]);
     mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
     mockEngagementService.getEngagementScores.mockResolvedValue({});
     mockEngagementService.recordIlluminateSession.mockResolvedValue();
@@ -598,14 +599,14 @@ describe('HomeScreen', () => {
       render(<HomeScreen />);
       await waitFor(() => screen.getByText('A big headline'));
 
-      fireEvent.press(screen.getByText('Listen to your daily briefing'));
+      fireEvent.press(screen.getByLabelText('Listen to your daily briefing'));
 
       await waitFor(() => expect(mockBriefingService.getScript).toHaveBeenCalled());
       await waitFor(() => expect(mockSpeech.speak).toHaveBeenCalledWith(
         'Good morning, here is your briefing.',
         expect.objectContaining({ onDone: expect.any(Function) })
       ));
-      await waitFor(() => expect(screen.getByText('Stop briefing')).toBeTruthy());
+      await waitFor(() => expect(screen.getByLabelText('Stop briefing')).toBeTruthy());
     });
 
     it('stops speech and resets to idle when tapped again while speaking', async () => {
@@ -615,13 +616,13 @@ describe('HomeScreen', () => {
       render(<HomeScreen />);
       await waitFor(() => screen.getByText('A big headline'));
 
-      fireEvent.press(screen.getByText('Listen to your daily briefing'));
-      await waitFor(() => screen.getByText('Stop briefing'));
+      fireEvent.press(screen.getByLabelText('Listen to your daily briefing'));
+      await waitFor(() => screen.getByLabelText('Stop briefing'));
 
-      fireEvent.press(screen.getByText('Stop briefing'));
+      fireEvent.press(screen.getByLabelText('Stop briefing'));
 
       expect(mockSpeech.stop).toHaveBeenCalled();
-      await waitFor(() => expect(screen.getByText('Listen to your daily briefing')).toBeTruthy());
+      await waitFor(() => expect(screen.getByLabelText('Listen to your daily briefing')).toBeTruthy());
     });
 
     it('returns to idle and never calls speak when the briefing request fails', async () => {
@@ -631,9 +632,9 @@ describe('HomeScreen', () => {
       render(<HomeScreen />);
       await waitFor(() => screen.getByText('A big headline'));
 
-      fireEvent.press(screen.getByText('Listen to your daily briefing'));
+      fireEvent.press(screen.getByLabelText('Listen to your daily briefing'));
 
-      await waitFor(() => expect(screen.getByText(/Briefing unavailable/)).toBeTruthy());
+      await waitFor(() => expect(screen.getByLabelText(/Briefing unavailable/)).toBeTruthy());
       expect(mockSpeech.speak).not.toHaveBeenCalled();
     });
 
@@ -642,7 +643,7 @@ describe('HomeScreen', () => {
       render(<HomeScreen />);
 
       await waitFor(() => expect(screen.getByText(/No articles from selected sources/)).toBeTruthy());
-      expect(screen.queryByText('Listen to your daily briefing')).toBeNull();
+      expect(screen.queryByLabelText('Listen to your daily briefing')).toBeNull();
     });
   });
 

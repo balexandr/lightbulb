@@ -48,10 +48,11 @@ export default function PrivacyPolicyScreen() {
           Anthropic acts as a data processor for this feature.
         </ThemedText>
         <ThemedText style={styles.paragraph}>
-          If you set a city, opening the app also sends Anthropic, without a tap, the headlines and
-          short summaries of recent stories from your city and a few national ones, plus your age
-          range and region only, to show &quot;What affects you today.&quot; Articles it picks are
-          handled as described above. Your political leaning and gender are never sent for this.
+          If you set a city, opening the app also tells our server, without a tap, which city you
+          chose and nothing else from your preferences, to show &quot;What affects you today.&quot;
+          Once a day per city, our server sends Anthropic that city&apos;s recent headlines and
+          short summaries, a few national ones, and the city&apos;s name; every reader there gets
+          the same answer. Articles it picks are handled as described above.
         </ThemedText>
         <ThemedText style={styles.paragraph}>
           If you turn on the morning alert (off by default) and have set a city, our server stores

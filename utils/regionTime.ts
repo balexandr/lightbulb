@@ -44,6 +44,13 @@ export function localTime(region: Region, now: Date): { hour: number; date: stri
   return { hour: Number(parts.hour), date: `${parts.year}-${parts.month}-${parts.day}` };
 }
 
+// The day's edition turns over at 5am local, like a paper, not at midnight.
+// Broad regions go by New York.
+export function editionDate(region: Region, now: Date): string {
+  const at = new Date(now.getTime() - 5 * 60 * 60 * 1000);
+  return (localTime(region, at) ?? localTime('new-york', at))!.date;
+}
+
 export function citiesInTheMorning(now: Date): { region: Region; date: string }[] {
   return CITY_REGIONS.flatMap(region => {
     const local = localTime(region, now);

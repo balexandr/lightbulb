@@ -25,26 +25,25 @@ describe('todayService', () => {
 
   afterEach(() => jest.useRealTimers());
 
-  it('sends city and age only, never leaning or gender', async () => {
+  it('sends the city and nothing else', async () => {
     fetchMock.mockResolvedValue(ok([]));
-    await todayService.getToday([item('a')], new Map(), bucket);
+    await todayService.getToday(bucket);
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(body.bucket).toEqual({ age: '25-34', region: 'phoenix' });
+    expect(body).toEqual({ region: 'phoenix' });
   });
 
   it('returns the picked stories and stores their explanation for a later tap', async () => {
-    fetchMock.mockResolvedValue(ok([{ index: 1, fact, relevance }, { index: 9, fact, relevance }]));
-    const items = [item('a'), item('b')];
-    expect(await todayService.getToday(items, new Map(), bucket)).toEqual([{ item: items[1], impact: 'Your bill may rise.' }]);
-    const cached = await cacheService.getExplanation(items[1], { ...bucket, stance: 'unspecified', gender: 'unspecified' });
+    fetchMock.mockResolvedValue(ok([{ item: item('b'), fact, relevance }]));
+    expect(await todayService.getToday(bucket)).toEqual([{ item: item('b'), impact: 'Your bill may rise.' }]);
+    const cached = await cacheService.getExplanation(item('b'), bucket);
     expect(cached.fact).toEqual(fact);
     expect(cached.relevance).toEqual(relevance);
   });
 
   it('asks once, then reuses the answer, including an empty one', async () => {
-    fetchMock.mockResolvedValue(ok([{ index: 0, fact, relevance }]));
-    await todayService.getToday([item('a')], new Map(), bucket);
-    const again = await todayService.getToday([item('z')], new Map(), bucket);
+    fetchMock.mockResolvedValue(ok([{ item: item('a'), fact, relevance }]));
+    await todayService.getToday(bucket);
+    const again = await todayService.getToday(bucket);
     expect(again).toEqual([{ item: item('a'), impact: 'Your bill may rise.' }]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -52,17 +51,25 @@ describe('todayService', () => {
   it('asks again for another city and when the answer is old', async () => {
     jest.useFakeTimers({ now: new Date(2026, 11, 9, 8), doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
     fetchMock.mockResolvedValue(ok([]));
-    await todayService.getToday([item('a')], new Map(), bucket);
-    await todayService.getToday([item('a')], new Map(), { ...bucket, region: 'miami' });
+    await todayService.getToday(bucket);
+    await todayService.getToday({ ...bucket, region: 'miami' });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     jest.setSystemTime(new Date(2026, 11, 9, 17));
-    await todayService.getToday([item('a')], new Map(), { ...bucket, region: 'miami' });
+    await todayService.getToday({ ...bucket, region: 'miami' });
     expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps the front page for the same city only', async () => {
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ stories: [], frontPage: ['b', 'a'] }) });
+    expect(await todayService.getFrontPage(bucket)).toEqual([]);
+    await todayService.getToday(bucket);
+    expect(await todayService.getFrontPage(bucket)).toEqual(['b', 'a']);
+    expect(await todayService.getFrontPage({ ...bucket, region: 'miami' })).toEqual([]);
   });
 
   it('gives null, and keeps nothing, on failure', async () => {
     fetchMock.mockResolvedValueOnce({ ok: false, status: 502 }).mockResolvedValueOnce(ok([]));
-    expect(await todayService.getToday([item('a')], new Map(), bucket)).toBeNull();
-    expect(await todayService.getToday([item('a')], new Map(), bucket)).toEqual([]);
+    expect(await todayService.getToday(bucket)).toBeNull();
+    expect(await todayService.getToday(bucket)).toEqual([]);
   });
 });

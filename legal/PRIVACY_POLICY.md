@@ -82,12 +82,13 @@ how they handle data submitted to their API.
 
 ### "What affects you today"
 
-If you set a city, opening the app also sends Anthropic, without a tap,
-the headlines and short summaries of recent stories from your city and a
-few national ones, plus your **age range and region only**, to pick the
-ones that touch your life. For the stories it picks, the article handling
-above applies too. Your political leaning and gender are never sent for
-this. With no city set, nothing is sent until you tap Illuminate.
+If you set a city, opening the app also tells our server, without a tap,
+**which city you chose and nothing else** from your preferences. Once a
+day per city, our server sends Anthropic that city's recent headlines and
+short summaries, a few national ones, and the city's name, to pick the
+ones that touch people there; every reader in the city gets the same
+answer. For the stories it picks, the article handling above applies too.
+With no city set, nothing is sent until you tap Illuminate.
 
 ### Morning alert (optional, off by default)
 
