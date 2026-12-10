@@ -88,7 +88,6 @@ describe('AIService.explainNews', () => {
           needFact: true,
           needRelevance: true,
           needSides: true,
-          factSummary: undefined,
         }),
       })
     );
@@ -116,7 +115,6 @@ describe('AIService.explainNews', () => {
           needFact: false,
           needRelevance: true,
           needSides: true,
-          factSummary: fact.summary,
         }),
       })
     );
@@ -125,7 +123,7 @@ describe('AIService.explainNews', () => {
     expect(mockCacheService.setRelevance).toHaveBeenCalledWith(item, unspecifiedBucket, relevance);
   });
 
-  it('falls back to a mock explanation when the request fails, without caching it', async () => {
+  it('fails, never inventing an explanation, when the request fails', async () => {
     mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: false,
@@ -133,24 +131,16 @@ describe('AIService.explainNews', () => {
       json: async () => ({ error: 'AI explanations are not configured on this server.' }),
     });
 
-    const item = makeItem();
-    const result = await aiService.explainNews(item);
-
-    expect(result.summary).toContain(item.title);
-    // A transient failure shouldn't poison the shared cache with
-    // placeholder boilerplate for every later reader of this article.
+    await expect(aiService.explainNews(makeItem())).rejects.toThrow();
     expect(mockCacheService.setFact).not.toHaveBeenCalled();
     expect(mockCacheService.setRelevance).not.toHaveBeenCalled();
   });
 
-  it('falls back to a mock explanation when fetch itself throws (e.g. offline), without caching it', async () => {
+  it('fails, never inventing an explanation, when offline', async () => {
     mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
     (global.fetch as jest.Mock).mockRejectedValue(new Error('Network request failed'));
 
-    const item = makeItem();
-    const result = await aiService.explainNews(item);
-
-    expect(result.summary).toContain(item.title);
+    await expect(aiService.explainNews(makeItem())).rejects.toThrow();
     expect(mockCacheService.setFact).not.toHaveBeenCalled();
     expect(mockCacheService.setRelevance).not.toHaveBeenCalled();
   });
@@ -259,12 +249,10 @@ describe('AIService.explainNews paywall handling', () => {
     expect(mockCacheService.setFact).not.toHaveBeenCalled();
   });
 
-  it('still falls back to the placeholder for a non-paywall error', async () => {
+  it('passes any other error on', async () => {
     global.fetch = jest.fn().mockResolvedValue(new Response(JSON.stringify({ error: 'boom' }), { status: 502 }));
 
-    const result = await aiService.explainNews(makeItem());
-
-    expect(result.summary).toContain('developing story');
+    await expect(aiService.explainNews(makeItem())).rejects.toThrow('boom');
   });
 });
 

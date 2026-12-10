@@ -41,6 +41,9 @@ interface IlluminateModalProps {
   onPeekLens?: (lensBucket: PreferenceBucket) => Promise<RelevanceLayer | null>;
   // Opens the Pro paywall from the locked "Where the sides stand" row.
   onUpgrade?: () => void;
+  onRetry?: () => void;
+  // Opens the story on the outlet's own site.
+  onOpenArticle?: () => void;
 }
 
 // §17.6 "show your work" - names which bucket values actually shaped the
@@ -102,7 +105,7 @@ function renderSourceTrust(sourceName: string | undefined) {
   );
 }
 
-export function IlluminateModal({ visible, onClose, title, sourceName, url, loading, fromCache, explanation, bucket, onFlag, onPeekLens, onUpgrade }: IlluminateModalProps) {
+export function IlluminateModal({ visible, onClose, title, sourceName, url, loading, fromCache, explanation, bucket, onFlag, onPeekLens, onUpgrade, onRetry, onOpenArticle }: IlluminateModalProps) {
   const colorScheme = useColorScheme() ?? 'light';
   // Forces LensCompareSection/FlagExplanationPanel to remount - and so
   // reset their own internal state - every time a different article opens,
@@ -148,6 +151,12 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
     }
   };
 
+  const readStory = onOpenArticle && (
+    <TouchableOpacity onPress={onOpenArticle} style={[styles.button, { borderColor: Colors[colorScheme].text }]} accessibilityRole="link">
+      <ThemedText style={styles.buttonText}>Read the full story{sourceName ? ` at ${sourceName}` : ''}</ThemedText>
+    </TouchableOpacity>
+  );
+
   return (
     <Modal
       visible={visible}
@@ -174,7 +183,7 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                 <MaterialIcons name="ios-share" size={22} color={Colors[colorScheme].text} />
               </TouchableOpacity>
             )}
-            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+            <TouchableOpacity onPress={onClose} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close">
               <MaterialIcons name="close" size={24} color={Colors[colorScheme].text} />
             </TouchableOpacity>
           </View>
@@ -260,6 +269,8 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                 before acting on it.
               </ThemedText>
 
+              {readStory}
+
               {onPeekLens && (
                 <LensCompareSection key={instanceKey} explanation={explanation} bucket={bucket} onPeekLens={onPeekLens} />
               )}
@@ -286,7 +297,13 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
           ) : (
             <View style={styles.errorContainer}>
               <MaterialIcons name="error-outline" size={32} color={Colors[colorScheme].icon} />
-              <ThemedText style={styles.errorText}>Unable to generate explanation. Please try again.</ThemedText>
+              <ThemedText style={styles.errorText}>Couldn&apos;t load the explanation. Check your connection and try again.</ThemedText>
+              {onRetry && (
+                <TouchableOpacity onPress={onRetry} style={[styles.button, { backgroundColor: AccentColor, borderColor: AccentColor }]} accessibilityRole="button">
+                  <ThemedText style={[styles.buttonText, { color: OnAccent }]}>Try again</ThemedText>
+                </TouchableOpacity>
+              )}
+              {readStory}
             </View>
           )}
         </ScrollView>
@@ -334,7 +351,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 20,
-    paddingTop: 60,
     borderBottomWidth: 2,
     borderBottomColor: AccentColor,
   },
@@ -431,6 +447,20 @@ const styles = StyleSheet.create({
     opacity: 0.65,
     marginTop: -8,
     marginBottom: 24,
+  },
+  button: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+    paddingHorizontal: 16,
+    borderWidth: 1.5,
+    borderRadius: 24,
+    marginBottom: 24,
+  },
+  buttonText: {
+    fontSize: 16,
+    fontWeight: '600',
   },
   trustDisclaimer: {
     fontSize: 11,

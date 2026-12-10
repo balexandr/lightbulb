@@ -1,18 +1,19 @@
-import Anthropic from '@anthropic-ai/sdk';
-
 import { PreferenceBucket } from '@/services/preferencesService';
 import { FactLayer, RelevanceLayer, SidesLayer } from '@/types/news';
 import { checkMeteredAccess, checkProAccess } from '@/utils/aiAccess';
+import { createAiClient } from '@/utils/aiBudget';
 import { getClientIp } from '@/utils/clientIp';
 import { createDailyQuota } from '@/utils/dailyQuota';
 import { RateLimiter } from '@/utils/rateLimiter';
 import {
   articleTextLoader,
+  cleanString,
   generateFact,
   generateRelevance,
   generateSides,
   IlluminateRequestItem,
   isResponse,
+  normalizeBucket,
   normalizeItem,
 } from '@/utils/storyExplainer';
 
@@ -31,9 +32,6 @@ interface IlluminateRequestBody {
   bucket?: PreferenceBucket;
   needFact?: boolean;
   needRelevance?: boolean;
-  // Required when needRelevance is true and needFact is false, so the
-  // relevance call has fact context without re-deriving facts itself (§15.5).
-  factSummary?: string;
   // §19.1 "See It As"/"compare to the generic version": check the shared
   // relevance cache for this exact item/bucket and return whatever's
   // there - never generate on a miss. This is the one request shape in
@@ -41,8 +39,6 @@ interface IlluminateRequestBody {
   // POST forces needFact false whenever this is true (see below), so a
   // caller can't accidentally leave needFact defaulted to true and still
   // trigger a real fact generation while believing this is a pure peek.
-  // factSummary isn't needed for this mode - a lookup never builds a
-  // prompt.
   relevanceLookupOnly?: boolean;
   // "Where the sides stand" - Pro only, never metered. Answered with
   // sides: null and sidesLocked: true (not a 402) when the reader isn't
@@ -71,8 +67,8 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const { factSummary, relevanceLookupOnly = false } = body;
-  if (!body.item?.title || !body.item?.source?.name) {
+  const relevanceLookupOnly = body?.relevanceLookupOnly === true;
+  if (!cleanString(body?.item?.title, 1) || !cleanString(body?.item?.source?.name, 1)) {
     return Response.json({ error: 'item.title and item.source.name are required.' }, { status: 400 });
   }
   const item = normalizeItem(body.item);
@@ -84,20 +80,11 @@ export async function POST(request: Request): Promise<Response> {
   const needFact = relevanceLookupOnly ? false : body.needFact ?? true;
   const needRelevance = body.needRelevance ?? true;
   const needSides = relevanceLookupOnly ? false : body.needSides === true;
-  const bucket: PreferenceBucket = body.bucket ?? { age: 'unspecified', stance: 'unspecified', region: 'unspecified', gender: 'unspecified' };
+  const bucket = normalizeBucket(body.bucket);
 
   if (!needFact && !needRelevance && !needSides) {
     return Response.json({ error: 'At least one of needFact, needRelevance or needSides must be true.' }, { status: 400 });
   }
-  // A lookup never generates, so it never needs a summary to build a
-  // prompt from - this requirement only applies to the normal generation path.
-  if (needRelevance && !needFact && !factSummary && !relevanceLookupOnly) {
-    return Response.json(
-      { error: 'factSummary is required when requesting relevance without also requesting fact.' },
-      { status: 400 }
-    );
-  }
-
   // A lookup is structurally free (never calls Claude), so it's never
   // metered or paywalled - the lens-compare UI keeps working for everyone.
   // Sides alone is a Pro feature, not a metered Illuminate - a request for
@@ -114,7 +101,7 @@ export async function POST(request: Request): Promise<Response> {
     }
   }
 
-  const anthropic = new Anthropic({ apiKey });
+  const anthropic = createAiClient(apiKey);
   const loadText = articleTextLoader(item);
 
   let fact: FactLayer | undefined;
@@ -128,11 +115,17 @@ export async function POST(request: Request): Promise<Response> {
 
   let relevance: RelevanceLayer | null | undefined;
   if (needRelevance) {
-    // Prefer the summary we just generated (this request) over the
-    // client-supplied one, so the relevance framing never drifts from
-    // stale cached facts when both are being (re)generated together.
-    const summaryForContext = fact?.summary ?? factSummary;
-    const result = await generateRelevance(anthropic, item, summaryForContext, bucket, { lookupOnly: relevanceLookupOnly });
+    // Whatever's saved, else made from our own summary. Never from one the
+    // app sends: this answer is shared with every similar reader, so a
+    // stranger could plant text in it.
+    let result = await generateRelevance(anthropic, item, fact?.summary, bucket, { lookupOnly: relevanceLookupOnly || !fact });
+    if (result === null && !relevanceLookupOnly) {
+      const source = await generateFact(anthropic, item, loadText);
+      if (isResponse(source)) {
+        return source;
+      }
+      result = await generateRelevance(anthropic, item, source.summary, bucket);
+    }
     if (isResponse(result)) {
       return result;
     }

@@ -1,13 +1,15 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Link } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Link, useFocusEffect } from 'expo-router';
+import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CityPicker, cityName } from '@/components/CityPicker';
 import { PaywallModal } from '@/components/PaywallModal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { CITY_REGIONS, Region, REGION_LABELS } from '@/constants/newsConfig';
-import { AccentColor, Colors, OnAccent, OutlineSubtle, SurfaceSubtle } from '@/constants/theme';
+import { Region } from '@/constants/newsConfig';
+import { AccentColor, Colors, HeadlineFont, OnAccent, OutlineSubtle } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useThemePreference } from '@/hooks/theme-preference';
 import { useProStatus } from '@/hooks/use-pro-status';
@@ -19,13 +21,71 @@ import { AgeRange, GenderIdentity, preferencesService, UserPreferences } from '@
 
 type PoliticalStandpoint = NonNullable<UserPreferences['politicalStandpoint']>;
 
-// One selected look for every choice on this screen, light and dark.
-const SELECTED_FILL = `${AccentColor}40`;
+const APPEARANCE_OPTIONS: ChipOption<ThemePreference>[] = [
+  { value: 'system', label: 'System', accessibilityLabel: 'System appearance', icon: 'brightness-auto' },
+  { value: 'light', label: 'Light', accessibilityLabel: 'Light appearance', icon: 'light-mode' },
+  { value: 'dark', label: 'Dark', accessibilityLabel: 'Dark appearance', icon: 'dark-mode' },
+];
 
-const APPEARANCE_OPTIONS: { value: ThemePreference; label: string; icon: 'brightness-auto' | 'light-mode' | 'dark-mode' }[] = [
-  { value: 'system', label: 'System', icon: 'brightness-auto' },
-  { value: 'light', label: 'Light', icon: 'light-mode' },
-  { value: 'dark', label: 'Dark', icon: 'dark-mode' },
+// Title over a heavy rule, like the sections on the front page.
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  const colors = Colors[useColorScheme() ?? 'light'];
+  return (
+    <View style={[styles.section, { borderTopColor: colors.text }]}>
+      <ThemedText style={styles.sectionTitle} accessibilityRole="header">{title}</ThemedText>
+      {children}
+    </View>
+  );
+}
+
+interface ChipOption<T> {
+  value: T;
+  label: string;
+  icon?: 'brightness-auto' | 'light-mode' | 'dark-mode';
+  accessibilityLabel?: string;
+}
+
+// A labeled row of small choices.
+function Chips<T extends string>({ label, options, selected, fill, onSelect }: { label?: string; options: ChipOption<T>[]; selected?: T; fill?: boolean; onSelect: (value: T) => void }) {
+  const colors = Colors[useColorScheme() ?? 'light'];
+  return (
+    <View style={styles.field}>
+      {label && <ThemedText style={styles.fieldLabel}>{label}</ThemedText>}
+      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={label}>
+        {options.map(option => {
+          const isSelected = option.value === selected;
+          return (
+            <TouchableOpacity
+              key={option.value}
+              style={[styles.chip, fill && styles.chipFill, isSelected && styles.chipSelected]}
+              hitSlop={{ top: 4, bottom: 4 }}
+              onPress={() => onSelect(option.value)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: isSelected }}
+              accessibilityLabel={option.accessibilityLabel}
+            >
+              {option.icon && <MaterialIcons name={option.icon} size={16} color={isSelected ? OnAccent : colors.icon} />}
+              <Text style={[styles.chipText, { color: isSelected ? OnAccent : colors.text }, isSelected && styles.chipTextSelected]}>{option.label}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const POLITICS: ChipOption<PoliticalStandpoint>[] = [
+  { value: 'progressive', label: 'Progressive' },
+  { value: 'liberal', label: 'Liberal' },
+  { value: 'moderate', label: 'Moderate' },
+  { value: 'conservative', label: 'Conservative' },
+  { value: 'libertarian', label: 'Libertarian' },
+];
+const AGES: ChipOption<AgeRange>[] = (['18-24', '25-34', '35-44', '45-54', '55-64', '65+'] as const).map(value => ({ value, label: value }));
+const GENDERS: ChipOption<GenderIdentity>[] = [
+  { value: 'woman', label: 'Woman' },
+  { value: 'man', label: 'Man' },
+  { value: 'non-binary', label: 'Non-binary' },
 ];
 
 export default function ExploreScreen() {
@@ -37,13 +97,21 @@ export default function ExploreScreen() {
   const proStatus = useProStatus();
   const { preference: themePreference, setPreference: setThemePreference } = useThemePreference();
   const [paywallVisible, setPaywallVisible] = useState(false);
+  const [cityPickerVisible, setCityPickerVisible] = useState(false);
+  const insets = useSafeAreaInsets();
   const [restoreMessage, setRestoreMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    loadPreferences();
     crossLeanService.getMonthlyCount().then(setCrossLeanCount);
     notificationService.isDailyDigestEnabled().then(setDailyDigestEnabled);
   }, []);
+
+  // On every visit, since the city can also be picked on the Home tab.
+  useFocusEffect(
+    useCallback(() => {
+      loadPreferences();
+    }, [])
+  );
 
   const loadPreferences = async () => {
     const prefs = await preferencesService.getPreferences();
@@ -75,6 +143,7 @@ export default function ExploreScreen() {
   };
 
   const handleLocationChange = async (location: Region) => {
+    setCityPickerVisible(false);
     const newPrefs = {
       ...preferences,
       location: preferences.location === location ? undefined : location,
@@ -91,64 +160,6 @@ export default function ExploreScreen() {
     setPreferences(newPrefs);
     await preferencesService.savePreferences(newPrefs);
   };
-
-  // "Prefer not to say" isn't a stored value of its own (see
-  // preferencesService.ts) - it just clears the field, same end state as
-  // never having set it. Always tappable, never shown as "selected."
-  const handleClearGender = async () => {
-    const newPrefs = { ...preferences, gender: undefined };
-    setPreferences(newPrefs);
-    await preferencesService.savePreferences(newPrefs);
-  };
-
-  const politicalOptions: { value: PoliticalStandpoint; label: string; description: string }[] = [
-    {
-      value: 'progressive',
-      label: 'Progressive',
-      description: 'Social justice, environmental action, structural reform',
-    },
-    {
-      value: 'liberal',
-      label: 'Liberal',
-      description: 'Individual rights, social programs, regulated markets',
-    },
-    {
-      value: 'moderate',
-      label: 'Moderate',
-      description: 'Balanced approach, case-by-case evaluation',
-    },
-    {
-      value: 'conservative',
-      label: 'Conservative',
-      description: 'Traditional values, limited government, free markets',
-    },
-    {
-      value: 'libertarian',
-      label: 'Libertarian',
-      description: 'Individual liberty, minimal government intervention',
-    },
-  ];
-
-  const ageRangeOptions: AgeRange[] = ['18-24', '25-34', '35-44', '45-54', '55-64', '65+'];
-
-  const genderOptions: { value: GenderIdentity; label: string }[] = [
-    { value: 'woman', label: 'Woman' },
-    { value: 'man', label: 'Man' },
-    { value: 'non-binary', label: 'Non-binary' },
-  ];
-
-  // Cities with local news first (alphabetical), then the broad regions
-  // for everyone else.
-  const locationOptions: { value: Region; label: string }[] = [
-    ...CITY_REGIONS.map(value => ({ value, label: value === 'bay-area' ? 'San Francisco Bay Area' : REGION_LABELS[value] })).sort((a, b) =>
-      a.label.localeCompare(b.label)
-    ),
-    { value: 'northeast', label: 'Northeast (other)' },
-    { value: 'midwest', label: 'Midwest (other)' },
-    { value: 'south', label: 'South (other)' },
-    { value: 'west', label: 'West (other)' },
-    { value: 'outside-us', label: 'Outside the U.S.' },
-  ];
 
   const handleRestore = async () => {
     setRestoreMessage(null);
@@ -168,305 +179,75 @@ export default function ExploreScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-        <ThemedView style={styles.header}>
-          <ThemedText type="title">Settings</ThemedText>
-          <ThemedText style={styles.subtitle}>
-            Personalize how news impacts are explained to you
-          </ThemedText>
-        </ThemedView>
+      <ScrollView style={styles.scrollView} contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 100 }]}>
+        <ThemedText type="title" style={styles.title}>Preferences</ThemedText>
 
-        <ThemedView style={styles.section}>
-          <ThemedView style={styles.dataUseBox}>
-            <MaterialIcons name="lock" size={16} color={Colors[colorScheme].text} style={styles.dataUseIcon} />
-            <ThemedText style={styles.dataUseText}>
-              Nothing below is ever sold or shared with advertisers. These preferences stay
-              on this device, and only a broad, bucketed version (never your exact answers) is
-              sent to our AI provider when you request a summary — used for that one purpose,
-              nothing else. See the Privacy Policy in the Legal section below for details.
-            </ThemedText>
-          </ThemedView>
-        </ThemedView>
-
-        <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Political Perspective
-          </ThemedText>
-          <ThemedText style={styles.sectionDescription}>
-            Get impact analysis tailored to your viewpoint while maintaining factual reporting
-          </ThemedText>
-
-          <View style={styles.optionsContainer}>
-            {politicalOptions.map((option) => {
-              const isSelected = preferences.politicalStandpoint === option.value;
-              return (
-                <TouchableOpacity
-                  key={option.value}
-                  style={[
-                    styles.optionButton,
-                    {
-                      backgroundColor: isSelected
-                        ? SELECTED_FILL
-                        : colorScheme === 'dark'
-                        ? '#2C2C2E'
-                        : '#F2F2F7',
-                      borderColor: isSelected ? AccentColor : 'transparent',
-                    },
-                  ]}
-                  onPress={() => handlePoliticalStandpointChange(option.value)}
-                >
-                  <Text
-                    style={[
-                      styles.optionLabel,
-                      { color: Colors[colorScheme].text },
-                    ]}
-                  >
-                    {option.label}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.optionDescription,
-                      {
-                        color: Colors[colorScheme].text,
-                        opacity: isSelected ? 0.8 : 0.6,
-                      },
-                    ]}
-                  >
-                    {option.description}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          {preferences.politicalStandpoint && (
-            <ThemedView style={styles.infoBox}>
-              <ThemedText style={styles.infoText}>
-                ℹ️ Impact analysis will be tailored to a {preferences.politicalStandpoint}{' '}
-                perspective while maintaining objectivity in summaries and credibility
-                assessments.
-              </ThemedText>
-            </ThemedView>
-          )}
-
-          {preferences.politicalStandpoint && (
-            <ThemedView style={styles.crossLeanBox}>
-              <ThemedText style={styles.crossLeanText}>
-                {crossLeanCount === 0
-                  ? "You haven't read from a differently-leaning source this month."
-                  : `You've read from ${crossLeanCount} differently-leaning ${crossLeanCount === 1 ? 'source' : 'sources'} this month.`}
-              </ThemedText>
-            </ThemedView>
-          )}
-        </ThemedView>
-
-        <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Age Range
-          </ThemedText>
-          <ThemedText style={styles.sectionDescription}>
-            Helps provide age-appropriate context and relevance
-          </ThemedText>
-
-          <View style={styles.ageRangeContainer}>
-            {ageRangeOptions.map((range) => {
-              const isSelected = preferences.ageRange === range;
-              return (
-                <TouchableOpacity
-                  key={range}
-                  style={[
-                    styles.ageRangeButton,
-                    {
-                      backgroundColor: isSelected
-                        ? SELECTED_FILL
-                        : colorScheme === 'dark'
-                        ? '#2C2C2E'
-                        : '#F2F2F7',
-                      borderColor: isSelected ? AccentColor : 'transparent',
-                    },
-                  ]}
-                  onPress={() => handleAgeRangeChange(range)}
-                >
-                  <Text
-                    style={[
-                      styles.ageRangeText,
-                      { color: Colors[colorScheme].text },
-                    ]}
-                  >
-                    {range}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </ThemedView>
-
-        <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Gender
-          </ThemedText>
-          <ThemedText style={styles.sectionDescription}>
-            Optional - helps tailor relevance for stories where it matters. Never assumed if
-            left blank.
-          </ThemedText>
-
-          <View style={styles.ageRangeContainer}>
-            {genderOptions.map((option) => {
-              const isSelected = preferences.gender === option.value;
-              return (
-                <TouchableOpacity
-                  key={option.value}
-                  style={[
-                    styles.ageRangeButton,
-                    {
-                      backgroundColor: isSelected
-                        ? SELECTED_FILL
-                        : colorScheme === 'dark'
-                        ? '#2C2C2E'
-                        : '#F2F2F7',
-                      borderColor: isSelected ? AccentColor : 'transparent',
-                    },
-                  ]}
-                  onPress={() => handleGenderChange(option.value)}
-                >
-                  <Text
-                    style={[
-                      styles.ageRangeText,
-                      { color: Colors[colorScheme].text },
-                    ]}
-                  >
-                    {option.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-            <TouchableOpacity
-              style={[
-                styles.ageRangeButton,
-                {
-                  backgroundColor: colorScheme === 'dark' ? '#2C2C2E' : '#F2F2F7',
-                  borderColor: 'transparent',
-                },
-              ]}
-              onPress={handleClearGender}
-            >
-              <Text style={[styles.ageRangeText, { color: Colors[colorScheme].text }]}>
-                Prefer not to say
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </ThemedView>
-
-        <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Your city
-          </ThemedText>
-          <ThemedText style={styles.sectionDescription}>
-            Adds your city&apos;s local news to your feed. Most of these outlets let Lightbulb read
-            the whole article, so explanations are more detailed. In New York, Chicago and
-            Washington, D.C., local outlets don&apos;t allow that, so explanations use their
-            summaries. Only the city is stored, never your exact location.
-          </ThemedText>
-
-          <View style={styles.ageRangeContainer}>
-            {locationOptions.map((option) => {
-              const isSelected = preferences.location === option.value;
-              return (
-                <TouchableOpacity
-                  key={option.value}
-                  style={[
-                    styles.ageRangeButton,
-                    {
-                      backgroundColor: isSelected
-                        ? SELECTED_FILL
-                        : colorScheme === 'dark'
-                        ? '#2C2C2E'
-                        : '#F2F2F7',
-                      borderColor: isSelected ? AccentColor : 'transparent',
-                    },
-                  ]}
-                  onPress={() => handleLocationChange(option.value)}
-                >
-                  <Text
-                    style={[
-                      styles.ageRangeText,
-                      { color: Colors[colorScheme].text },
-                    ]}
-                  >
-                    {option.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </ThemedView>
-
-        <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Appearance
-          </ThemedText>
-          <View style={styles.segmented} accessibilityRole="radiogroup">
-            {APPEARANCE_OPTIONS.map(option => {
-              const selected = themePreference === option.value;
-              return (
-                <TouchableOpacity
-                  key={option.value}
-                  style={[styles.segment, selected && styles.segmentSelected]}
-                  onPress={() => setThemePreference(option.value)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  accessibilityLabel={`${option.label} appearance`}
-                >
-                  <MaterialIcons
-                    name={option.icon}
-                    size={18}
-                    color={selected ? Colors[colorScheme].accent : Colors[colorScheme].icon}
-                  />
-                  <ThemedText style={[styles.segmentLabel, selected && styles.segmentLabelSelected]}>
-                    {option.label}
-                  </ThemedText>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </ThemedView>
-
-        <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Morning Alert
-          </ThemedText>
-          <ThemedText style={styles.sectionDescription}>
-            One local story that affects you, at most once a day. Pick a city above to get
-            it; without one, it&apos;s a simple reminder. To send it, our server keeps your
-            city and an alert ID for this phone, and deletes both when you turn it off.
-          </ThemedText>
-
+        <Section title="Your city">
+          <TouchableOpacity
+            style={styles.cityRow}
+            onPress={() => setCityPickerVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel={preferences.location ? `Your city: ${cityName(preferences.location)}. Change city` : 'Choose your city'}
+          >
+            <ThemedText style={styles.cityName}>{preferences.location ? cityName(preferences.location) : 'Choose your city'}</ThemedText>
+            <MaterialIcons name="chevron-right" size={26} color={Colors[colorScheme].icon} />
+          </TouchableOpacity>
           {notificationService.isSupported() ? (
             <View style={styles.toggleRow}>
-              <ThemedText style={styles.toggleLabel}>Alert me in the morning</ThemedText>
-              <Switch value={dailyDigestEnabled} onValueChange={handleDailyDigestToggle} />
+              <View style={styles.toggleText}>
+                <ThemedText style={styles.toggleLabel}>Morning alert</ThemedText>
+                <ThemedText style={styles.note}>
+                  One local story that affects you, at most once a day. Our server keeps your city and an alert ID
+                  while this is on.
+                </ThemedText>
+              </View>
+              <Switch
+                value={dailyDigestEnabled}
+                onValueChange={handleDailyDigestToggle}
+                trackColor={{ true: AccentColor }}
+                accessibilityLabel="Morning alert"
+              />
             </View>
           ) : (
-            <ThemedText style={styles.unavailableText}>
-              Not available on web - open the app on iOS or Android to enable this.
+            <ThemedText style={styles.note}>
+              Morning alert: Not available on web - open the app on iOS or Android to enable this.
             </ThemedText>
           )}
-
           {digestPermissionDenied && (
-            <ThemedView style={styles.infoBox}>
-              <ThemedText style={styles.infoText}>
-                Notifications are turned off for Lightbulb in your device settings. Enable them
-                there, then try again here.
-              </ThemedText>
-            </ThemedView>
+            <ThemedText style={styles.note}>
+              Notifications are turned off for Lightbulb in your device settings. Enable them there, then try again
+              here.
+            </ThemedText>
           )}
-        </ThemedView>
+        </Section>
+
+        <Section title="About you">
+          <ThemedText style={styles.note}>All optional. Helps explain why a story matters to you. Tap again to clear.</ThemedText>
+          <Chips label="Age" fill options={AGES} selected={preferences.ageRange} onSelect={handleAgeRangeChange} />
+          <Chips label="Gender" options={GENDERS} selected={preferences.gender} onSelect={handleGenderChange} />
+          <Chips label="Politics" options={POLITICS} selected={preferences.politicalStandpoint} onSelect={handlePoliticalStandpointChange} />
+          {preferences.politicalStandpoint && (
+            <ThemedText style={[styles.note, styles.crossLean]}>
+              {crossLeanCount === 0
+                ? "You haven't read from a differently-leaning source this month."
+                : `You've read from ${crossLeanCount} differently-leaning ${crossLeanCount === 1 ? 'source' : 'sources'} this month.`}
+            </ThemedText>
+          )}
+          <View style={styles.privacyRow}>
+            <MaterialIcons name="lock" size={14} color={Colors[colorScheme].icon} style={styles.privacyIcon} />
+            <ThemedText style={[styles.note, styles.privacyText]}>
+              Stays on this phone, and is never sold or shared with advertisers. Only these broad choices go to our AI
+              provider, to write your explanations.
+            </ThemedText>
+          </View>
+        </Section>
+
+        <Section title="Appearance">
+          <Chips options={APPEARANCE_OPTIONS} selected={themePreference} onSelect={setThemePreference} />
+        </Section>
 
         {(proStatus.paywallEnabled || proStatus.isPro) && (
-          <ThemedView style={styles.section}>
-            <ThemedText type="subtitle" style={styles.sectionTitle}>
-              Lightbulb Pro
-            </ThemedText>
+          <Section title="Lightbulb Pro">
             {proStatus.isPro ? (
               <View style={styles.proRow}>
                 <MaterialIcons name="check-circle" size={18} color={Colors[colorScheme].accent} />
@@ -476,7 +257,7 @@ export default function ExploreScreen() {
               </View>
             ) : (
               <>
-                <ThemedText style={styles.sectionDescription}>
+                <ThemedText style={styles.note}>
                   Free includes {proStatus.freeDailyLimit} AI explanations a day. Pro unlocks unlimited
                   explanations and your daily audio briefing.
                 </ThemedText>
@@ -490,32 +271,26 @@ export default function ExploreScreen() {
                 <ThemedText style={styles.legalLinkText}>Restore Purchases</ThemedText>
               </TouchableOpacity>
             )}
-            {restoreMessage && <ThemedText style={styles.unavailableText}>{restoreMessage}</ThemedText>}
-          </ThemedView>
+            {restoreMessage && <ThemedText style={styles.note}>{restoreMessage}</ThemedText>}
+          </Section>
         )}
 
-        <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Coming Soon
-          </ThemedText>
-          <ThemedText style={styles.comingSoonText}>
-            • Custom interests and topics
-            {'\n'}• More hyperlocal city coverage
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Legal
-          </ThemedText>
+        <Section title="Legal">
           <Link href="/privacy" style={styles.legalLink}>
             <ThemedText style={styles.legalLinkText}>Privacy Policy</ThemedText>
           </Link>
           <Link href="/terms" style={styles.legalLink}>
             <ThemedText style={styles.legalLinkText}>Terms of Service</ThemedText>
           </Link>
-        </ThemedView>
+        </Section>
       </ScrollView>
+
+      <CityPicker
+        visible={cityPickerVisible}
+        selected={preferences.location}
+        onPick={handleLocationChange}
+        onClose={() => setCityPickerVisible(false)}
+      />
 
       <PaywallModal
         visible={paywallVisible}
@@ -535,150 +310,106 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingTop: 80,
-    paddingBottom: 40,
+    paddingHorizontal: 16,
   },
-  header: {
-    paddingHorizontal: 20,
-    marginBottom: 32,
-  },
-  subtitle: {
-    fontSize: 15,
-    opacity: 0.7,
-    marginTop: 8,
+  title: {
+    marginBottom: 14,
   },
   section: {
-    paddingHorizontal: 20,
-    marginBottom: 32,
+    borderTopWidth: 3,
+    paddingTop: 10,
+    marginBottom: 28,
   },
   sectionTitle: {
-    marginBottom: 8,
+    fontFamily: HeadlineFont,
+    fontSize: 21,
+    lineHeight: 28,
+    letterSpacing: -0.4,
   },
-  sectionDescription: {
-    fontSize: 14,
-    opacity: 0.7,
-    marginBottom: 16,
-    lineHeight: 20,
-  },
-  optionsContainer: {
-    gap: 12,
-  },
-  optionButton: {
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 2,
-  },
-  optionLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  optionDescription: {
+  note: {
     fontSize: 13,
     lineHeight: 18,
+    opacity: 0.65,
   },
-  ageRangeContainer: {
+  cityRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  ageRangeButton: {
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 20,
-    borderWidth: 2,
-    minWidth: 90,
     alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 48,
   },
-  ageRangeText: {
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  dataUseBox: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    padding: 16,
-    borderRadius: 12,
-    backgroundColor: 'rgba(52, 199, 89, 0.1)',
-  },
-  dataUseIcon: {
-    marginTop: 2,
-  },
-  dataUseText: {
-    flex: 1,
-    fontSize: 13,
-    lineHeight: 20,
-    opacity: 0.9,
+  cityName: {
+    fontSize: 17,
   },
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 16,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: OutlineSubtle,
+    paddingTop: 12,
+  },
+  toggleText: {
+    flex: 1,
   },
   toggleLabel: {
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: 17,
   },
-  unavailableText: {
-    fontSize: 13,
-    opacity: 0.6,
-    fontStyle: 'italic',
-  },
-  infoBox: {
-    marginTop: 16,
-    padding: 16,
-    borderRadius: 12,
-    backgroundColor: 'rgba(59, 130, 246, 0.1)',
-  },
-  infoText: {
-    fontSize: 13,
-    lineHeight: 20,
-    opacity: 0.9,
-  },
-  crossLeanBox: {
+  field: {
     marginTop: 12,
-    padding: 16,
-    borderRadius: 12,
-    backgroundColor: SurfaceSubtle,
   },
-  crossLeanText: {
-    fontSize: 13,
-    lineHeight: 20,
-    opacity: 0.7,
-  },
-  comingSoonText: {
+  fieldLabel: {
     fontSize: 14,
-    opacity: 0.5,
-    lineHeight: 24,
+    lineHeight: 20,
+    fontWeight: '600',
+    marginBottom: 6,
   },
-  legalLink: {
-    paddingVertical: 12,
-  },
-  segmented: {
+  chips: {
     flexDirection: 'row',
-    gap: 8,
+    flexWrap: 'wrap',
+    gap: 6,
   },
-  segment: {
-    flex: 1,
+  crossLean: {
+    marginTop: 10,
+  },
+  chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    minHeight: 44,
-    borderRadius: 12,
-    borderWidth: 2,
+    gap: 5,
+    minHeight: 36,
+    paddingHorizontal: 12,
+    borderRadius: 18,
+    borderWidth: 1,
     borderColor: OutlineSubtle,
   },
-  segmentSelected: {
+  // All on one line, sharing the width.
+  chipFill: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 0,
+  },
+  chipSelected: {
+    backgroundColor: AccentColor,
     borderColor: AccentColor,
-    backgroundColor: SELECTED_FILL,
   },
-  segmentLabel: {
-    fontSize: 15,
+  chipText: {
+    fontSize: 14,
   },
-  segmentLabelSelected: {
+  chipTextSelected: {
     fontWeight: '600',
+  },
+  privacyRow: {
+    flexDirection: 'row',
+    gap: 6,
+    marginTop: 14,
+  },
+  privacyIcon: {
+    marginTop: 2,
+  },
+  privacyText: {
+    flex: 1,
+  },
+  legalLink: {
+    paddingVertical: 10,
   },
   proRow: {
     flexDirection: 'row',

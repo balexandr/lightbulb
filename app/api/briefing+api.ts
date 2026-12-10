@@ -1,13 +1,15 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { createHash } from 'crypto';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 
 import { PreferenceBucket } from '@/services/preferencesService';
 import { checkProAccess } from '@/utils/aiAccess';
+import { createAiClient } from '@/utils/aiBudget';
 import { getClientIp } from '@/utils/clientIp';
+import { cleanString, normalizeBucket } from '@/utils/storyExplainer';
 import { RateLimiter } from '@/utils/rateLimiter';
 import { createSharedCache } from '@/utils/sharedCache';
-import { simpleHash } from '@/utils/textUtils';
 
 const CLAUDE_MODEL = 'claude-haiku-4-5';
 const MAX_TOKENS = 1024;
@@ -61,14 +63,14 @@ interface BriefingRequestBody {
   bucket?: PreferenceBucket;
 }
 
+// The summary is the client's own words, so it's part of the key: nobody
+// can plant one in the script everyone else hears.
 function scriptCacheKey(items: BriefingRequestItem[], bucket: PreferenceBucket): string {
   const articleKeys = items
-    .map(item => `${item.title}::${item.domain ?? ''}::${item.source.name}`)
+    .map(item => JSON.stringify([item.title, item.domain ?? '', item.source.name, item.cachedSummary ?? '']))
     .sort();
-  // Hashed for the same reason as illuminate+api.ts's articleCacheKey -
-  // bounds Redis key length regardless of how many stories/how long their
-  // headlines are.
-  const storySetHash = simpleHash(articleKeys.join('|'));
+  // Hashed to bound the Redis key's length.
+  const storySetHash = createHash('sha256').update(JSON.stringify(articleKeys)).digest('hex');
   return `${storySetHash}::${bucket.age}::${bucket.stance}::${bucket.region}::${bucket.gender}`;
 }
 
@@ -103,14 +105,13 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const { items } = body;
-  if (!Array.isArray(items) || items.length === 0) {
+  if (!Array.isArray(body?.items) || body.items.length === 0) {
     return Response.json({ error: 'items must be a non-empty array.' }, { status: 400 });
   }
-  if (items.some(item => !item?.title || !item?.source?.name)) {
+  if (body.items.some(item => !cleanString(item?.title, 1) || !cleanString(item?.source?.name, 1))) {
     return Response.json({ error: 'Every item requires a title and source.name.' }, { status: 400 });
   }
-  if (items.length > MAX_ITEMS) {
+  if (body.items.length > MAX_ITEMS) {
     return Response.json({ error: `items is limited to ${MAX_ITEMS} stories per briefing.` }, { status: 400 });
   }
 
@@ -121,7 +122,17 @@ export async function POST(request: Request): Promise<Response> {
     return access.response;
   }
 
-  const bucket: PreferenceBucket = body.bucket ?? { age: 'unspecified', stance: 'unspecified', region: 'unspecified', gender: 'unspecified' };
+  const items: BriefingRequestItem[] = body.items.map(item => {
+    const domain = cleanString(item.domain, 200);
+    const cachedSummary = cleanString(item.cachedSummary, 1000);
+    return {
+      title: cleanString(item.title, 300),
+      source: { name: cleanString(item.source.name, 60) },
+      ...(domain ? { domain } : {}),
+      ...(cachedSummary ? { cachedSummary } : {}),
+    };
+  });
+  const bucket = normalizeBucket(body.bucket);
   const cacheKey = scriptCacheKey(items, bucket);
 
   const cached = await scriptCache.get(cacheKey);
@@ -155,7 +166,7 @@ ${readerContext}
 
 Write the briefing script now, following the system rules above.`;
 
-  const anthropic = new Anthropic({ apiKey });
+  const anthropic = createAiClient(apiKey);
 
   try {
     const response = await anthropic.messages.parse({

@@ -117,9 +117,13 @@ describe('HomeScreen', () => {
     it('asks for a city when none is set', async () => {
       mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
       render(<HomeScreen />);
-      fireEvent.press(await screen.findByText('Choose city'));
-      expect(require('expo-router').router.push).toHaveBeenCalledWith('/explore');
-      expect(todayService.getToday).not.toHaveBeenCalled();
+      await screen.findByText('Choose city');
+      // Asked up front the first time, and never again once skipped.
+      fireEvent.press(await screen.findByText('Skip'));
+      expect(await AsyncStorage.getItem('@lightbulb_city_asked')).toBe('1');
+      fireEvent.press(screen.getByText('Choose city'));
+      fireEvent.press(screen.getByRole('radio', { name: 'Phoenix' }));
+      await waitFor(() => expect(mockNewsService.fetchAllNews).toHaveBeenLastCalledWith(undefined, expect.any(Function), 'phoenix'));
     });
 
     it('shows what it found, and a tap explains that story', async () => {
@@ -131,6 +135,20 @@ describe('HomeScreen', () => {
       render(<HomeScreen />);
       fireEvent.press(await screen.findByText('Your gas bill could rise 10.4%.'));
       await waitFor(() => expect(mockAiService.explainNews).toHaveBeenCalledWith(item, []));
+    });
+
+    it('spins while it loads, without waiting for the whole feed', async () => {
+      await preferencesService.savePreferences({ location: 'phoenix' });
+      mockNewsService.fetchAllNews.mockImplementation((_config, onProgress) => {
+        onProgress?.([cityItem()]);
+        return new Promise(() => {});
+      });
+      let answer: (stories: any) => void = () => {};
+      (todayService.getToday as jest.Mock).mockReturnValue(new Promise(resolve => (answer = resolve)));
+      render(<HomeScreen />);
+      expect(await screen.findByText(/Reading today's stories/)).toBeTruthy();
+      answer([{ item: cityItem(), impact: 'Your gas bill could rise 10.4%.' }]);
+      expect(await screen.findByText('Your gas bill could rise 10.4%.')).toBeTruthy();
     });
 
     it('says so when nothing does, and hides when it could not tell', async () => {
@@ -219,7 +237,7 @@ describe('HomeScreen', () => {
 
     render(<HomeScreen />);
 
-    await waitFor(() => expect(screen.getByText(/No articles from selected sources/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Couldn't load the news/)).toBeTruthy());
   });
 
   it('opens the article URL when a headline is tapped', async () => {
@@ -642,7 +660,7 @@ describe('HomeScreen', () => {
       mockNewsService.fetchAllNews.mockResolvedValue([]);
       render(<HomeScreen />);
 
-      await waitFor(() => expect(screen.getByText(/No articles from selected sources/)).toBeTruthy());
+      await waitFor(() => expect(screen.getByText(/Couldn't load the news/)).toBeTruthy());
       expect(screen.queryByLabelText('Listen to your daily briefing')).toBeNull();
     });
   });

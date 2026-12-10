@@ -2,7 +2,7 @@ import { AIExplanation, FactLayer, NewsItem, RelevanceLayer, Side } from '@/type
 import { isFullTextHost } from '@/utils/fullTextHosts';
 import { logger } from '@/utils/logger';
 import { getApiBaseUrl } from '@/utils/networkUtils';
-import { isPaywallError, paywallErrorFrom } from '@/utils/paywallError';
+import { paywallErrorFrom } from '@/utils/paywallError';
 
 import { cacheService } from './cacheService';
 import { PreferenceBucket, preferencesService } from './preferencesService';
@@ -81,58 +81,42 @@ class AIService {
     const needRelevance = !cachedRelevance;
     logger.info(`Cache ${needFact ? 'miss' : 'hit'} on fact, ${needRelevance ? 'miss' : 'hit'} on relevance - requesting only what's missing`);
 
-    try {
-      const response = await this.postIlluminate({
-        item: this.buildRequestItem(item, related),
-        bucket,
-        needFact,
-        needRelevance,
-        needSides: !cachedSides,
-        // Lets the server build the relevance prompt's context without
-        // regenerating a fact it doesn't need to (§15.5).
-        factSummary: cachedFact?.summary,
-      });
+    // Any failure is thrown, and the screen says so. Never fill in with
+    // made-up text: it would read as a real explanation.
+    const response = await this.postIlluminate({
+      item: this.buildRequestItem(item, related),
+      bucket,
+      needFact,
+      needRelevance,
+      needSides: !cachedSides,
+    });
 
-      const paywallError = await paywallErrorFrom(response);
-      if (paywallError) {
-        throw paywallError;
-      }
-      if (!response.ok) {
-        const errorBody = await response.json().catch(() => ({}));
-        throw new Error(errorBody.error ?? `Illuminate request failed (${response.status})`);
-      }
-
-      const result: IlluminateResponseBody = await response.json();
-      const fact = result.fact ?? cachedFact;
-      const relevance = result.relevance ?? cachedRelevance;
-
-      if (!fact || !relevance) {
-        throw new Error('Illuminate response was missing a layer that should have been present.');
-      }
-
-      if (result.fact) {
-        await cacheService.setFact(item, result.fact);
-      }
-      if (result.relevance) {
-        await cacheService.setRelevance(item, bucket, result.relevance);
-      }
-
-      logger.success('Generated and cached new explanation');
-      return { ...fact, ...relevance, ...(await this.sidesFrom(item, result, cachedSides)) };
-    } catch (error: any) {
-      // Out of free uses is not a failure to paper over - the caller shows
-      // the paywall, so a placeholder explanation must not mask it.
-      if (isPaywallError(error)) {
-        throw error;
-      }
-      // Deliberately not cached: this fires on any failure, including a
-      // transient one (a momentary 502, a dropped connection). Caching it
-      // would serve this placeholder boilerplate to every subsequent
-      // reader of this article/bucket for the cache's full TTL, silently,
-      // long after the real API recovered.
-      logger.info('Falling back to mock explanation:', error.message);
-      return this.getMockExplanation(item);
+    const paywallError = await paywallErrorFrom(response);
+    if (paywallError) {
+      throw paywallError;
     }
+    if (!response.ok) {
+      const errorBody = await response.json().catch(() => ({}));
+      throw new Error(errorBody.error ?? `Illuminate request failed (${response.status})`);
+    }
+
+    const result: IlluminateResponseBody = await response.json();
+    const fact = result.fact ?? cachedFact;
+    const relevance = result.relevance ?? cachedRelevance;
+
+    if (!fact || !relevance) {
+      throw new Error('Illuminate response was missing a layer that should have been present.');
+    }
+
+    if (result.fact) {
+      await cacheService.setFact(item, result.fact);
+    }
+    if (result.relevance) {
+      await cacheService.setRelevance(item, bucket, result.relevance);
+    }
+
+    logger.success('Generated and cached new explanation');
+    return { ...fact, ...relevance, ...(await this.sidesFrom(item, result, cachedSides)) };
   }
 
   // Sides are cached on the device only when actually received - a locked
@@ -148,7 +132,7 @@ class AIService {
 
   // Fact and relevance were already on the device; only sides are missing.
   // Never metered server-side, and a failure just leaves the section out -
-  // it must not replace a good cached explanation with the mock one.
+  // it must not lose a good cached explanation.
   private async fetchSidesOnly(item: NewsItem, related: NewsItem[]): Promise<Pick<AIExplanation, 'sides' | 'sidesLocked'>> {
     try {
       const response = await this.postIlluminate({ item: this.buildRequestItem(item, related), needFact: false, needRelevance: false, needSides: true });
@@ -170,9 +154,7 @@ class AIService {
   // there returns null, full stop - it never falls through to a Claude
   // call, so a bug or change in this client code can't accidentally turn
   // a "peek" into a paid generation). Returns null on a miss, an error,
-  // or offline - deliberately no mock-explanation fallback here, since a
-  // fabricated placeholder would misrepresent itself as another reader's
-  // real cached view.
+  // or offline.
   async peekRelevance(item: NewsItem, bucket: PreferenceBucket, related: NewsItem[] = []): Promise<RelevanceLayer | null> {
     const local = await cacheService.getRelevance(item, bucket);
     if (local) {
@@ -207,17 +189,6 @@ class AIService {
       logger.info('peekRelevance failed, treating as "not cached":', error.message);
       return null;
     }
-  }
-
-  // Source credibility is no longer part of this mock (or the real
-  // response) - IlluminateModal renders the static SourceTrustInfo
-  // checklist directly from constants/newsConfig.ts by source name
-  // instead, same as the live path.
-  private getMockExplanation(item: NewsItem): AIExplanation {
-    return {
-      summary: `This is a developing story about "${item.title}". The article discusses recent events and their immediate implications for the affected parties and broader community.`,
-      impact: `This story is significant because it represents ongoing trends in ${item.domain || 'current events'}, with potential short-term effects on stakeholders and possible longer-term changes in policy or public perception.`,
-    };
   }
 }
 

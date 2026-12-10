@@ -121,9 +121,6 @@ jurisdictions — the data is anonymized/aggregated at the point it's
 cached, but a cautious reading of some regulations may still warrant
 explicit disclosure, which this section is intended to provide.
 
-If our AI provider is unavailable, the app falls back to a generic,
-non-personalized canned explanation generated entirely on your device.
-
 ## Lightbulb Pro (optional subscription)
 
 Lightbulb is free to download. The news feed, filters, and coverage

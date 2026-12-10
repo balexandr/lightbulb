@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createHash, timingSafeEqual } from 'crypto';
 
 import { Region, REGION_LABELS } from '@/constants/newsConfig';
+import { createAiClient } from '@/utils/aiBudget';
 import { AlertStore, alertSecret, getAlertStore } from '@/utils/alertStore';
 import { sendPush } from '@/utils/expoPush';
 import { citiesInTheMorning } from '@/utils/regionTime';
@@ -78,7 +79,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
-    const anthropic = new Anthropic({ apiKey });
+    const anthropic = createAiClient(apiKey);
     const subscribers = await store.subscribers();
     const results: Record<string, CityResult> = {};
     for (const { region, date } of citiesInTheMorning(new Date())) {

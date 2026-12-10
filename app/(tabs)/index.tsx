@@ -1,11 +1,13 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Speech from 'expo-speech';
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArticleImage } from '@/components/ArticleImage';
+import { CityPicker } from '@/components/CityPicker';
 import { CoverageComparisonModal } from '@/components/CoverageComparisonModal';
 import { DeadlinesCard } from '@/components/DeadlinesCard';
 import { FilterMenu } from '@/components/FilterMenu';
@@ -15,7 +17,7 @@ import { PaywallModal } from '@/components/PaywallModal';
 import { TodayCard, TodayState } from '@/components/TodayCard';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { DISABLED_BY_DEFAULT_SOURCES, feedServesRegion, isLocalFeed, LEAN_LABELS, REGION_LABELS, RSS_FEEDS } from '@/constants/newsConfig';
+import { DISABLED_BY_DEFAULT_SOURCES, feedServesRegion, isLocalFeed, LEAN_LABELS, Region, REGION_LABELS, RSS_FEEDS } from '@/constants/newsConfig';
 import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useProStatus } from '@/hooks/use-pro-status';
@@ -38,10 +40,12 @@ import { isPaywallError, PaywallReason } from '@/utils/paywallError';
 import { formatRelativeTime } from '@/utils/relativeTime';
 import { splitLocalStories } from '@/utils/localStories';
 import { moveToFront, pickLead } from '@/utils/leadStory';
-import { pickTodayCandidates } from '@/utils/todayCandidates';
 import { computeRelevanceTeaser } from '@/utils/relevanceTeaser';
 import { buildRelatedArticlesIndex } from '@/utils/storyClustering';
 import { pickTopStories } from '@/utils/topStories';
+
+// Set once a new reader has been asked for their city.
+const CITY_ASKED_KEY = '@lightbulb_city_asked';
 
 const BRIEFING_STORY_COUNT = 5;
 // The spoken briefing mixes local and national rather than going all-local.
@@ -110,6 +114,11 @@ export default function HomeScreen() {
   const [today, setToday] = useState<TodayState>({ status: 'hidden' });
 
   const [deadlines, setDeadlines] = useState<SavedDeadline[]>([]);
+  // 'first-run' before a new reader has ever been asked.
+  const [cityPicker, setCityPicker] = useState<'closed' | 'open' | 'first-run'>('closed');
+  // When the news on screen is a saved copy because loading failed.
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+
   const [deadlineNotice, setDeadlineNotice] = useState<string | null>(null);
 
   const [rssSources, setRssSources] = useState<string[]>([]);
@@ -167,7 +176,15 @@ export default function HomeScreen() {
   );
 
   const readerRegion = readerBucket?.region ?? 'unspecified';
-  const shownAbove = useMemo(() => (today.status === 'ready' ? today.stories.map(story => story.item.id) : []), [today]);
+  // Made for the whole city, so leave out any source this reader turned off.
+  const visibleToday = useMemo<TodayState>(
+    () =>
+      today.status === 'ready'
+        ? { ...today, stories: today.stories.filter(({ item }) => !rssSources.includes(item.source.name) || selectedSources.size === 0 || selectedSources.has(item.source.name)) }
+        : today,
+    [today, rssSources, selectedSources]
+  );
+  const shownAbove = useMemo(() => (visibleToday.status === 'ready' ? visibleToday.stories.map(story => story.item.id) : []), [visibleToday]);
   const { local: localStories, rest: otherStories } = useMemo(
     () => splitLocalStories(rankedNews, readerRegion, Date.now(), stories => pickLead(stories, frontPage, relatedArticlesIndex, shownAbove)),
     [rankedNews, readerRegion, frontPage, relatedArticlesIndex, shownAbove]
@@ -215,7 +232,12 @@ export default function HomeScreen() {
   // refetches on return (see the focus effect below).
   const loadedRegion = useRef<PreferenceBucket['region'] | null>(null);
 
+  // Picking a city can start a second load before the first is done; only
+  // the newest may touch the screen.
+  const latestLoad = useRef(0);
+
   const loadNews = async (forceRefresh = false, resetSources = false) => {
+    const load = ++latestLoad.current;
     setFeedComplete(false);
     try {
       if (forceRefresh) {
@@ -233,12 +255,15 @@ export default function HomeScreen() {
       const items = await newsService.fetchAllNews(
         undefined,
         partial => {
+          if (load !== latestLoad.current) return;
           setNews(partial);
           setLoading(false);
         },
         userRegion
       );
+      if (load !== latestLoad.current) return;
       setNews(items);
+      setSavedAt(newsService.savedAt ?? null);
 
       const rss = Array.from(
         new Set(items.filter(item => item.source.type === 'rss').map(item => item.source.name))
@@ -267,9 +292,11 @@ export default function HomeScreen() {
     } catch (error) {
       logger.error('Error loading news:', error);
     } finally {
-      setFeedComplete(true);
-      setLoading(false);
-      setRefreshing(false);
+      if (load === latestLoad.current) {
+        setFeedComplete(true);
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   };
 
@@ -315,23 +342,16 @@ export default function HomeScreen() {
     setDeadlines(await deadlineService.list(readerRegion));
   };
 
-  // "What affects you today". Waits for the whole feed, since the first
-  // source to land is rarely the reader's city. Works from `news` rather
-  // than the derived lists, which are a render behind at that moment.
-  // Re-asked on a new city, or a refresh - todayService keeps the
-  // answer, so most of those never reach the network.
+  // "What affects you today". Asked for as soon as the city is known, not
+  // after the feed: the server picks it (and can be slow to wake). Asked
+  // again when the feed finishes or is refreshed, which is free unless the
+  // first try failed - todayService keeps the answer.
   const shownTodayKey = useRef<string | null>(null);
   const todayKey = readerBucket?.region ?? null;
   useEffect(() => {
-    if (!feedComplete || !readerBucket) return;
+    if (!readerBucket) return;
     if (readerBucket.region === 'unspecified') {
       setToday({ status: 'needs-city' });
-      return;
-    }
-    const visible = selectedSources.size === 0 ? news : news.filter(item => selectedSources.has(item.source.name));
-    const candidates = pickTodayCandidates(visible, relatedArticlesIndex, readerBucket.region);
-    if (candidates.length === 0) {
-      setToday({ status: 'hidden' });
       return;
     }
     let stale = false;
@@ -339,19 +359,17 @@ export default function HomeScreen() {
     const sameReader = shownTodayKey.current === todayKey;
     shownTodayKey.current = todayKey;
     setToday(current => (sameReader && current.status === 'ready' ? current : { status: 'loading' }));
-    todayService.getToday(readerBucket).then(async all => {
-      // Made for the whole city, so leave out any source this reader turned off.
-      const stories = all && selectedSources.size > 0 ? all.filter(story => selectedSources.has(story.item.source.name)) : all;
+    todayService.getToday(readerBucket).then(async stories => {
       const front = await todayService.getFrontPage(readerBucket);
       if (stale) return;
       setFrontPage(front);
-      setToday(stories ? { status: 'ready', stories } : { status: 'hidden' });
+      // Still spinning if the feed isn't done: there's another try coming.
+      setToday(stories ? { status: 'ready', stories } : { status: feedComplete ? 'hidden' : 'loading' });
       await saveDeadlines((stories ?? []).map(({ item, deadline }) => ({ item, deadline })), readerBucket.region);
     });
     return () => {
       stale = true;
     };
-    // Not on source filters: unticking one shouldn't re-ask.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feedComplete, todayKey]);
 
@@ -367,20 +385,38 @@ export default function HomeScreen() {
   // Re-read preferences whenever the feed comes back into view, so a
   // change on the Settings tab shows up without a restart: the §17.1
   // teaser updates, and a new city refetches with its own local sources.
+  const applyPreferences = async () => {
+    const preferences = await preferencesService.getPreferences();
+    const bucket = preferencesService.getPreferenceBucket(preferences);
+    setReaderBucket(bucket);
+    if (loadedRegion.current !== null && loadedRegion.current !== bucket.region) {
+      setRefreshing(true);
+      loadNews(true, true);
+    }
+    return bucket;
+  };
+
   useFocusEffect(
     useCallback(() => {
       notificationService.sync();
-      preferencesService.getPreferences().then(preferences => {
-        const bucket = preferencesService.getPreferenceBucket(preferences);
-        setReaderBucket(bucket);
-        if (loadedRegion.current !== null && loadedRegion.current !== bucket.region) {
-          setRefreshing(true);
-          loadNews(true, true);
-        }
+      applyPreferences().then(async bucket => {
+        if (bucket.region === 'unspecified' && !(await AsyncStorage.getItem(CITY_ASKED_KEY))) setCityPicker('first-run');
       });
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
   );
+
+  const closeCityPicker = () => {
+    setCityPicker('closed');
+    AsyncStorage.setItem(CITY_ASKED_KEY, '1').catch(() => {});
+  };
+
+  const handlePickCity = async (region: Region) => {
+    closeCityPicker();
+    await preferencesService.updatePreference('location', region);
+    notificationService.sync();
+    await applyPreferences();
+  };
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -636,7 +672,7 @@ export default function HomeScreen() {
   // Some sources are off until chosen, so "filtered" means changed from that.
   const isFiltered = selectedSources.size !== defaultSources.length || defaultSources.some(source => !selectedSources.has(source));
 
-  if (loading) {
+  if (loading && cityPicker === 'closed') {
     return (
       <ThemedView style={styles.centered}>
         <ActivityIndicator size="large" color={Colors[colorScheme].tint} />
@@ -709,12 +745,18 @@ export default function HomeScreen() {
         </ThemedText>
       )}
 
+      {savedAt && (
+        <ThemedText style={styles.briefingStatus} accessibilityLiveRegion="polite">
+          Couldn&apos;t refresh. Showing news saved {formatRelativeTime(savedAt)}.
+        </ThemedText>
+      )}
+
       <FlatList
         data={feedRows}
         ListHeaderComponent={
           filteredNews.length > 0 ? (
             <>
-              <TodayCard state={today} onPickCity={() => router.push('/explore')} onOpenStory={story => handleIlluminate(story.item)} />
+              <TodayCard state={visibleToday} onPickCity={() => setCityPicker('open')} onOpenStory={story => handleIlluminate(story.item)} />
               <DeadlinesCard
                 deadlines={deadlines}
                 canRemind={notificationService.isSupported()}
@@ -774,10 +816,19 @@ export default function HomeScreen() {
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <ThemedText style={styles.emptyText}>
-              No articles from selected sources.{'\n'}
-              Try selecting more sources from the filter menu.
-            </ThemedText>
+            {loading || refreshing ? null : news.length === 0 ? (
+              <>
+                <ThemedText style={styles.emptyText}>Couldn&apos;t load the news. Check your connection.</ThemedText>
+                <TouchableOpacity onPress={onRefresh} style={styles.retry} accessibilityRole="button">
+                  <Text style={styles.retryText}>Try again</Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <ThemedText style={styles.emptyText}>
+                No articles from selected sources.{'\n'}
+                Try selecting more sources from the filter menu.
+              </ThemedText>
+            )}
           </View>
         }
       />
@@ -793,11 +844,21 @@ export default function HomeScreen() {
         explanation={explanation ?? undefined}
         bucket={explanationBucket ?? undefined}
         onFlag={handleFlag}
+        onRetry={selectedItem ? () => handleIlluminate(selectedItem) : undefined}
+        onOpenArticle={selectedItem ? () => handleOpenArticle(selectedItem) : undefined}
         onPeekLens={selectedItem ? (lensBucket) => aiService.peekRelevance(selectedItem, lensBucket, relatedArticlesIndex.get(selectedItem.id) ?? []) : undefined}
         onUpgrade={() => {
           handleCloseModal();
           setTimeout(() => openPaywall('pro_feature'), MODAL_HANDOFF_DELAY_MS);
         }}
+      />
+
+      <CityPicker
+        visible={cityPicker !== 'closed'}
+        firstRun={cityPicker === 'first-run'}
+        selected={readerRegion === 'unspecified' ? undefined : readerRegion}
+        onPick={handlePickCity}
+        onClose={closeCityPicker}
       />
 
       <PaywallModal
@@ -998,6 +1059,19 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingBottom: 20,
+  },
+  retry: {
+    backgroundColor: AccentColor,
+    borderRadius: 24,
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+    marginTop: 20,
+  },
+  retryText: {
+    color: OnAccent,
+    fontSize: 16,
+    fontWeight: '600',
   },
   emptyContainer: {
     padding: 40,

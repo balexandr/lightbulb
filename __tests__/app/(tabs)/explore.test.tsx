@@ -6,6 +6,11 @@ import { preferencesService } from '@/services/preferencesService';
 
 import ExploreScreen from '@/app/(tabs)/explore';
 
+jest.mock('expo-router', () => ({
+  Link: ({ children }: any) => children,
+  useFocusEffect: (effect: () => void) => require('react').useEffect(effect, [effect]),
+}));
+
 jest.mock('@/services/preferencesService', () => ({
   preferencesService: {
     getPreferences: jest.fn(),
@@ -96,6 +101,7 @@ describe('ExploreScreen', () => {
     render(<ExploreScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
+    fireEvent.press(screen.getByLabelText('Choose your city'));
     fireEvent.press(screen.getByText('Philadelphia'));
 
     await waitFor(() =>
@@ -110,7 +116,8 @@ describe('ExploreScreen', () => {
     render(<ExploreScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
-    fireEvent.press(screen.getByText('Philadelphia'));
+    fireEvent.press(await screen.findByLabelText('Your city: Philadelphia. Change city'));
+    fireEvent.press(screen.getByRole('radio', { name: 'Philadelphia' }));
 
     await waitFor(() =>
       expect(mockPreferencesService.savePreferences).toHaveBeenCalledWith(
@@ -146,25 +153,11 @@ describe('ExploreScreen', () => {
     );
   });
 
-  it('clears gender when "Prefer not to say" is tapped, regardless of current selection', async () => {
-    mockPreferencesService.getPreferences.mockResolvedValue({ gender: 'man' });
-    render(<ExploreScreen />);
-    await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
-
-    fireEvent.press(screen.getByText('Prefer not to say'));
-
-    await waitFor(() =>
-      expect(mockPreferencesService.savePreferences).toHaveBeenCalledWith(
-        expect.objectContaining({ gender: undefined })
-      )
-    );
-  });
-
   it('shows the data-use reassurance notice', async () => {
     render(<ExploreScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
-    expect(screen.getByText(/Nothing below is ever sold or shared/)).toBeTruthy();
+    expect(screen.getByText(/never sold or shared with advertisers/)).toBeTruthy();
   });
 
   describe('daily digest notification (§16.3 #2)', () => {

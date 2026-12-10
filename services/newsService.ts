@@ -95,7 +95,14 @@ async function axiosGetWithRetry(url: string, config: Parameters<typeof axios.ge
   throw lastError;
 }
 
+// How old a saved edition may be and still beat an empty screen.
+const SAVED_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+
 export class NewsService {
+  // Set when the last load failed and gave back saved news instead: when
+  // that news was saved.
+  savedAt: Date | null = null;
+
   private async fetchSingleRSSFeed(feed: RSSFeedConfig): Promise<NewsItem[]> {
     const feedUrl = getFeedProxyUrl(feed.url);
 
@@ -252,8 +259,9 @@ export class NewsService {
     onProgress?: (partial: NewsItem[]) => void,
     region: Region | 'unspecified' = 'unspecified'
   ): Promise<NewsItem[]> {
+    this.savedAt = null;
     try {
-      const cached = await this.getCachedNews(region);
+      const cached = await this.getCachedNews(region, CACHE_CONFIG.NEWS_DURATION);
       if (cached) {
         logger.info('Using cached news data');
         return cached;
@@ -285,6 +293,12 @@ export class NewsService {
       // NEWS_DURATION instead of naturally retrying.
       if (sorted.length > 0) {
         await this.cacheNews(sorted, region);
+      } else {
+        const saved = await this.getCachedNews(region, SAVED_MAX_AGE_MS);
+        if (saved) {
+          this.savedAt = await this.cachedAt();
+          return saved;
+        }
       }
 
       logger.success(`Fetched ${sorted.length} news items (${rssNews.length} RSS, ${redditNews.length} Reddit, removed ${allNews.length - deduplicated.length} duplicates)`);
@@ -295,19 +309,15 @@ export class NewsService {
     }
   }
 
-  private async getCachedNews(region: Region | 'unspecified'): Promise<NewsItem[] | null> {
+  private async getCachedNews(region: Region | 'unspecified', maxAge: number): Promise<NewsItem[] | null> {
     try {
       const cached = await AsyncStorage.getItem(CACHE_CONFIG.NEWS_KEY);
       if (!cached) return null;
 
-      const { data, timestamp, region: cachedRegion = 'unspecified' } = JSON.parse(cached);
-      const age = Date.now() - timestamp;
-
-      // A feed fetched for another city has the wrong local sources.
-      if (age > CACHE_CONFIG.NEWS_DURATION || cachedRegion !== region) {
-        await AsyncStorage.removeItem(CACHE_CONFIG.NEWS_KEY);
-        return null;
-      }
+      const { data, timestamp, stale, region: cachedRegion = 'unspecified' } = JSON.parse(cached);
+      // Kept even when too old: it's what an offline reader sees. A feed
+      // fetched for another city has the wrong local sources.
+      if (cachedRegion !== region || Date.now() - timestamp > maxAge || (stale && maxAge === CACHE_CONFIG.NEWS_DURATION)) return null;
 
       return data.map((item: any) => ({
         ...item,
@@ -334,9 +344,22 @@ export class NewsService {
     }
   }
 
+  private async cachedAt(): Promise<Date | null> {
+    const cached = await AsyncStorage.getItem(CACHE_CONFIG.NEWS_KEY);
+    return cached ? new Date(JSON.parse(cached).timestamp) : null;
+  }
+
+  // Makes the next load fetch fresh news. The old copy stays, in case that
+  // load fails.
   async clearCache(): Promise<void> {
-    await AsyncStorage.removeItem(CACHE_CONFIG.NEWS_KEY);
-    logger.info('News cache cleared');
+    try {
+      const cached = await AsyncStorage.getItem(CACHE_CONFIG.NEWS_KEY);
+      if (!cached) return;
+      await AsyncStorage.setItem(CACHE_CONFIG.NEWS_KEY, JSON.stringify({ ...JSON.parse(cached), stale: true }));
+      logger.info('News cache marked stale');
+    } catch {
+      await AsyncStorage.removeItem(CACHE_CONFIG.NEWS_KEY);
+    }
   }
 }
 

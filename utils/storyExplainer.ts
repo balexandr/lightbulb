@@ -1,7 +1,9 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
+import { createHash } from 'crypto';
 
+import { Region, REGION_LABELS } from '@/constants/newsConfig';
 import { PreferenceBucket } from '@/services/preferencesService';
 import { FactBasis, FactLayer, RelevanceLayer, SidesLayer } from '@/types/news';
 import { dropUnfinishedSentence, findImpactProblems, isUnfinished } from '@/utils/answerGuard';
@@ -9,7 +11,6 @@ import { fetchArticleText, isFullTextHost } from '@/utils/articleText';
 import { checkDeadline } from '@/utils/deadlines';
 import { findLeaningTalk, stripLeaningSentences } from '@/utils/leaningGuard';
 import { createSharedCache } from '@/utils/sharedCache';
-import { simpleHash } from '@/utils/textUtils';
 import { findInventedDates, findInventedYears, stripDates, stripYears } from '@/utils/yearGuard';
 
 // Server-only: the prompts, caches, and Claude calls behind a story's
@@ -47,6 +48,9 @@ const MAX_RELATED = 4;
 const RELATED_TITLE_MAX_LENGTH = 300;
 const SOURCE_NAME_MAX_LENGTH = 80;
 
+// Strong, so nobody can craft a story whose key matches a real one's.
+const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
+
 export function articleCacheKey(item: IlluminateRequestItem): string {
   // The client never sends the article URL (see aiService.ts), only these
   // fields - and they're also everything the fact prompt is built from,
@@ -64,7 +68,7 @@ export function articleCacheKey(item: IlluminateRequestItem): string {
   // it out would let one client's made-up "other outlets" poison the
   // shared answer everyone else gets.
   const related = (item.related ?? []).map(r => `${r.source.name}|${r.title}|${r.description ?? ''}`).join('||');
-  return simpleHash(`${PROMPT_VERSION}::${item.title}::${item.domain ?? ''}::${item.source.name}::${item.description ?? ''}::${item.url ?? ''}::${related}`);
+  return sha256(`${PROMPT_VERSION}::${item.title}::${item.domain ?? ''}::${item.source.name}::${item.description ?? ''}::${item.url ?? ''}::${related}`);
 }
 
 function relevanceCacheKey(item: IlluminateRequestItem, bucket: PreferenceBucket): string {
@@ -402,7 +406,7 @@ Choose the level, then write the answer, following the system rules above.`;
 // else (wrong type, blank) is dropped so it can't change the cache key.
 // Also keeps a URL only when it's on the full-text allowlist, so an
 // arbitrary URL can neither be fetched nor split the cache.
-function cleanString(value: unknown, max: number): string {
+export function cleanString(value: unknown, max: number): string {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
 
@@ -425,13 +429,30 @@ function normalizeRelated(related: unknown, mainSource: string): RelatedCoverage
     .slice(0, MAX_RELATED);
 }
 
+// Only values the app itself can send. These land in the AI prompt and the
+// shared cache's keys, so free text from a stranger must never get in.
+export function normalizeBucket(bucket: unknown): PreferenceBucket {
+  const raw = (bucket ?? {}) as Record<string, unknown>;
+  const pick = <T extends string>(value: unknown, allowed: readonly T[]): T | 'unspecified' => allowed.find(a => a === value) ?? 'unspecified';
+  return {
+    age: pick(raw.age, ['18-24', '25-34', '35-44', '45-54', '55-64', '65+']),
+    stance: pick(raw.stance, ['progressive', 'liberal', 'moderate', 'conservative', 'libertarian']),
+    region: pick(raw.region, Object.keys(REGION_LABELS) as Region[]),
+    gender: pick(raw.gender, ['woman', 'man', 'non-binary']),
+  };
+}
+
 export function normalizeItem(item: IlluminateRequestItem): IlluminateRequestItem {
-  const { description, url, related, ...rest } = item;
-  const relatedCoverage = normalizeRelated(related, item.source.name);
+  const { description, url, related } = item;
+  const domain = cleanString(item.domain, 200);
+  const name = cleanString(item.source.name, SOURCE_NAME_MAX_LENGTH);
+  const relatedCoverage = normalizeRelated(related, name);
   const trimmed = typeof description === 'string' ? description.trim().slice(0, DESCRIPTION_MAX_LENGTH) : '';
   const fullTextUrl = typeof url === 'string' && isFullTextHost(url) ? url : undefined;
   return {
-    ...rest,
+    title: cleanString(item.title, 300),
+    source: { name },
+    ...(domain ? { domain } : {}),
     ...(trimmed ? { description: trimmed } : {}),
     ...(fullTextUrl ? { url: fullTextUrl } : {}),
     ...(relatedCoverage.length ? { related: relatedCoverage } : {}),

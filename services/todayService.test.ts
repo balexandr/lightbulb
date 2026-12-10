@@ -67,6 +67,12 @@ describe('todayService', () => {
     expect(await todayService.getFrontPage({ ...bucket, region: 'miami' })).toEqual([]);
   });
 
+  it('shares one request between two asks at once', async () => {
+    fetchMock.mockResolvedValue(ok([]));
+    await Promise.all([todayService.getToday(bucket), todayService.getToday(bucket)]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('gives null, and keeps nothing, on failure', async () => {
     fetchMock.mockResolvedValueOnce({ ok: false, status: 502 }).mockResolvedValueOnce(ok([]));
     expect(await todayService.getToday(bucket)).toBeNull();

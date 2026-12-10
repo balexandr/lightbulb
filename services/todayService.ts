@@ -5,7 +5,7 @@ import { logger } from '@/utils/logger';
 import { getApiBaseUrl } from '@/utils/networkUtils';
 
 import { cacheService } from './cacheService';
-import { PreferenceBucket } from './preferencesService';
+import { bucketKey, PreferenceBucket } from './preferencesService';
 
 export interface TodayStory {
   item: NewsItem;
@@ -30,11 +30,24 @@ function reviveStories(stored: StoredToday): TodayStory[] {
 }
 
 class TodayService {
+  // Asking again while one is on its way waits for that one.
+  private pending = new Map<string, Promise<TodayStory[] | null>>();
+
   // The stories that touch this reader today, or null if it couldn't be
   // worked out. An empty list is a real answer: nothing big today.
   // Only the city is sent: this runs without a tap, so everything else
   // stays on the phone.
   async getToday(readerBucket: PreferenceBucket): Promise<TodayStory[] | null> {
+    const asking = bucketKey(readerBucket);
+    let pending = this.pending.get(asking);
+    if (!pending) {
+      pending = this.askToday(readerBucket).finally(() => this.pending.delete(asking));
+      this.pending.set(asking, pending);
+    }
+    return pending;
+  }
+
+  private async askToday(readerBucket: PreferenceBucket): Promise<TodayStory[] | null> {
     const key = readerBucket.region;
     try {
       const saved = await this.load(key);

@@ -173,6 +173,25 @@ describe('NewsService caching', () => {
     expect(mockedAxios.get).not.toHaveBeenCalled();
     expect(second.length).toBe(first.length);
   });
+  it('shows saved news when a refresh fails, and says when it was saved', async () => {
+    const rssXml = `<?xml version="1.0"?><rss><channel><item><title>Headline</title><link>https://example.com/a</link><pubDate>Mon, 01 Jan 2024 00:00:00 GMT</pubDate></item></channel></rss>`;
+    mockedAxios.get.mockResolvedValue({ data: rssXml });
+    await newsService.fetchAllNews(undefined, undefined, 'philadelphia');
+    expect(newsService.savedAt).toBeNull();
+
+    await newsService.clearCache();
+    mockedAxios.get.mockRejectedValue(new Error('offline'));
+    const saved = await newsService.fetchAllNews(undefined, undefined, 'philadelphia');
+    expect(saved[0].title).toBe('Headline');
+    expect(newsService.savedAt).toBeInstanceOf(Date);
+    // Never another city's.
+    expect(await newsService.fetchAllNews(undefined, undefined, 'miami')).toEqual([]);
+
+    mockedAxios.get.mockResolvedValue({ data: rssXml });
+    await newsService.fetchAllNews(undefined, undefined, 'philadelphia');
+    expect(newsService.savedAt).toBeNull();
+  });
+
   it('refetches instead of serving a feed cached for a different city', async () => {
     const rssXml = `<?xml version="1.0"?><rss><channel><item><title>Headline</title><link>https://example.com/a</link><pubDate>Mon, 01 Jan 2024 00:00:00 GMT</pubDate></item></channel></rss>`;
     mockedAxios.get.mockResolvedValue({ data: rssXml });

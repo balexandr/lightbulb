@@ -126,8 +126,20 @@ describe('IlluminateModal', () => {
   });
 
   it('shows an error state when there is no explanation and it is not loading', () => {
-    render(<IlluminateModal visible title="A headline" onClose={jest.fn()} />);
-    expect(screen.getByText('Unable to generate explanation. Please try again.')).toBeTruthy();
+    const onRetry = jest.fn();
+    render(<IlluminateModal visible title="A headline" onClose={jest.fn()} onRetry={onRetry} />);
+    expect(screen.getByText(/Couldn't load the explanation/)).toBeTruthy();
+    fireEvent.press(screen.getByText('Try again'));
+    expect(onRetry).toHaveBeenCalled();
+  });
+
+  it('links to the original story, even when the explanation failed', () => {
+    const onOpenArticle = jest.fn();
+    const { rerender } = render(<IlluminateModal visible title="A headline" sourceName="BBC" explanation={explanation} onClose={jest.fn()} onOpenArticle={onOpenArticle} />);
+    fireEvent.press(screen.getByText('Read the full story at BBC'));
+    rerender(<IlluminateModal visible title="A headline" sourceName="BBC" onClose={jest.fn()} onOpenArticle={onOpenArticle} />);
+    fireEvent.press(screen.getByText('Read the full story at BBC'));
+    expect(onOpenArticle).toHaveBeenCalledTimes(2);
   });
 
   it('calls onClose when the close button is pressed', () => {

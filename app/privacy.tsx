@@ -65,8 +65,7 @@ export default function PrivacyPolicyScreen() {
           To keep the app fast and affordable, we cache generated explanations on our own server
           infrastructure (currently Upstash). The cache is keyed by the article and, for the
           personalized portion, by your bucketed age range, political leaning, gender, and region
-          — never by anything tied to you or your device. If our AI provider is unavailable, the
-          app falls back to a generic, on-device canned explanation.
+          — never by anything tied to you or your device.
         </ThemedText>
         <ThemedText style={styles.paragraph}>
           Political opinion is treated as sensitive data in some jurisdictions (GDPR

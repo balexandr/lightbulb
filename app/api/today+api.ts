@@ -1,7 +1,6 @@
-import Anthropic from '@anthropic-ai/sdk';
-
 import { Region, REGION_LABELS } from '@/constants/newsConfig';
 import { FactLayer, NewsItem, RelevanceLayer } from '@/types/news';
+import { createAiClient } from '@/utils/aiBudget';
 import { getClientIp } from '@/utils/clientIp';
 import { MemoryCache } from '@/utils/memoryCache';
 import { RateLimiter } from '@/utils/rateLimiter';
@@ -51,7 +50,7 @@ async function makeToday(key: string, region: Region, apiKey: string): Promise<T
     const items = candidates.map(item =>
       normalizeItem({ title: item.title, domain: item.domain, source: { name: item.source.name }, description: item.description, url: item.url })
     );
-    const { stories, frontPage, failures } = await findAffecting(new Anthropic({ apiKey }), items, {
+    const { stories, frontPage, failures } = await findAffecting(createAiClient(apiKey), items, {
       region,
       age: 'unspecified',
       stance: 'unspecified',
