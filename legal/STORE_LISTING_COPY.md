@@ -31,6 +31,9 @@ placeholder-filling ceremony needed before it's usable.
 > leaning, or region, so the context actually fits how you'd read it.
 > Every explanation is clearly labeled as AI-generated and separates
 > what happened (the facts) from why it matters to you.
+> Explanations are written from each outlet's headline and short
+> summary (or the full article, where the publisher allows it), and
+> link you to the original story.
 >
 > **Compare Coverage.** See how other outlets covered the same story
 > side by side - not just one outlet's framing.

@@ -9,8 +9,9 @@ export type OutletType = 'public-broadcaster' | 'newspaper' | 'digital-native' |
 
 export interface SourceTrustInfo {
   outletType: OutletType;
-  // Publishes a corrections/clarifications policy or practice.
-  hasCorrectionsPolicy: boolean;
+  // Publishes a corrections/clarifications policy or practice. null: not
+  // verified either way (shown as such - never guessed).
+  hasCorrectionsPolicy: boolean | null;
   // Articles are attributed to a named reporter, not just "Staff" or unsigned.
   bylineTransparency: boolean;
 }
@@ -58,6 +59,24 @@ export type Region =
   | 'chicago'
   | 'bay-area'
   | 'washington-dc'
+  | 'phoenix'
+  | 'san-diego'
+  | 'houston'
+  | 'dallas'
+  | 'austin'
+  | 'san-antonio'
+  | 'detroit'
+  | 'minneapolis'
+  | 'las-vegas'
+  | 'nashville'
+  | 'cleveland'
+  | 'new-orleans'
+  | 'indianapolis'
+  | 'columbus'
+  | 'miami'
+  | 'milwaukee'
+  | 'charlotte'
+  | 'kansas-city'
   | 'northeast'
   | 'midwest'
   | 'south'
@@ -68,6 +87,14 @@ export type Region =
 // card badge). Deliberately separate from explore.tsx's own location-picker
 // labels ("Philadelphia, PA", "Northeast (other)") - those need to read
 // well as a list of choices, this needs to read well inline in a small tag.
+// The named cities - each has at least one local source below.
+export const CITY_REGIONS: Region[] = [
+  'philadelphia', 'new-york', 'los-angeles', 'chicago', 'bay-area', 'washington-dc',
+  'phoenix', 'san-diego', 'houston', 'dallas', 'austin', 'san-antonio', 'detroit',
+  'minneapolis', 'las-vegas', 'nashville', 'cleveland', 'new-orleans', 'indianapolis',
+  'columbus', 'miami', 'milwaukee', 'charlotte', 'kansas-city',
+];
+
 export const REGION_LABELS: Record<Region, string> = {
   philadelphia: 'Philadelphia',
   'new-york': 'New York City',
@@ -75,6 +102,24 @@ export const REGION_LABELS: Record<Region, string> = {
   chicago: 'Chicago',
   'bay-area': 'the Bay Area',
   'washington-dc': 'Washington, D.C.',
+  phoenix: 'Phoenix',
+  'san-diego': 'San Diego',
+  houston: 'Houston',
+  dallas: 'Dallas–Fort Worth',
+  austin: 'Austin',
+  'san-antonio': 'San Antonio',
+  detroit: 'Detroit',
+  minneapolis: 'Minneapolis–St. Paul',
+  'las-vegas': 'Las Vegas',
+  nashville: 'Nashville',
+  cleveland: 'Cleveland',
+  'new-orleans': 'New Orleans',
+  indianapolis: 'Indianapolis',
+  columbus: 'Columbus',
+  miami: 'Miami',
+  milwaukee: 'Milwaukee',
+  charlotte: 'Charlotte',
+  'kansas-city': 'Kansas City',
   northeast: 'the Northeast',
   midwest: 'the Midwest',
   south: 'the South',
@@ -89,10 +134,19 @@ export interface RSSFeedConfig {
   fallbackImage: string;
   trust: SourceTrustInfo;
   lean: LeanTag;
-  // Set only for hyperlocal sources - grouped into their own "Local News"
-  // section in the Filter Menu and auto-selected by default for readers
-  // whose region bucket matches (see app/(tabs)/index.tsx).
-  localRegion?: Region;
+  // Set only for local sources: the cities it covers (a statewide outlet
+  // covers several). Fetched, grouped into "Local News" in the Filter Menu
+  // and on by default only for readers in one of them (see
+  // feedServesRegion and services/newsService.ts).
+  localRegions?: Region[];
+}
+
+export function isLocalFeed(feed: RSSFeedConfig): boolean {
+  return (feed.localRegions?.length ?? 0) > 0;
+}
+
+export function feedServesRegion(feed: RSSFeedConfig, region: Region | 'unspecified'): boolean {
+  return region !== 'unspecified' && (feed.localRegions?.includes(region) ?? false);
 }
 
 export const RSS_FEEDS: RSSFeedConfig[] = [
@@ -198,7 +252,7 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     fallbackImage: 'https://whyy.org/favicon.ico',
     trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: true, bylineTransparency: true },
     lean: 'center',
-    localRegion: 'philadelphia',
+    localRegions: ['philadelphia'],
   },
   {
     name: 'Billy Penn',
@@ -207,7 +261,7 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     fallbackImage: 'https://billypenn.com/favicon.ico',
     trust: { outletType: 'digital-native', hasCorrectionsPolicy: true, bylineTransparency: true },
     lean: 'center',
-    localRegion: 'philadelphia',
+    localRegions: ['philadelphia'],
   },
   // More §17.4 hyperlocal layers, one real source per city so far - each
   // fetched and confirmed live RSS 2.0 with real items as of 2026-09-25,
@@ -225,7 +279,7 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     fallbackImage: 'https://gothamist.com/favicon.ico',
     trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: true, bylineTransparency: true },
     lean: 'center',
-    localRegion: 'new-york',
+    localRegions: ['new-york'],
   },
   {
     name: 'LA Public Press',
@@ -234,7 +288,7 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     fallbackImage: 'https://lapublicpress.org/favicon.ico',
     trust: { outletType: 'digital-native', hasCorrectionsPolicy: true, bylineTransparency: true },
     lean: 'center',
-    localRegion: 'los-angeles',
+    localRegions: ['los-angeles'],
   },
   {
     name: 'Block Club Chicago',
@@ -243,7 +297,7 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     fallbackImage: 'https://blockclubchicago.org/favicon.ico',
     trust: { outletType: 'digital-native', hasCorrectionsPolicy: true, bylineTransparency: true },
     lean: 'center',
-    localRegion: 'chicago',
+    localRegions: ['chicago'],
   },
   {
     name: 'KQED',
@@ -252,7 +306,7 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     fallbackImage: 'https://www.kqed.org/favicon.ico',
     trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: true, bylineTransparency: true },
     lean: 'center',
-    localRegion: 'bay-area',
+    localRegions: ['bay-area'],
   },
   {
     name: 'WTOP',
@@ -261,7 +315,176 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     fallbackImage: 'https://wtop.com/favicon.ico',
     trust: { outletType: 'digital-native', hasCorrectionsPolicy: true, bylineTransparency: true },
     lean: 'center',
-    localRegion: 'washington-dc',
+    localRegions: ['washington-dc'],
+  },
+  // Local outlets whose robots.txt allows AI to read full articles (see
+  // utils/fullTextHosts.ts), added 2026-12-09. Each feed fetched that day
+  // and confirmed to have current items. Several NPR stations' main feeds
+  // are empty or years stale, so a fresh section feed (politics,
+  // education) is used instead - recheck if one goes quiet.
+  // hasCorrectionsPolicy is true only where a policy page was found that
+  // day; null where it wasn't confirmed either way.
+  {
+    name: 'KJZZ',
+    url: 'https://www.kjzz.org/news.rss',
+    icon: 'https://www.kjzz.org/favicon.ico',
+    fallbackImage: 'https://www.kjzz.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: true, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['phoenix'],
+  },
+  {
+    name: 'KPBS',
+    url: 'https://www.kpbs.org/index.rss',
+    icon: 'https://www.kpbs.org/favicon.ico',
+    fallbackImage: 'https://www.kpbs.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['san-diego'],
+  },
+  {
+    name: 'CalMatters',
+    url: 'https://calmatters.org/feed/',
+    icon: 'https://calmatters.org/favicon.ico',
+    fallbackImage: 'https://calmatters.org/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: true, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['los-angeles', 'bay-area', 'san-diego'],
+  },
+  {
+    name: 'Texas Tribune',
+    url: 'https://www.texastribune.org/feed/',
+    icon: 'https://www.texastribune.org/favicon.ico',
+    fallbackImage: 'https://www.texastribune.org/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: true, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['houston', 'dallas', 'austin', 'san-antonio'],
+  },
+  {
+    name: 'TPR',
+    url: 'https://www.tpr.org/news.rss',
+    icon: 'https://www.tpr.org/favicon.ico',
+    fallbackImage: 'https://www.tpr.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['san-antonio'],
+  },
+  {
+    name: 'WDET',
+    url: 'https://wdet.org/feed/',
+    icon: 'https://wdet.org/favicon.ico',
+    fallbackImage: 'https://wdet.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['detroit'],
+  },
+  {
+    name: 'MPR News',
+    url: 'https://www.mprnews.org/feed/homepage',
+    icon: 'https://www.mprnews.org/favicon.ico',
+    fallbackImage: 'https://www.mprnews.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: true, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['minneapolis'],
+  },
+  {
+    name: 'The Nevada Independent',
+    url: 'https://thenevadaindependent.com/feed',
+    icon: 'https://thenevadaindependent.com/favicon.ico',
+    fallbackImage: 'https://thenevadaindependent.com/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: true, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['las-vegas'],
+  },
+  {
+    name: 'WPLN',
+    url: 'https://wpln.org/feed/',
+    icon: 'https://wpln.org/favicon.ico',
+    fallbackImage: 'https://wpln.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['nashville'],
+  },
+  {
+    name: 'Signal Cleveland',
+    url: 'https://signalcleveland.org/feed/',
+    icon: 'https://signalcleveland.org/favicon.ico',
+    fallbackImage: 'https://signalcleveland.org/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['cleveland'],
+  },
+  {
+    name: 'The Lens',
+    url: 'https://thelensnola.org/feed/',
+    icon: 'https://thelensnola.org/favicon.ico',
+    fallbackImage: 'https://thelensnola.org/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: true, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['new-orleans'],
+  },
+  {
+    name: 'WWNO',
+    url: 'https://www.wwno.org/politics.rss',
+    icon: 'https://www.wwno.org/favicon.ico',
+    fallbackImage: 'https://www.wwno.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: true, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['new-orleans'],
+  },
+  {
+    name: 'WFYI',
+    url: 'https://www.wfyi.org/education.rss',
+    icon: 'https://www.wfyi.org/favicon.ico',
+    fallbackImage: 'https://www.wfyi.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['indianapolis'],
+  },
+  {
+    name: 'WOSU',
+    url: 'https://www.wosu.org/news.rss',
+    icon: 'https://www.wosu.org/favicon.ico',
+    fallbackImage: 'https://www.wosu.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['columbus'],
+  },
+  {
+    name: 'WLRN',
+    url: 'https://www.wlrn.org/government-politics.rss',
+    icon: 'https://www.wlrn.org/favicon.ico',
+    fallbackImage: 'https://www.wlrn.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['miami'],
+  },
+  {
+    name: 'WUWM',
+    url: 'https://www.wuwm.com/government-politics.rss',
+    icon: 'https://www.wuwm.com/favicon.ico',
+    fallbackImage: 'https://www.wuwm.com/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: true, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['milwaukee'],
+  },
+  {
+    name: 'WFAE',
+    url: 'https://www.wfae.org/news.rss',
+    icon: 'https://www.wfae.org/favicon.ico',
+    fallbackImage: 'https://www.wfae.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: true, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['charlotte'],
+  },
+  {
+    name: 'KCUR',
+    url: 'https://www.kcur.org/news.rss',
+    icon: 'https://www.kcur.org/favicon.ico',
+    fallbackImage: 'https://www.kcur.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: true, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['kansas-city'],
   },
 ];
 
@@ -304,7 +527,25 @@ export const TRUSTED_NEWS_DOMAINS = [
   'lapublicpress.org',
   'blockclubchicago.org',
   'kqed.org',
-  'wtop.com'
+  'wtop.com',
+  'kjzz.org',
+  'kpbs.org',
+  'calmatters.org',
+  'texastribune.org',
+  'tpr.org',
+  'wdet.org',
+  'mprnews.org',
+  'thenevadaindependent.com',
+  'wpln.org',
+  'signalcleveland.org',
+  'thelensnola.org',
+  'wwno.org',
+  'wfyi.org',
+  'wosu.org',
+  'wlrn.org',
+  'wuwm.com',
+  'wfae.org',
+  'kcur.org',
 ] as const;
 
 export const CACHE_CONFIG = {
@@ -313,6 +554,7 @@ export const CACHE_CONFIG = {
   // and shared by every reader; relevance is cached per-article-per-bucket.
   FACT_PREFIX: '@lightbulb_fact_',
   RELEVANCE_PREFIX: '@lightbulb_relevance_',
+  SIDES_PREFIX: '@lightbulb_sides_',
   INDEX_KEY: '@lightbulb_cache_index',
   NEWS_DURATION: 5 * 60 * 1000, // 5 minutes
   EXPLANATION_EXPIRY_DAYS: 7,
@@ -323,7 +565,6 @@ export const CACHE_CONFIG = {
 export const DEFAULT_FILTER_CONFIG = {
   requireExternalLink: true,
   requireNewsDomain: true,
-  deprioritizeOneLiners: true,
   minScore: 10,
 } as const;
 

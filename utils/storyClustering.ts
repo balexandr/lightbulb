@@ -1,96 +1,153 @@
 import { NewsItem } from '@/types/news';
 
 // Cheap, local, zero-API-cost heuristic per docs/TECHNICAL_GUIDE.md §16.3 #1
-// ("Coverage comparison view") - no AI call needed, this only reuses
-// article data already fetched. Groups articles from *different* sources
-// that are plausibly covering the same underlying story, based on
-// significant-word overlap in the title and publish-time proximity.
-// Imperfect by design (a real clustering pass is flagged as its own
-// future project in §18.1) - good enough to power "here's how other
-// outlets covered this" without any new cost or infrastructure.
+// ("Coverage comparison view"). Finds articles from *different* outlets
+// covering the same story, using the headline and the feed's summary.
+// Words are weighted by rarity across the current feed (TF-IDF cosine),
+// so "Houthi" and "Riyadh" count for a lot and "Trump" or "2026" for
+// little. Thresholds tuned 2026-12-09 on real feeds; imperfect by design,
+// and the AI prompt is told a match can be wrong.
 
-const STOPWORDS = new Set([
-  'the', 'a', 'an', 'to', 'of', 'in', 'on', 'for', 'and', 'or', 'is', 'are',
-  'was', 'were', 'with', 'at', 'by', 'from', 'as', 'it', 'its', 'this',
-  'that', 'has', 'have', 'had', 'be', 'been', 'after', 'over', 'into',
-  'amid', 'says', 'say', 'said', 'will', 'would', 'could', 'about', 'more',
-  'than', 'what', 'who', 'why', 'how', 'not', 'but', 'his', 'her', 'their',
-]);
+const STOPWORDS = new Set(
+  (
+    'the and for are was were with from its this that has have had been after over into amid says say said will would ' +
+    'could about more than what who why how not but his her their they you your our out can may just also when where ' +
+    'which while some all one two new first last year years day days week news live here there being during before ' +
+    'between against other others most many much people get make made back top according still she him them these those'
+  ).split(' ')
+);
 
-const SIMILARITY_THRESHOLD = 0.4;
 const MAX_HOURS_APART = 72;
+// A headline word counts double a word that's only in the summary.
+const TITLE_WEIGHT = 2;
 
-function significantWords(title: string): Set<string> {
-  return new Set(
-    title
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .split(/\s+/)
-      .filter(word => word.length > 3 && !STOPWORDS.has(word))
+// A match needs a high score, or a decent one with clearly overlapping
+// headlines. Either way several words must be shared: one rare name in
+// common isn't a shared story.
+function isSameStory(score: number, sharedWords: number, sharedTitleWords: number): boolean {
+  return (
+    (score >= 0.3 && sharedWords >= 4 && sharedTitleWords >= 2) ||
+    (score >= 0.25 && sharedWords >= 5 && sharedTitleWords >= 3)
   );
 }
 
-// Jaccard similarity over each title's significant words.
-export function titleSimilarity(titleA: string, titleB: string): number {
-  const wordsA = significantWords(titleA);
-  const wordsB = significantWords(titleB);
-  if (wordsA.size === 0 || wordsB.size === 0) {
-    return 0;
-  }
+function stem(word: string): string {
+  const base = word.replace(/'s?$/, '');
+  if (base.length > 4 && base.endsWith('ies')) return `${base.slice(0, -3)}y`;
+  if (base.length > 4 && base.endsWith('s') && !base.endsWith('ss')) return base.slice(0, -1);
+  return base;
+}
 
-  let intersectionSize = 0;
-  for (const word of wordsA) {
-    if (wordsB.has(word)) {
-      intersectionSize += 1;
-    }
-  }
+function significantWords(text: string): Set<string> {
+  const words = text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/’/g, "'")
+    .toLowerCase()
+    .match(/[a-z0-9]+(?:'[a-z]+)?/g);
+  return new Set((words ?? []).map(stem).filter(word => word.length > 2 && !STOPWORDS.has(word)));
+}
 
-  const unionSize = wordsA.size + wordsB.size - intersectionSize;
-  return intersectionSize / unionSize;
+interface Vector {
+  item: NewsItem;
+  titleWords: Set<string>;
+  // Unit-length, so a dot product is the cosine similarity.
+  weights: Map<string, number>;
+}
+
+function vectorize(items: NewsItem[]): Vector[] {
+  const documents = items.map(item => {
+    const titleWords = significantWords(item.title);
+    const counts = new Map<string, number>();
+    significantWords(item.description ?? '').forEach(word => counts.set(word, 1));
+    titleWords.forEach(word => counts.set(word, TITLE_WEIGHT));
+    return { item, titleWords, counts };
+  });
+  const documentFrequency = new Map<string, number>();
+  for (const { counts } of documents) {
+    for (const word of counts.keys()) documentFrequency.set(word, (documentFrequency.get(word) ?? 0) + 1);
+  }
+  return documents.map(({ item, titleWords, counts }) => {
+    const weights = new Map<string, number>();
+    let sumOfSquares = 0;
+    counts.forEach((count, word) => {
+      const weight = count * Math.log(1 + items.length / documentFrequency.get(word)!);
+      weights.set(word, weight);
+      sumOfSquares += weight * weight;
+    });
+    const length = Math.sqrt(sumOfSquares) || 1;
+    weights.forEach((weight, word) => weights.set(word, weight / length));
+    return { item, titleWords, weights };
+  });
 }
 
 function hoursApart(a: Date, b: Date): number {
   return Math.abs(a.getTime() - b.getTime()) / (1000 * 60 * 60);
 }
 
-// Groups articles into clusters of 2+ items from *different* sources that
-// look like the same story. Single-pass/seed-based, not transitive closure
-// - simple and good enough for a "compare coverage" prompt, not meant to be
-// a precise dedup.
+// The match score, or null when the two aren't the same story.
+function matchScore(a: Vector, b: Vector): number | null {
+  if (a.item.source.name === b.item.source.name) return null;
+  if (hoursApart(a.item.publishedAt, b.item.publishedAt) > MAX_HOURS_APART) return null;
+  // Same headline word for word: one outlet republishing another (an NPR
+  // station running NPR's story), not a second take on it.
+  if (a.item.title.trim().toLowerCase() === b.item.title.trim().toLowerCase()) return null;
+  let score = 0;
+  let shared = 0;
+  let sharedTitle = 0;
+  a.weights.forEach((weight, word) => {
+    const other = b.weights.get(word);
+    if (other === undefined) return;
+    score += weight * other;
+    shared += 1;
+    if (a.titleWords.has(word) && b.titleWords.has(word)) sharedTitle += 1;
+  });
+  return isSameStory(score, shared, sharedTitle) ? score : null;
+}
+
+// Groups articles into clusters of 2+ *different* outlets on one story.
+// Strongest pairs first; an article joins an existing cluster only if it
+// matches at least half of it, so a chain of loosely related stories
+// can't snowball into one.
 export function groupRelatedArticles(items: NewsItem[]): NewsItem[][] {
-  const assigned = new Set<string>();
-  const clusters: NewsItem[][] = [];
-
-  for (const seed of items) {
-    if (assigned.has(seed.id)) {
-      continue;
-    }
-
-    const cluster = [seed];
-    assigned.add(seed.id);
-
-    for (const candidate of items) {
-      if (assigned.has(candidate.id)) {
-        continue;
+  const vectors = vectorize(items);
+  const pairs: { a: number; b: number; score: number }[] = [];
+  const matched = new Set<string>();
+  for (let a = 0; a < vectors.length; a++) {
+    for (let b = a + 1; b < vectors.length; b++) {
+      const score = matchScore(vectors[a], vectors[b]);
+      if (score !== null) {
+        pairs.push({ a, b, score });
+        matched.add(`${a}:${b}`);
       }
-      if (candidate.source.name === seed.source.name) {
-        continue;
-      }
-      if (hoursApart(seed.publishedAt, candidate.publishedAt) > MAX_HOURS_APART) {
-        continue;
-      }
-      if (titleSimilarity(seed.title, candidate.title) >= SIMILARITY_THRESHOLD) {
-        cluster.push(candidate);
-        assigned.add(candidate.id);
-      }
-    }
-
-    if (cluster.length > 1) {
-      clusters.push(cluster);
     }
   }
+  pairs.sort((x, y) => y.score - x.score);
 
-  return clusters;
+  const isMatch = (a: number, b: number) => matched.has(a < b ? `${a}:${b}` : `${b}:${a}`);
+  const clusters: number[][] = [];
+  const clusterOf = new Map<number, number[]>();
+  for (const { a, b } of pairs) {
+    const clusterA = clusterOf.get(a);
+    const clusterB = clusterOf.get(b);
+    if (clusterA && clusterB) continue;
+    const cluster = clusterA ?? clusterB;
+    if (!cluster) {
+      const created = [a, b];
+      clusters.push(created);
+      clusterOf.set(a, created);
+      clusterOf.set(b, created);
+      continue;
+    }
+    const joining = clusterA ? b : a;
+    const sameOutlet = cluster.some(i => items[i].source.name === items[joining].source.name);
+    const matches = cluster.filter(i => isMatch(i, joining)).length;
+    if (!sameOutlet && matches * 2 >= cluster.length) {
+      cluster.push(joining);
+      clusterOf.set(joining, cluster);
+    }
+  }
+  return clusters.map(cluster => cluster.sort((x, y) => x - y).map(i => items[i]));
 }
 
 export interface TitleDiffToken {

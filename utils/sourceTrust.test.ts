@@ -24,4 +24,9 @@ describe('describeSourceTrust', () => {
     const trust: SourceTrustInfo = { outletType: 'public-broadcaster', hasCorrectionsPolicy: true, bylineTransparency: true };
     expect(describeSourceTrust(trust)).toBe('Public broadcaster · corrections policy · bylined');
   });
+
+  it('says a corrections policy was not verified rather than guessing', () => {
+    const trust: SourceTrustInfo = { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true };
+    expect(describeSourceTrust(trust)).toContain('corrections policy not verified');
+  });
 });

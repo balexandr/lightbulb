@@ -25,8 +25,9 @@ services:
         value: "false"
       - key: FREE_DAILY_ILLUMINATIONS
         value: "3"
+      # Must match the entitlement identifier in RevenueCat exactly.
       - key: REVENUECAT_ENTITLEMENT_ID
-        value: pro
+        value: lightbulb_pro
       # RevenueCat secret API key (sk_...) - server only, never in the app.
       - key: REVENUECAT_SECRET_KEY
         sync: false

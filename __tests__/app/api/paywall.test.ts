@@ -254,3 +254,59 @@ describe('paywall gating', () => {
     });
   });
 });
+
+describe('paywall: where the sides stand', () => {
+  const originalEnv = { ...process.env };
+  const originalFetch = global.fetch;
+  const sides = { sides: [{ group: 'Supporters', position: 'They argue it helps.' }] };
+
+  beforeEach(() => {
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+    process.env.PAYWALL_ENABLED = 'true';
+    process.env.FREE_DAILY_ILLUMINATIONS = String(FREE_LIMIT);
+    process.env.REVENUECAT_SECRET_KEY = 'sk_test';
+    delete process.env.REVENUECAT_ENTITLEMENT_ID;
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    process.env = { ...originalEnv };
+    global.fetch = originalFetch;
+    jest.clearAllMocks();
+    jest.restoreAllMocks();
+  });
+
+  it('is withheld from free readers without blocking their explanation', async () => {
+    global.fetch = revenueCatSays({});
+    mockBothLayers();
+
+    const response = await illuminatePOST(illuminateRequest({ userId: rcUserId(), body: { item: { title: `Sides ${next()}`, source: { name: 'BBC' } }, needSides: true } }));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ fact: { summary: 'summary' }, relevance: { impact: 'impact' }, sides: null, sidesLocked: true });
+    expect(mockParse).toHaveBeenCalledTimes(2);
+  });
+
+  it('is given to Pro readers', async () => {
+    global.fetch = revenueCatSays({ pro: { expires_date: FUTURE } });
+    mockParse.mockResolvedValueOnce({ parsed_output: sides });
+
+    const response = await illuminatePOST(illuminateRequest({
+      userId: rcUserId(),
+      body: { item: { title: `Sides ${next()}`, source: { name: 'BBC' } }, needFact: false, needRelevance: false, needSides: true },
+    }));
+
+    expect(await response.json()).toEqual({ sides: sides.sides });
+  });
+
+  it('a sides-only request never spends a free Illuminate', async () => {
+    global.fetch = revenueCatSays({});
+    mockBothLayers();
+    const userId = rcUserId();
+    for (let i = 0; i < FREE_LIMIT + 2; i++) {
+      await illuminatePOST(illuminateRequest({ userId, body: { item: { title: `Sides ${next()}`, source: { name: 'BBC' } }, needFact: false, needRelevance: false, needSides: true } }));
+    }
+
+    expect((await illuminatePOST(illuminateRequest({ userId }))).status).toBe(200);
+  });
+});

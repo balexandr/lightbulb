@@ -1,4 +1,4 @@
-import { REGION_LABELS } from '@/constants/newsConfig';
+import { feedServesRegion, REGION_LABELS } from '@/constants/newsConfig';
 import { AgeBucket, PreferenceBucket } from '@/services/preferencesService';
 import { NewsItem } from '@/types/news';
 import { findFeedConfig } from '@/utils/sourceTrust';
@@ -48,7 +48,7 @@ function matchesRegion(item: NewsItem, bucket: PreferenceBucket): RelevanceTease
   }
 
   const sourceConfig = findFeedConfig(item.source.name);
-  if (sourceConfig?.localRegion !== bucket.region) {
+  if (!sourceConfig || !feedServesRegion(sourceConfig, bucket.region)) {
     return null;
   }
 

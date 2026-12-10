@@ -22,7 +22,6 @@ export interface NewsItem {
 export interface FilterConfig {
   requireExternalLink?: boolean;
   requireNewsDomain?: boolean;
-  deprioritizeOneLiners?: boolean;
   minScore?: number;
 }
 
@@ -33,8 +32,16 @@ export interface FilterConfig {
 // replaced with the static, dated SourceTrustInfo checklist from
 // constants/newsConfig.ts (§17.2), rendered directly in IlluminateModal
 // instead of asked of the model.
+// What the summary was written from. Set by the server, not the model.
+// Missing (older cache entries) means 'summary'.
+export type FactBasis = 'article' | 'summary' | 'headline';
+
 export interface FactLayer {
   summary: string;
+  basis?: FactBasis;
+  // How many outlets' headlines/summaries it was built from, when more
+  // than one (and no full article).
+  outlets?: number;
 }
 
 // Preference-dependent: why this matters to *this* reader and its likely
@@ -51,4 +58,21 @@ export interface RelevanceLayer {
 // What the modal actually renders - assembled client-side from the two
 // layers above (see aiService.explainNews). Same flat shape as before the
 // fact/relevance split, so IlluminateModal didn't need to change.
-export interface AIExplanation extends FactLayer, RelevanceLayer {}
+// "Where the sides stand" (Pro): the attributed positions in a contested
+// story, same for every reader. An empty list means the story isn't a
+// contested public question - not that the lookup failed.
+export interface Side {
+  group: string;
+  position: string;
+}
+
+export interface SidesLayer {
+  sides: Side[];
+}
+
+export interface AIExplanation extends FactLayer, RelevanceLayer {
+  // undefined: not requested/failed; [] : not a contested story.
+  sides?: Side[];
+  // The reader isn't Pro, so the server withheld sides.
+  sidesLocked?: boolean;
+}

@@ -2,8 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 
 import { featureFlagsService } from './featureFlagsService';
-import { deduplicatePosts, filterPosts, NewsService, sortPosts } from './newsService';
-import { RSS_FEEDS } from '@/constants/newsConfig';
+import { deduplicatePosts, feedsForRegion, filterPosts, NewsService, sortPosts } from './newsService';
+import { CITY_REGIONS, feedServesRegion, isLocalFeed, RSS_FEEDS } from '@/constants/newsConfig';
+import { FULL_TEXT_HOSTS } from '@/utils/fullTextHosts';
 import { DEFAULT_FEATURE_FLAGS } from '@/types/featureFlags';
 import { NewsItem } from '@/types/news';
 
@@ -172,6 +173,47 @@ describe('NewsService caching', () => {
     expect(mockedAxios.get).not.toHaveBeenCalled();
     expect(second.length).toBe(first.length);
   });
+  it('refetches instead of serving a feed cached for a different city', async () => {
+    const rssXml = `<?xml version="1.0"?><rss><channel><item><title>Headline</title><link>https://example.com/a</link><pubDate>Mon, 01 Jan 2024 00:00:00 GMT</pubDate></item></channel></rss>`;
+    mockedAxios.get.mockResolvedValue({ data: rssXml });
+
+    await newsService.fetchAllNews(undefined, undefined, 'philadelphia');
+    jest.clearAllMocks();
+    await newsService.fetchAllNews(undefined, undefined, 'kansas-city');
+
+    expect(mockedAxios.get).toHaveBeenCalled();
+  });
+});
+
+describe('local feeds by city', () => {
+  it('fetches national feeds plus only the reader\'s own city', () => {
+    const names = feedsForRegion('kansas-city').map(f => f.name);
+    expect(names).toEqual(expect.arrayContaining(['BBC', 'NPR', 'KCUR']));
+    expect(names).not.toEqual(expect.arrayContaining(['WHYY']));
+    expect(feedsForRegion('unspecified').some(isLocalFeed)).toBe(false);
+  });
+
+  it('gives a statewide outlet to every city it covers', () => {
+    for (const city of ['houston', 'dallas', 'austin', 'san-antonio'] as const) {
+      expect(feedsForRegion(city).map(f => f.name)).toContain('Texas Tribune');
+    }
+  });
+
+  it('has at least one local source for every city in the picker, and no orphan cities', () => {
+    for (const city of CITY_REGIONS) {
+      expect(RSS_FEEDS.some(feed => feedServesRegion(feed, city))).toBe(true);
+    }
+    for (const feed of RSS_FEEDS.filter(isLocalFeed)) {
+      for (const region of feed.localRegions!) expect(CITY_REGIONS).toContain(region);
+    }
+  });
+
+  it('lets AI read full articles only from local outlets in the feed list', () => {
+    const localHosts = RSS_FEEDS.filter(isLocalFeed).map(feed => new URL(feed.url).hostname);
+    for (const host of FULL_TEXT_HOSTS) {
+      expect(localHosts.some(h => h === host || h.endsWith(`.${host}`))).toBe(true);
+    }
+  });
 });
 
 describe('NewsService progressive loading', () => {
@@ -228,12 +270,10 @@ describe('sortPosts', () => {
     expect(sortPosts([older, newer]).map(p => p.id)).toEqual(['newer', 'older']);
   });
 
-  it('deprioritizes one-liner titles (under 100 chars) when configured', () => {
-    const longTitle = 'A'.repeat(120);
-    const oneLiner = makeItem({ id: 'short', title: 'Short', publishedAt: new Date('2024-06-01') });
-    const longForm = makeItem({ id: 'long', title: longTitle, publishedAt: new Date('2024-01-01') });
+  it('does not let a long headline jump ahead of a newer story', () => {
+    const short = makeItem({ id: 'short', title: 'Short', publishedAt: new Date('2024-06-01') });
+    const long = makeItem({ id: 'long', title: 'A'.repeat(120), publishedAt: new Date('2024-01-01') });
 
-    const sorted = sortPosts([oneLiner, longForm], { deprioritizeOneLiners: true });
-    expect(sorted.map(p => p.id)).toEqual(['long', 'short']);
+    expect(sortPosts([long, short]).map(p => p.id)).toEqual(['short', 'long']);
   });
 });

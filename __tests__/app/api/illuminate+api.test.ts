@@ -107,7 +107,7 @@ describe('POST /api/illuminate', () => {
     const response = await POST(makeRequest({ item: makeItem({ domain: 'bbc.com' }) }));
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ fact, relevance });
+    expect(await response.json()).toEqual({ fact: { ...fact, basis: 'headline' }, relevance });
     expect(mockParse).toHaveBeenCalledTimes(2);
   });
 
@@ -120,7 +120,7 @@ describe('POST /api/illuminate', () => {
     );
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ fact });
+    expect(await response.json()).toEqual({ fact: { ...fact, basis: 'headline' } });
     expect(mockParse).toHaveBeenCalledTimes(1);
   });
 
@@ -414,6 +414,232 @@ describe('POST /api/illuminate feed description', () => {
     await POST(makeRequest({ item: { ...item, description: 'More detail.' }, needFact: true, needRelevance: false }));
 
     // Two distinct entries generated; the third request is a cache hit.
+    expect(mockParse).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('POST /api/illuminate full article text', () => {
+  const originalFetch = global.fetch;
+  const storyHtml = `<html><body><nav><a href="/">Home</a></nav><main><article><h1>Budget</h1>${Array.from(
+    { length: 8 },
+    (_, i) => `<p>City Council voted 9-8 on paragraph ${i} of the budget story today, after a long and heated public debate.</p>`
+  ).join('')}</article></main></body></html>`;
+
+  beforeEach(() => {
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+    jest.requireActual('@/utils/articleText').clearRobotsCache();
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    jest.clearAllMocks();
+  });
+
+  it('reads the full story for an allowed outlet and gives it to the fact prompt', async () => {
+    global.fetch = jest.fn(async (url: string) =>
+      url.endsWith('/robots.txt') ? new Response('User-agent: *\nDisallow: /wp-admin/') : new Response(storyHtml)
+    ) as jest.Mock;
+    mockParse.mockResolvedValueOnce({ parsed_output: fact });
+
+    const response = await POST(makeRequest({ item: { ...makeItem(), url: 'https://whyy.org/articles/budget' }, needFact: true, needRelevance: false }));
+
+    expect(response.status).toBe(200);
+    const [[args]] = mockParse.mock.calls;
+    expect(args.messages[0].content).toContain('Article text:');
+    expect(args.messages[0].content).toContain('City Council voted 9-8');
+    expect((await response.json()).fact.basis).toBe('article');
+  });
+
+  it('ignores a URL from an outlet that does not allow it, and never fetches it', async () => {
+    global.fetch = jest.fn() as jest.Mock;
+    mockParse.mockResolvedValueOnce({ parsed_output: fact });
+
+    await POST(makeRequest({ item: { ...makeItem(), url: 'https://www.nytimes.com/2026/a.html' }, needFact: true, needRelevance: false }));
+
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(mockParse.mock.calls[0][0].messages[0].content).not.toContain('Article text:');
+  });
+
+  it('falls back to the summary when the story cannot be fetched', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+    mockParse.mockResolvedValueOnce({ parsed_output: fact });
+
+    const response = await POST(makeRequest({ item: { ...makeItem(), url: 'https://whyy.org/articles/x', description: 'Short summary.' }, needFact: true, needRelevance: false }));
+
+    expect(response.status).toBe(200);
+    const content = mockParse.mock.calls[0][0].messages[0].content;
+    expect(content).toContain("Outlet's description: Short summary.");
+    expect(content).not.toContain('Article text:');
+    expect((await response.json()).fact.basis).toBe('summary');
+  });
+
+  it('marks a fact built from the headline alone', async () => {
+    mockParse.mockResolvedValueOnce({ parsed_output: fact });
+    const response = await POST(makeRequest({ item: makeItem(), needFact: true, needRelevance: false }));
+    expect((await response.json()).fact.basis).toBe('headline');
+  });
+});
+
+describe('POST /api/illuminate relevance prompt', () => {
+  it('asks for concrete effects and forbids describing what the reader\'s group thinks', async () => {
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+    mockParse.mockResolvedValueOnce({ parsed_output: relevance });
+
+    await POST(makeRequest({ item: makeItem(), needFact: false, needRelevance: true, factSummary: 'a summary' }));
+
+    const { system } = mockParse.mock.calls[0][0];
+    expect(system).toContain('at most 3 sentences');
+    expect(system).toContain("Don't restate or recap the summary");
+    expect(system).toContain("Never name or refer to the reader's political leaning");
+    jest.clearAllMocks();
+  });
+});
+
+describe('POST /api/illuminate "where the sides stand"', () => {
+  const sides = { sides: [{ group: 'Supporters', position: 'They argue it helps.' }] };
+
+  beforeEach(() => {
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('returns sides alongside the explanation, from its own neutral prompt', async () => {
+    mockParse
+      .mockResolvedValueOnce({ parsed_output: fact })
+      .mockResolvedValueOnce({ parsed_output: relevance })
+      .mockResolvedValueOnce({ parsed_output: sides });
+
+    const response = await POST(makeRequest({ item: makeItem(), needSides: true }));
+
+    expect(await response.json()).toEqual({ fact: { ...fact, basis: 'headline' }, relevance, sides: sides.sides });
+    const sidesSystem = mockParse.mock.calls.map(([args]) => args.system as string).find(sys => sys.includes('where the main sides stand'))!;
+    expect(sidesSystem).toContain('never say which side is right');
+    expect(sidesSystem).toContain('return an empty list');
+  });
+
+  it('can be asked for on its own, and is cached per article', async () => {
+    const item = makeItem();
+    mockParse.mockResolvedValueOnce({ parsed_output: sides });
+
+    const first = await POST(makeRequest({ item, needFact: false, needRelevance: false, needSides: true }));
+    const second = await POST(makeRequest({ item, needFact: false, needRelevance: false, needSides: true }));
+
+    expect(await first.json()).toEqual({ sides: sides.sides });
+    expect(await second.json()).toEqual({ sides: sides.sides });
+    expect(mockParse).toHaveBeenCalledTimes(1);
+  });
+
+  it('a sides failure does not sink the rest of the answer', async () => {
+    mockParse
+      .mockResolvedValueOnce({ parsed_output: fact })
+      .mockResolvedValueOnce({ parsed_output: relevance })
+      .mockRejectedValueOnce(new Error('boom'));
+
+    const response = await POST(makeRequest({ item: makeItem(), needSides: true }));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ fact: { ...fact, basis: 'headline' }, relevance, sides: null });
+  });
+
+  it('is never generated by a lookup-only request', async () => {
+    const response = await POST(makeRequest({ item: makeItem(), needFact: false, relevanceLookupOnly: true, needSides: true }));
+
+    expect(await response.json()).toEqual({ relevance: null });
+    expect(mockParse).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /api/illuminate leaning backstop (§14.5)', () => {
+  const bucket = { age: '45-54', stance: 'libertarian', region: 'midwest', gender: 'unspecified' };
+
+  beforeEach(() => {
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('asks for one rewrite when the answer names the reader\'s leaning', async () => {
+    mockParse
+      .mockResolvedValueOnce({ parsed_output: { impact: 'Rates hit your mortgage, a libertarian concern.' } })
+      .mockResolvedValueOnce({ parsed_output: { impact: 'Rates hit your mortgage.' } });
+
+    const response = await POST(makeRequest({ item: makeItem(), bucket, needFact: false, needRelevance: true, factSummary: 'Rates rose.' }));
+
+    expect(await response.json()).toEqual({ relevance: { impact: 'Rates hit your mortgage.' } });
+    expect(mockParse).toHaveBeenCalledTimes(2);
+    expect(mockParse.mock.calls[1][0].messages[2].content).toContain('"libertarian"');
+  });
+
+  it('cuts the offending sentence if the rewrite still slips', async () => {
+    mockParse
+      .mockResolvedValueOnce({ parsed_output: { impact: 'Rates hit your mortgage. Libertarians watch this.' } })
+      .mockResolvedValueOnce({ parsed_output: { impact: 'Rates hit your mortgage. Libertarians track it.' } });
+
+    const response = await POST(makeRequest({ item: makeItem(), bucket, needFact: false, needRelevance: true, factSummary: 'Rates rose.' }));
+
+    expect(await response.json()).toEqual({ relevance: { impact: 'Rates hit your mortgage.' } });
+  });
+
+  it('includes today\'s date so the model does not guess the year', async () => {
+    mockParse.mockResolvedValueOnce({ parsed_output: { impact: 'Fine.' } });
+    await POST(makeRequest({ item: makeItem(), needFact: false, needRelevance: true, factSummary: 'Rates rose.' }));
+    expect(mockParse.mock.calls[0][0].messages[0].content).toContain(`Today's date: ${new Date().toISOString().slice(0, 10)}`);
+  });
+});
+
+describe('POST /api/illuminate other outlets\' coverage', () => {
+  beforeEach(() => {
+    process.env.ANTHROPIC_API_KEY = 'test-key';
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  const npr = { title: 'Court upholds voter ID law', source: { name: 'NPR' }, description: 'The 6-3 ruling applies in 12 states.' };
+  const fox = { title: 'Justices back voter ID', source: { name: 'Fox News' } };
+
+  it('gives the fact prompt other outlets\' headlines and summaries, and counts the outlets', async () => {
+    mockParse.mockResolvedValueOnce({ parsed_output: fact });
+    const response = await POST(makeRequest({ item: { ...makeItem(), description: 'Main summary.', related: [npr, fox] }, needFact: true, needRelevance: false }));
+
+    const [[args]] = mockParse.mock.calls;
+    expect(args.messages[0].content).toContain("Other outlets' coverage that may be the same story:");
+    expect(args.messages[0].content).toContain('- NPR: Court upholds voter ID law - The 6-3 ruling applies in 12 states.');
+    expect(args.messages[0].content).toContain('- Fox News: Justices back voter ID');
+    expect(args.system).toContain('can be wrong');
+    expect((await response.json()).fact).toEqual({ ...fact, basis: 'summary', outlets: 3 });
+  });
+
+  it('drops invalid entries, the main outlet, and duplicates, and caps at 4', async () => {
+    mockParse.mockResolvedValueOnce({ parsed_output: fact });
+    const item = makeItem();
+    const extra = ['A', 'B', 'C', 'D', 'E'].map(name => ({ title: `Story ${name}`, source: { name } }));
+    await POST(makeRequest({
+      item: { ...item, related: [{ title: 'Same outlet', source: { name: 'BBC' } }, { source: { name: 'X' } }, 'junk', npr, { ...npr, title: 'NPR again' }, ...extra] },
+      needFact: true,
+      needRelevance: false,
+    }));
+
+    const content: string = mockParse.mock.calls[0][0].messages[0].content;
+    expect(content).not.toMatch(/Same outlet|NPR again|- X:/);
+    expect(content.match(/^- /gm)).toHaveLength(4);
+  });
+
+  it('keys the shared cache on the coverage, in any order', async () => {
+    const item = makeItem();
+    mockParse.mockResolvedValue({ parsed_output: fact });
+
+    await POST(makeRequest({ item: { ...item, related: [npr, fox] }, needFact: true, needRelevance: false }));
+    await POST(makeRequest({ item: { ...item, related: [fox, npr] }, needFact: true, needRelevance: false }));
+    await POST(makeRequest({ item: { ...item, related: [{ ...npr, description: 'Made up.' }, fox] }, needFact: true, needRelevance: false }));
+
+    // Order doesn't matter; different coverage text is its own entry.
     expect(mockParse).toHaveBeenCalledTimes(2);
   });
 });

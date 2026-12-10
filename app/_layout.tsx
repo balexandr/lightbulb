@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
+import { ThemePreferenceProvider } from '@/hooks/theme-preference';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { cacheService } from '@/services/cacheService';
 import { purchasesService } from '@/services/purchasesService';
@@ -13,6 +14,16 @@ export const unstable_settings = {
 };
 
 export default function RootLayout() {
+  return (
+    <ThemePreferenceProvider>
+      <AppShell />
+    </ThemePreferenceProvider>
+  );
+}
+
+// Separate from RootLayout so useColorScheme reads the Appearance setting
+// from the provider above it.
+function AppShell() {
   const colorScheme = useColorScheme();
 
   useEffect(() => {
@@ -27,7 +38,7 @@ export default function RootLayout() {
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
-      <StatusBar style="auto" />
+      <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
     </ThemeProvider>
   );
 }

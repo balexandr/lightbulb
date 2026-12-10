@@ -1,6 +1,6 @@
 import { NewsItem } from '@/types/news';
 
-import { buildRelatedArticlesIndex, diffTitleWords, diffWords, groupRelatedArticles, titleSimilarity } from './storyClustering';
+import { buildRelatedArticlesIndex, diffTitleWords, diffWords, groupRelatedArticles } from './storyClustering';
 
 // Flattens the token array back into plain text, so assertions below read
 // like the rendered headline rather than a token-by-token dump.
@@ -22,30 +22,6 @@ function makeItem(overrides: Partial<NewsItem> = {}): NewsItem {
     ...overrides,
   };
 }
-
-describe('titleSimilarity', () => {
-  it('returns 1 for identical titles', () => {
-    expect(titleSimilarity('Senate passes new climate bill', 'Senate passes new climate bill')).toBe(1);
-  });
-
-  it('returns 0 for titles sharing no significant words', () => {
-    expect(titleSimilarity('Senate passes climate bill', 'Local bakery wins award')).toBe(0);
-  });
-
-  it('ignores stopwords and short words when comparing', () => {
-    // Shares only stopwords/short words ("the", "for", "a", "on") - no real overlap.
-    expect(titleSimilarity('The vote is for a new law', 'A ban is on the old rule')).toBe(0);
-  });
-
-  it('scores partial overlap between 0 and 1', () => {
-    const score = titleSimilarity(
-      'Senate passes sweeping climate legislation after months of debate',
-      'House approves climate legislation following lengthy negotiations'
-    );
-    expect(score).toBeGreaterThan(0);
-    expect(score).toBeLessThan(1);
-  });
-});
 
 describe('groupRelatedArticles', () => {
   it('clusters articles from different sources covering the same story', () => {
@@ -98,6 +74,28 @@ describe('groupRelatedArticles', () => {
 
     expect(clusters).toHaveLength(1);
     expect(clusters[0]).toHaveLength(3);
+  });
+});
+
+// Real headlines and summaries from 2026-12-09: the old headline-only
+// matcher scored these below its cutoff and missed them.
+describe('groupRelatedArticles on real coverage', () => {
+  const from = (source: string, title: string, description: string) =>
+    makeItem({ id: source, title, description, source: { name: source, type: 'rss' } });
+
+  it('matches one event described in different words', () => {
+    const clusters = groupRelatedArticles([
+      from('BBC', 'Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say', "Yemen's Iran-backed Houthi rebels warned they were preparing to strike the Kingdom Tower before the attack on Tuesday night."),
+      from('NYTimes', 'Houthi Attack on Kingdom Tower in Saudi Arabia Injures 13, Officials Say', 'The attack on Kingdom Tower was the latest in a string of Houthi strikes on the Saudi capital of Riyadh. The militia says they are retaliation for Saudi attacks in Yemen.'),
+      from('NPR', "The best games of 2026, picked by NPR's staff", 'Our favorite video games of the year.'),
+      from('CBC', 'Best Theater of 2026', 'The critics choose the stage shows they loved this year.'),
+    ]);
+    expect(clusters.map(cluster => cluster.map(item => item.source.name))).toEqual([['BBC', 'NYTimes']]);
+  });
+
+  it('does not count a word-for-word republished story as other coverage', () => {
+    const title = 'The Federal Reserve raises key interest rate despite pressure from Trump to cut';
+    expect(groupRelatedArticles([from('NPR', title, 'x'), from('KPBS', title, 'x')])).toEqual([]);
   });
 });
 

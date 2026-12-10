@@ -17,9 +17,9 @@ export interface UserPreferences {
   politicalStandpoint?: 'progressive' | 'liberal' | 'moderate' | 'conservative' | 'libertarian';
   ageRange?: AgeRange;
   gender?: GenderIdentity;
-  // A coarse region, not a precise location - never city/zip (§12.4). §17.4
-  // is the first consumer (surfacing a "Local News" section for
-  // 'philadelphia'), but any region-tailored feature can read this.
+  // A metro area or broad region - never an address, zip, or device
+  // location (§12.4). Picks which local outlets are fetched (§17.4) and
+  // feeds the relevance prompt.
   location?: Region;
 }
 

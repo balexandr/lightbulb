@@ -5,7 +5,8 @@
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
+// Dark amber: AccentColor itself is too pale for small text on white.
+const tintColorLight = '#B45309';
 const tintColorDark = '#fff';
 
 // Shared brand accent for buttons/badges (Illuminate, filter chips) and the
@@ -22,6 +23,9 @@ export const AccentColor = '#F59E0B';
 export const FactColor = '#3B82F6'; // the plain factual summary layer
 export const TrustColor = '#14B8A6'; // the source trust checklist
 export const TransparencyColor = '#8B5CF6'; // the "show your work" box
+// "Where the sides stand" - a deliberately neutral slate, since it lists
+// every side of a debate and must not read as belonging to any of them.
+export const SidesColor = '#64748B';
 // Cache badge, flag-destructive, and secondary-action colors - same value
 // in both modes (like AccentColor above), pulled out of the half-dozen
 // places each was previously copy-pasted as a raw hex literal.

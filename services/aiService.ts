@@ -1,4 +1,5 @@
-import { AIExplanation, FactLayer, NewsItem, RelevanceLayer } from '@/types/news';
+import { AIExplanation, FactLayer, NewsItem, RelevanceLayer, Side } from '@/types/news';
+import { isFullTextHost } from '@/utils/fullTextHosts';
 import { logger } from '@/utils/logger';
 import { getApiBaseUrl } from '@/utils/networkUtils';
 import { isPaywallError, paywallErrorFrom } from '@/utils/paywallError';
@@ -7,21 +8,43 @@ import { cacheService } from './cacheService';
 import { PreferenceBucket, preferencesService } from './preferencesService';
 import { purchasesService } from './purchasesService';
 
+// The server keeps at most 4 (picked deterministically); a few extra
+// gives it the choice without bloating the request.
+const MAX_RELATED_SENT = 8;
+
 interface IlluminateResponseBody {
   fact?: FactLayer;
   relevance?: RelevanceLayer | null;
+  sides?: Side[] | null;
+  sidesLocked?: boolean;
 }
 
 class AIService {
   // The item shape and request plumbing every /api/illuminate call shares
   // - explainNews and peekRelevance differ only in which flags/fields they
   // set, not in how the request gets built or sent.
-  private buildRequestItem(item: NewsItem) {
+  private buildRequestItem(item: NewsItem, related: NewsItem[] = []) {
+    const otherOutlets = related.filter(r => r.source.name !== item.source.name).slice(0, MAX_RELATED_SENT);
     return {
       title: item.title,
       domain: item.domain,
       source: { name: item.source.name },
       ...(item.description ? { description: item.description } : {}),
+      // Only for outlets that allow AI to read the full story (the server
+      // re-checks; see utils/articleText.ts). Everything else stays
+      // headline + summary, and no URL is sent.
+      ...(isFullTextHost(item.url) ? { url: item.url } : {}),
+      // Other outlets' headline + summary for the same story (Compare
+      // Coverage's grouping) - more facts than one outlet's summary gives.
+      ...(otherOutlets.length
+        ? {
+            related: otherOutlets.map(r => ({
+              title: r.title,
+              source: { name: r.source.name },
+              ...(r.description ? { description: r.description } : {}),
+            })),
+          }
+        : {}),
     };
   }
 
@@ -37,16 +60,20 @@ class AIService {
     });
   }
 
-  async explainNews(item: NewsItem): Promise<AIExplanation> {
+  async explainNews(item: NewsItem, related: NewsItem[] = []): Promise<AIExplanation> {
     const preferences = await preferencesService.getPreferences();
     const bucket = preferencesService.getPreferenceBucket(preferences);
 
     logger.debug('Checking cache for', item.url);
-    const { fact: cachedFact, relevance: cachedRelevance } = await cacheService.getExplanation(item, bucket);
+    const [{ fact: cachedFact, relevance: cachedRelevance }, cachedSides] = await Promise.all([
+      cacheService.getExplanation(item, bucket),
+      cacheService.getSides(item),
+    ]);
 
     if (cachedFact && cachedRelevance) {
       logger.success('Using cached explanation');
-      return { ...cachedFact, ...cachedRelevance };
+      const explanation: AIExplanation = { ...cachedFact, ...cachedRelevance };
+      return cachedSides ? { ...explanation, sides: cachedSides } : { ...explanation, ...(await this.fetchSidesOnly(item, related)) };
     }
 
     const needFact = !cachedFact;
@@ -55,10 +82,11 @@ class AIService {
 
     try {
       const response = await this.postIlluminate({
-        item: this.buildRequestItem(item),
+        item: this.buildRequestItem(item, related),
         bucket,
         needFact,
         needRelevance,
+        needSides: !cachedSides,
         // Lets the server build the relevance prompt's context without
         // regenerating a fact it doesn't need to (§15.5).
         factSummary: cachedFact?.summary,
@@ -89,7 +117,7 @@ class AIService {
       }
 
       logger.success('Generated and cached new explanation');
-      return { ...fact, ...relevance };
+      return { ...fact, ...relevance, ...(await this.sidesFrom(item, result, cachedSides)) };
     } catch (error: any) {
       // Out of free uses is not a failure to paper over - the caller shows
       // the paywall, so a placeholder explanation must not mask it.
@@ -106,6 +134,31 @@ class AIService {
     }
   }
 
+  // Sides are cached on the device only when actually received - a locked
+  // answer isn't, so the section appears right after the reader goes Pro.
+  private async sidesFrom(item: NewsItem, result: IlluminateResponseBody, cached: Side[] | null): Promise<Pick<AIExplanation, 'sides' | 'sidesLocked'>> {
+    if (cached) return { sides: cached };
+    if (Array.isArray(result.sides)) {
+      await cacheService.setSides(item, result.sides);
+      return { sides: result.sides };
+    }
+    return result.sidesLocked ? { sidesLocked: true } : {};
+  }
+
+  // Fact and relevance were already on the device; only sides are missing.
+  // Never metered server-side, and a failure just leaves the section out -
+  // it must not replace a good cached explanation with the mock one.
+  private async fetchSidesOnly(item: NewsItem, related: NewsItem[]): Promise<Pick<AIExplanation, 'sides' | 'sidesLocked'>> {
+    try {
+      const response = await this.postIlluminate({ item: this.buildRequestItem(item, related), needFact: false, needRelevance: false, needSides: true });
+      if (!response.ok) return {};
+      return await this.sidesFrom(item, await response.json(), null);
+    } catch (error: any) {
+      logger.info('Sides request failed:', error?.message);
+      return {};
+    }
+  }
+
   // §19.1 "See It As"/"compare to the generic version": looks up whether
   // THIS exact article/bucket pair already has a cached relevance layer -
   // from this device's own past taps, or (via the server's shared cache)
@@ -119,7 +172,7 @@ class AIService {
   // or offline - deliberately no mock-explanation fallback here, since a
   // fabricated placeholder would misrepresent itself as another reader's
   // real cached view.
-  async peekRelevance(item: NewsItem, bucket: PreferenceBucket): Promise<RelevanceLayer | null> {
+  async peekRelevance(item: NewsItem, bucket: PreferenceBucket, related: NewsItem[] = []): Promise<RelevanceLayer | null> {
     const local = await cacheService.getRelevance(item, bucket);
     if (local) {
       return local;
@@ -127,7 +180,7 @@ class AIService {
 
     try {
       const response = await this.postIlluminate({
-        item: this.buildRequestItem(item),
+        item: this.buildRequestItem(item, related),
         bucket,
         needFact: false,
         needRelevance: true,

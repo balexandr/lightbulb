@@ -52,7 +52,7 @@ export function CoverageComparisonModal({ visible, onClose, mainItem, relatedIte
   // their outlets, which is the actual shareable fact here.
   const handleShare = async () => {
     const lines = allItems.map(item => `${item.source.name}: "${item.title}"`);
-    const message = `${allItems.length} outlets covering this story:\n\n${lines.join('\n')}\n\nSee how coverage differs, via Lightbulb: ${mainItem.url}`;
+    const message = `${allItems.length} outlets covering this story:\n\n${lines.join('\n')}\n\nRead it: ${mainItem.url}\n\nSee how coverage differs with Lightbulb: https://getlightbulb.app`;
     try {
       await Share.share({ message });
     } catch (error: any) {

@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics';
 import React from 'react';
 import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { REGION_LABELS } from '@/constants/newsConfig';
+import { feedServesRegion, isLocalFeed, REGION_LABELS } from '@/constants/newsConfig';
 import { AccentColor, Colors, Divider, SecondaryActionColor } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { RegionBucket } from '@/services/preferencesService';
@@ -44,13 +44,16 @@ export function FilterMenu({
   // §17.4: sources tagged with a localRegion get their own section instead
   // of blending into the national outlet list.
   const localSources = rssSources.filter(source => {
-    const localRegion = findFeedConfig(source)?.localRegion;
-    return localRegion && localRegion === readerRegion;
+    const feed = findFeedConfig(source);
+    return !!feed && feedServesRegion(feed, readerRegion);
   });
   // A source tagged for a *different* city than the reader's own region
   // is neither national nor "the reader's local" - it's simply not shown,
   // rather than either bucket.
-  const nationalSources = rssSources.filter(source => !findFeedConfig(source)?.localRegion);
+  const nationalSources = rssSources.filter(source => {
+    const feed = findFeedConfig(source);
+    return !feed || !isLocalFeed(feed);
+  });
 
   const renderSourceRow = (source: string) => {
     const trust = findFeedConfig(source)?.trust;

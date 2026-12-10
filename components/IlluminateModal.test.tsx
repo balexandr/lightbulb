@@ -22,6 +22,20 @@ describe('IlluminateModal', () => {
     expect(screen.getByText('The impact.')).toBeTruthy();
   });
 
+  it('says what the explanation was built from', () => {
+    const { rerender } = render(<IlluminateModal visible title="A headline" explanation={explanation} onClose={jest.fn()} />);
+    expect(screen.getByText(/not the full article/)).toBeTruthy();
+
+    rerender(<IlluminateModal visible title="A headline" explanation={{ ...explanation, basis: 'article' }} onClose={jest.fn()} />);
+    expect(screen.getByText('Based on the full article.')).toBeTruthy();
+
+    rerender(<IlluminateModal visible title="A headline" explanation={{ ...explanation, basis: 'headline' }} onClose={jest.fn()} />);
+    expect(screen.getByText(/headline only/)).toBeTruthy();
+ 
+    rerender(<IlluminateModal visible title="A headline" explanation={{ ...explanation, basis: 'summary', outlets: 3 }} onClose={jest.fn()} />);
+    expect(screen.getByText('Based on headlines and short summaries from 3 outlets, not the full articles.')).toBeTruthy();
+  });
+
   it('falls back to a neutral line when the relevance layer is blank', () => {
     render(
       <IlluminateModal
@@ -33,6 +47,36 @@ describe('IlluminateModal', () => {
     );
 
     expect(screen.getByText('No specific personal relevance identified for your stated preferences.')).toBeTruthy();
+  });
+
+  describe('"where the sides stand" (Pro)', () => {
+    const sides = [
+      { group: 'Supporters of the law', position: 'They argue it keeps voter rolls accurate.' },
+      { group: 'Voting-rights groups', position: 'They argue it keeps eligible people from voting.' },
+    ];
+
+    it('lists each side with its argument and a no-side note', () => {
+      render(<IlluminateModal visible title="A headline" explanation={{ ...explanation, sides }} onClose={jest.fn()} />);
+
+      expect(screen.getByText('Where the Sides Stand')).toBeTruthy();
+      expect(screen.getByText('Supporters of the law')).toBeTruthy();
+      expect(screen.getByText('They argue it keeps eligible people from voting.')).toBeTruthy();
+      expect(screen.getByText(/Lightbulb doesn.t take a side/)).toBeTruthy();
+    });
+
+    it('shows nothing for a story that is not a contested question', () => {
+      render(<IlluminateModal visible title="A headline" explanation={{ ...explanation, sides: [] }} onClose={jest.fn()} />);
+      expect(screen.queryByText(/Where the Sides Stand/)).toBeNull();
+    });
+
+    it('shows a locked row that opens the upgrade for non-Pro readers', () => {
+      const onUpgrade = jest.fn();
+      render(<IlluminateModal visible title="A headline" explanation={{ ...explanation, sidesLocked: true }} onUpgrade={onUpgrade} onClose={jest.fn()} />);
+
+      fireEvent.press(screen.getByLabelText(/Where the sides stand, part of Lightbulb Pro/));
+      expect(onUpgrade).toHaveBeenCalledTimes(1);
+      expect(screen.queryByText('Supporters of the law')).toBeNull();
+    });
   });
 
   describe('source trust (§17.2, replacing AI-generated credibility text)', () => {

@@ -1,6 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Speech from 'expo-speech';
-import { ComponentProps, useEffect, useMemo, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Linking, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,7 +13,7 @@ import { IlluminateModal } from '@/components/IlluminateModal';
 import { PaywallModal } from '@/components/PaywallModal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { DISABLED_BY_DEFAULT_SOURCES, LEAN_LABELS, RSS_FEEDS } from '@/constants/newsConfig';
+import { DISABLED_BY_DEFAULT_SOURCES, feedServesRegion, isLocalFeed, LEAN_LABELS, REGION_LABELS, RSS_FEEDS } from '@/constants/newsConfig';
 import { AccentColor, Colors, Divider, Fonts } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useProStatus } from '@/hooks/use-pro-status';
@@ -30,13 +31,16 @@ import { formatCount } from '@/utils/formatCount';
 import { logger } from '@/utils/logger';
 import { isPaywallError, PaywallReason } from '@/utils/paywallError';
 import { formatRelativeTime } from '@/utils/relativeTime';
+import { splitLocalStories } from '@/utils/localStories';
 import { computeRelevanceTeaser } from '@/utils/relevanceTeaser';
 import { buildRelatedArticlesIndex } from '@/utils/storyClustering';
+import { pickTopStories } from '@/utils/topStories';
 
 const BRIEFING_STORY_COUNT = 5;
-// How many of the top-ranked stories sit under the "Top Stories" section
-// before the "More" section starts - purely a display split, doesn't
-// change applyEngagementRanking's ordering.
+// The spoken briefing mixes local and national rather than going all-local.
+const BRIEFING_LOCAL_COUNT = 2;
+// How many stories sit under "Top Stories" (see utils/topStories.ts)
+// before the "More" section starts.
 const TOP_STORIES_COUNT = 3;
 
 type FeedRow =
@@ -132,7 +136,22 @@ export default function HomeScreen() {
     [filteredNews, engagementScores]
   );
 
-  // Splits the flat ranked list into "Top Stories" / "More" sections for
+  const readerRegion = readerBucket?.region ?? 'unspecified';
+  const { local: localStories, rest: otherStories } = useMemo(
+    () => splitLocalStories(rankedNews, readerRegion),
+    [rankedNews, readerRegion]
+  );
+
+  const topStories = useMemo(
+    () => pickTopStories(otherStories, relatedArticlesIndex, TOP_STORIES_COUNT, localStories),
+    [otherStories, relatedArticlesIndex, localStories]
+  );
+  const moreStories = useMemo(() => {
+    const topIds = new Set(topStories.map(item => item.id));
+    return otherStories.filter(item => !topIds.has(item.id));
+  }, [otherStories, topStories]);
+
+  // Splits the ranked list into city / "Top Stories" / "More" sections for
   // display only - a synthetic row list is simpler here than switching
   // FlatList to a SectionList, and keeps the single lead-card special case
   // (first row) in one place.
@@ -140,34 +159,50 @@ export default function HomeScreen() {
     if (rankedNews.length === 0) {
       return [];
     }
-    const rows: FeedRow[] = [{ type: 'header', key: 'header-top', label: 'Top Stories' }];
-    rankedNews.slice(0, TOP_STORIES_COUNT).forEach((item, i) => {
-      rows.push({ type: 'article', key: item.id, item, isLead: i === 0 });
-    });
-    if (rankedNews.length > TOP_STORIES_COUNT) {
-      rows.push({ type: 'header', key: 'header-more', label: 'More' });
-      rankedNews.slice(TOP_STORIES_COUNT).forEach(item => {
-        rows.push({ type: 'article', key: item.id, item, isLead: false });
+    const rows: FeedRow[] = [];
+    const addSection = (key: string, label: string, items: NewsItem[]) => {
+      if (items.length === 0) return;
+      // Only the very first story on the screen gets the lead card.
+      const isFirstSection = rows.length === 0;
+      rows.push({ type: 'header', key, label });
+      items.forEach((item, i) => {
+        rows.push({ type: 'article', key: item.id, item, isLead: isFirstSection && i === 0 });
       });
+    };
+    if (readerRegion !== 'unspecified') {
+      addSection('header-local', `Local News · ${REGION_LABELS[readerRegion].replace(/^the /, '')}`, localStories);
     }
+    addSection('header-top', 'Top Stories', topStories);
+    addSection('header-more', 'More', moreStories);
     return rows;
-  }, [rankedNews]);
+  }, [rankedNews, readerRegion, localStories, topStories, moreStories]);
 
-  const loadNews = async (forceRefresh = false) => {
+  // The city the current feed was fetched for - a change in Settings
+  // refetches on return (see the focus effect below).
+  const loadedRegion = useRef<PreferenceBucket['region'] | null>(null);
+
+  const loadNews = async (forceRefresh = false, resetSources = false) => {
     try {
       if (forceRefresh) {
         await newsService.clearCache();
       }
+      const preferences = await preferencesService.getPreferences();
+      const userRegion = preferencesService.getPreferenceBucket(preferences).region;
+      loadedRegion.current = userRegion;
       
       // Render each source's articles as soon as it finishes instead of
       // waiting for all ~13 to settle - one slow/failing source (the CORS
       // proxy web relies on is intermittently slow) no longer holds the
       // fast ones hostage. setLoading(false) fires on the very first batch
       // so the spinner clears the moment there's anything to show.
-      const items = await newsService.fetchAllNews(undefined, partial => {
-        setNews(partial);
-        setLoading(false);
-      });
+      const items = await newsService.fetchAllNews(
+        undefined,
+        partial => {
+          setNews(partial);
+          setLoading(false);
+        },
+        userRegion
+      );
       setNews(items);
 
       const rss = Array.from(
@@ -181,19 +216,15 @@ export default function HomeScreen() {
       setRssSources(rss);
       setRedditSources(reddit);
       
-      if (selectedSources.size === 0) {
-        // §17.4: a hyperlocal source is only on by default for readers
-        // whose region bucket matches it - everyone else can still find
-        // and enable it manually in the Filter Menu.
-        const preferences = await preferencesService.getPreferences();
-        const userRegion = preferencesService.getPreferenceBucket(preferences).region;
-
+      if (selectedSources.size === 0 || resetSources) {
+        // §17.4: only the reader's own city's local sources are fetched at
+        // all (newsService.feedsForRegion); this keeps any stray one off.
         const defaultSources = [...rss, ...reddit].filter(source => {
           if (DISABLED_BY_DEFAULT_SOURCES.includes(source as any)) {
             return false;
           }
-          const localRegion = RSS_FEEDS.find(feed => feed.name === source)?.localRegion;
-          return !localRegion || localRegion === userRegion;
+          const feed = RSS_FEEDS.find(f => f.name === source);
+          return !feed || !isLocalFeed(feed) || feedServesRegion(feed, userRegion);
         });
         setSelectedSources(new Set(defaultSources));
       }
@@ -223,16 +254,22 @@ export default function HomeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // §17.1: also mount-only, same tradeoff as §17.4's hyperlocal
-  // default-source selection above - if the reader changes preferences on
-  // the Settings tab and comes back, the on-card teaser won't reflect it
-  // until next app restart. Acceptable for a cheap rule-based hint;
-  // Illuminate itself (handleIlluminate) always re-reads fresh preferences.
-  useEffect(() => {
-    preferencesService.getPreferences().then(preferences => {
-      setReaderBucket(preferencesService.getPreferenceBucket(preferences));
-    });
-  }, []);
+  // Re-read preferences whenever the feed comes back into view, so a
+  // change on the Settings tab shows up without a restart: the §17.1
+  // teaser updates, and a new city refetches with its own local sources.
+  useFocusEffect(
+    useCallback(() => {
+      preferencesService.getPreferences().then(preferences => {
+        const bucket = preferencesService.getPreferenceBucket(preferences);
+        setReaderBucket(bucket);
+        if (loadedRegion.current !== null && loadedRegion.current !== bucket.region) {
+          setRefreshing(true);
+          loadNews(true, true);
+        }
+      });
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+  );
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -362,7 +399,7 @@ export default function HomeScreen() {
         setFromCache(true);
       }
 
-      const result = await aiService.explainNews(item);
+      const result = await aiService.explainNews(item, relatedArticlesIndex.get(item.id) ?? []);
       setExplanation(result);
       // Dwell time starts once the explanation is actually visible, not
       // from when the modal opened - the loading spinner shouldn't count
@@ -455,10 +492,10 @@ export default function HomeScreen() {
 
     setBriefingState('loading');
     try {
-      const topStories = rankedNews.slice(0, BRIEFING_STORY_COUNT);
+      const briefingStories = [...localStories.slice(0, BRIEFING_LOCAL_COUNT), ...topStories, ...moreStories].slice(0, BRIEFING_STORY_COUNT);
       const preferences = await preferencesService.getPreferences();
       const bucket = preferencesService.getPreferenceBucket(preferences);
-      const script = await briefingService.getScript(topStories, bucket);
+      const script = await briefingService.getScript(briefingStories, bucket);
 
       setBriefingState('speaking');
       Speech.speak(script, {
@@ -613,7 +650,11 @@ export default function HomeScreen() {
         explanation={explanation ?? undefined}
         bucket={explanationBucket ?? undefined}
         onFlag={handleFlag}
-        onPeekLens={selectedItem ? (lensBucket) => aiService.peekRelevance(selectedItem, lensBucket) : undefined}
+        onPeekLens={selectedItem ? (lensBucket) => aiService.peekRelevance(selectedItem, lensBucket, relatedArticlesIndex.get(selectedItem.id) ?? []) : undefined}
+        onUpgrade={() => {
+          handleCloseModal();
+          setTimeout(() => openPaywall('pro_feature'), MODAL_HANDOFF_DELAY_MS);
+        }}
       />
 
       <PaywallModal

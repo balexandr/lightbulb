@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightbulb</title>
+<meta name="description" content="Headlines from trusted outlets, each explained in plain language: what happened, and why it matters to you. No account, no ads.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://getlightbulb.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getlightbulb.app/">
+<meta property="og:title" content="Lightbulb: the news, and why it matters to you">
+<meta property="og:description" content="Headlines from trusted outlets, explained in plain language. No account, no ads.">
+<meta property="og:image" content="https://getlightbulb.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>{const t=localStorage.getItem("lb-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+/* VOICE everyday product page, calm and confident
+   IDEA a newspaper you can ask "why should I care?" - the real app screens carry it
+   PICTURE three app screens (feed, explanation, coverage comparison) standing in a full-bleed amber field
+   COLOUR white or near-black ground (theme), ink, brand amber #F59E0B as flat fields that stay amber in both themes
+   TYPE Newsreader (the app's headlines are serif) + Inter
+   LAYOUT laptop: nav, title left with intro + buttons right, amber band of phones; phone: title, buttons, swipeable phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121415);--ink:light-dark(#11181C,#ECEDEE);--muted:light-dark(#4b545a,#a3aab0);--line:light-dark(#e6e3dc,#2a2e30);--amber:#F59E0B;--amber-ink:light-dark(#9a5b00,#FBBF24);--field:#F59E0B;--on-field:#11181C;--on-field-2:#3a2a00;--fbtn-bg:#11181C;--fbtn-fg:#fff;--fquiet:rgba(17,24,28,.3);--glow-bg:light-dark(rgba(255,236,170,.55),rgba(245,158,11,.16));--glow:light-dark(rgba(255,214,120,.75),rgba(245,158,11,.35));--glow-ink:light-dark(#11181C,#FBBF24)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
+h1,h2,h3{margin:0;font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.02em;line-height:1.05}
+h2{font-size:clamp(30px,4vw,44px);text-wrap:balance}
+p{margin:0}
+.lede{font-size:18px;color:var(--muted);max-width:34em}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px max(5vw,16px);max-width:calc(1180px + 10vw);margin:0 auto}
+.mark{font-size:26px;font-weight:300;letter-spacing:2px;text-decoration:none}
+.nav ul{display:flex;gap:12px;list-style:none;margin:0;padding:0;font-size:15px;align-items:center}
+.nav ul a{text-decoration:none;color:var(--muted)}
+.nav ul a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;border:1.5px solid var(--ink)}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.solid:hover{opacity:.88}
+span.btn{cursor:default}
+span.btn.solid:hover{opacity:1}
+.btn.quiet{border-color:var(--line);color:var(--muted);cursor:default}
+.btn:focus-visible,.nav a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.nav .btn{min-height:40px;font-size:14px}
+.nav .mobile-cta{display:none}
+.top .nav .mobile-cta{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* hero */
+
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 56px;align-items:center}
+.hero h1{font-size:clamp(44px,6.4vw,84px);text-wrap:balance}
+.hero .side{display:grid;gap:22px;padding-bottom:8px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.small{font-size:13px;color:var(--muted)}
+
+/* the amber field of phones */
+.top{background:var(--bg);color:var(--ink)}
+.top .lede,.top .small,.top .nav ul a{color:var(--muted)}
+.top .nav ul a{padding:8px 12px;border-radius:999px;transition:background-color .2s,box-shadow .2s}
+.top .nav ul a:not(.btn):hover,.top .nav ul a:not(.btn):focus-visible{color:var(--glow-ink);background:var(--glow-bg);box-shadow:0 0 18px 4px var(--glow)}
+@media(prefers-reduced-motion:reduce){.top .nav ul a{transition:none}}
+.top .btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hero{position:relative;isolation:isolate}
+.hero h1{position:relative}
+.hero h1 .you{color:var(--amber)}
+/* hero hook: one real headline, what different readers are told */
+.lens{border-left:3px solid var(--amber);padding:2px 0 2px 16px;display:grid;gap:6px}
+.lens-k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lens-h{font:500 19px/1.3 Newsreader,Georgia,serif;color:var(--ink)}
+.lens-stories{display:grid}
+.lens-story{grid-area:1/1;display:grid;gap:6px;align-content:start;opacity:0;visibility:hidden}
+.lens-story.on,.lens-stories:not(.live) .lens-story:first-child{opacity:1;visibility:visible}
+.lens-src{font:600 11px/1 Inter,sans-serif;letter-spacing:.04em;color:var(--muted);vertical-align:2px;margin-left:4px;white-space:nowrap}
+.lens-r{display:grid}
+.lens-line{grid-area:1/1;opacity:0}
+.lens-line.on,.lens-r:not(.live) .lens-line:first-child{opacity:1}
+.lens-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+.lens-pager{display:flex;gap:6px}
+.lens-pager:empty{display:none}
+.lens-pager button{min-width:28px;height:28px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font:600 13px/1 Inter,sans-serif;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
+.lens-pager button:hover{color:var(--ink);border-color:var(--ink)}
+.lens-pager button[aria-current=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lens-pager button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.lens-line{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
+.lens-line .who{display:block;font-size:13px;font-weight:600;color:var(--amber-ink);margin-bottom:1px}
+.lens-line q{quotes:"\201C" "\201D"}
+.lens-more{font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.lens-more:hover{color:var(--ink)}
+
+.top .btn.quiet{border-color:var(--line);color:var(--muted)}
+.field{background:var(--field);padding:clamp(36px,5vw,64px) max(5vw,16px) 0;overflow:hidden}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,300px));justify-content:center;gap:clamp(16px,3vw,40px);max-width:1180px;margin:0 auto}
+.shot{display:grid;gap:16px;align-content:start;margin:0}
+.shot:nth-child(2){transform:translateY(-18px)}
+.cap{color:var(--on-field);font-size:15px;max-width:30ch}
+.cap b{display:block;font-size:16px}
+.phone{--ph-bg:light-dark(#fff,#151718);--ph-ink:light-dark(#11181C,#ECEDEE);--ph-border:light-dark(#e5e5e5,#333);background:var(--ph-bg);color:var(--ph-ink);border-radius:40px;border:9px solid #11181C;height:600px;overflow:hidden;position:relative;font:12px/1.4 -apple-system,system-ui,"SF Pro Text",Inter,sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.phone p{margin:0}
+.mi{font-family:"Material Icons";font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-feature-settings:"liga";font-size:16px;display:inline-block;vertical-align:middle}
+.status{display:flex;justify-content:space-between;align-items:center;padding:10px 22px 4px;font-size:12px;font-weight:600}
+.status .mi{font-size:14px;margin-left:3px}
+.notch{position:absolute;top:7px;left:50%;width:84px;height:22px;margin-left:-42px;background:#11181C;border-radius:12px}
+.app-h{display:grid;grid-template-columns:24px 1fr 24px;align-items:center;text-align:center;padding:8px 12px 8px;border-bottom:1px solid rgba(128,128,128,.2)}
+.app-h .hdr{font-size:20px}
+.app-h .w{font-size:24px;font-weight:200;letter-spacing:2px;line-height:1.1}
+.app-h .s{font-size:9.5px;opacity:.6;letter-spacing:.4px;font-weight:300;margin-top:3px}
+.brief{margin:8px 12px 0;padding:8px;border-radius:8px;background:rgba(245,158,11,.12);color:#F59E0B;font-size:10.5px;font-weight:600;text-align:center}
+.brief .mi{font-size:13px;margin-right:3px;vertical-align:-2px}
+.sec{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.5;margin:12px 12px 6px}
+.card{margin:0 10px 9px;padding:11px;border-radius:10px;background:var(--ph-bg);box-shadow:0 1px 4px light-dark(rgba(0,0,0,.1),rgba(0,0,0,.5))}
+.card h4{margin:0 0 3px;font:700 13px/1.3 Georgia,"Times New Roman",serif}
+.card h4.lead{font-size:16px;line-height:1.25}
+.thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin:8px 0 6px;background:var(--ph-bg)}
+.teaser{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:10px;background:rgba(245,158,11,.15);color:#F59E0B;font-size:9.5px;font-weight:600}
+.meta{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-top:6px}
+.meta .src{font-size:9.5px;opacity:.6;flex:1;line-height:1.5}
+.pill{display:inline-flex;align-items:center;gap:2px;background:rgba(245,158,11,.15);color:#F59E0B;border-radius:12px;padding:3px 7px;font-weight:600;font-size:10px;white-space:nowrap}
+.pill .mi{font-size:11px}
+.cmp{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:10px;opacity:.7}
+.cmp .mi{font-size:12px}
+.phone.feed{display:flex;flex-direction:column}
+.feedview{flex:1;overflow:hidden;position:relative}
+.feedtrack{padding-bottom:12px;will-change:transform}
+@media(prefers-reduced-motion:no-preference){
+  .feedtrack.go{animation:browse 22s cubic-bezier(.45,0,.25,1) 1.2s infinite}
+}
+@keyframes browse{0%,8%{transform:translateY(0)}30%,38%{transform:translateY(calc(var(--scroll,0px) * -.45))}62%,72%{transform:translateY(calc(var(--scroll,0px) * -1))}92%,100%{transform:translateY(0)}}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid rgba(128,128,128,.2)}
+.mh-l{display:flex;align-items:center;gap:8px}
+.mh-r{display:flex;gap:10px}
+.mh-r .mi{font-size:18px}
+.mt{font-size:15px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.ms{font-size:9.5px;opacity:.6}
+.badge{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.badge .mi{font-size:13px}
+.badge.amber{background:rgba(245,158,11,.12);color:#F59E0B}
+.badge.blue{background:rgba(59,130,246,.12);color:#3B82F6}
+.badge.teal{background:rgba(20,184,166,.12);color:#14B8A6}
+.mc{padding:12px 14px}
+.kicker{font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;opacity:.5;margin-bottom:3px}
+.atitle{font:700 16px/1.3 Georgia,"Times New Roman",serif;margin-bottom:10px}
+.sect{border-radius:10px;padding:10px;margin-bottom:12px}
+.sect.fact{background:rgba(59,130,246,.08)}
+.sect.you{background:rgba(245,158,11,.08)}
+.sect.trust{background:rgba(20,184,166,.08)}
+.sh{display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px;margin-bottom:6px}
+.sect p{font-size:11px;line-height:1.55;opacity:.85}
+.sect p.disc{font-size:9px;opacity:.55;margin-top:4px}
+.cintro{font-size:10.5px;opacity:.7;line-height:1.45;margin-bottom:10px}
+.cc{border:1px solid var(--ph-border);border-radius:10px;padding:10px;margin-bottom:8px}
+.csrc{font-size:9.5px;font-weight:600;opacity:.7;margin-bottom:4px}
+.cc h4{margin:0;font:600 12.5px/1.35 Georgia,"Times New Roman",serif}
+.cc h4.b{font-weight:700}
+.ctrust{font-size:9px;opacity:.55;margin-top:5px}
+mark{color:inherit;border-radius:2px}
+.note{max-width:1180px;margin:18px auto 0;padding-bottom:20px;font-size:13px;color:var(--on-field-2);text-align:right}
+
+/* same facts, different reader */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:40px 64px;align-items:start}
+.split .copy{display:grid;gap:18px;position:sticky;top:24px}
+.split.facts{grid-template-columns:minmax(0,1fr)}
+.split.facts .copy{position:static;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 64px;align-items:start}
+.split.facts .copy h2{grid-row:span 2}
+.story{border-top:2px solid var(--ink)}
+.story .head{padding:18px 0;border-bottom:1px solid var(--line)}
+.story .head h3{font-size:clamp(22px,2.6vw,28px)}
+.story .src{font-size:13px;color:var(--muted);margin-top:6px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.row .k{font-size:14px;font-weight:600}
+.row .k span{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
+.readers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.row.wide{grid-template-columns:minmax(0,1fr)}
+.row.wide .k{display:flex;gap:10px;align-items:baseline}
+.row.wide .k span{margin:0}
+.readers{gap:32px}
+.reader{border-top:3px solid var(--amber);padding-top:14px}
+.reader .who{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+.reader p{font-size:16px;line-height:1.55}
+
+/* principles */
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px;margin-top:36px;border-top:1px solid var(--line)}
+.rules div{padding:22px 0;border-bottom:1px solid var(--line)}
+.rules b{display:block;font-size:17px;margin-bottom:4px}
+.rules p{color:var(--muted)}
+
+/* pricing */
+.price-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:40px 64px;align-items:start}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:15px}
+thead th{border-bottom:2px solid var(--ink);font-family:Newsreader,Georgia,serif;font-size:22px;font-weight:500}
+thead th small{display:block;font-family:Inter,sans-serif;font-size:13px;color:var(--muted);font-weight:400;margin-top:2px}
+td.yes{color:var(--ink);font-weight:500}
+td.no{color:var(--muted)}
+thead th.pro{border-bottom-color:var(--amber);border-bottom-width:3px}
+td.pro{font-weight:600}
+
+/* closing */
+.close{background:var(--field);color:var(--on-field)}
+.close .in{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 56px;align-items:end}
+.close h2{font-size:clamp(34px,4.6vw,56px)}
+.close .btn.solid{background:var(--fbtn-bg);color:var(--fbtn-fg);border-color:var(--fbtn-bg)}
+.close .btn.quiet{border-color:var(--fquiet);color:var(--on-field-2)}
+
+
+/* motion: smooth nav jumps, arrival glow, load-in, scroll reveal, highlighter sweep, pill pulse */
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .hero h1,.hero .side{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+  .hero h1 .you{animation:light 1.5s ease .75s both}
+  .lens-stories.live .lens-story{transition:opacity .5s ease,visibility .5s}
+  .lens-r.live .lens-line{transform:translateY(6px);transition:opacity .5s ease,transform .5s ease}
+  .lens-r.live .lens-line.on{transform:none}
+  .hero .side{animation-delay:.12s}
+  .shot{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+  .shot:nth-child(1){animation-delay:.25s}
+  .shot:nth-child(2){animation-delay:.38s}
+  .shot:nth-child(3){animation-delay:.51s}
+  .js .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+  .js .reveal.in-view{opacity:1;transform:none}
+  .js mark{background-size:0% 100%;transition:background-size .7s ease}
+  .js .lit mark{background-size:100% 100%}
+  .js .reveal .hl{background-size:0% var(--hl-h);transition:background-size .8s cubic-bezier(.3,.7,.2,1) .35s}
+  .js .reveal.in-view .hl{background-size:100% var(--hl-h)}
+  .js .lit .cc:nth-child(3) mark{transition-delay:.25s}
+  .js .lit .cc:nth-child(4) mark{transition-delay:.5s}
+  .pulse{animation:pulse 2.8s ease-in-out 1.6s infinite}
+  .arrive h2{animation:arrive 1.6s ease-out}
+  .shot:nth-child(2){animation-name:rise2}
+}
+@keyframes light{0%{color:var(--ink);text-shadow:0 0 0 rgba(245,158,11,0)}45%{color:var(--amber);text-shadow:0 0 30px rgba(245,158,11,.8)}100%{color:var(--amber);text-shadow:0 0 0 rgba(245,158,11,0)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes rise2{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(-18px)}}
+@keyframes pulse{0%,70%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}80%{box-shadow:0 0 0 5px rgba(245,158,11,.28)}}
+@keyframes arrive{0%{text-shadow:0 0 0 rgba(245,158,11,0)}25%{text-shadow:0 0 28px rgba(245,158,11,.75)}100%{text-shadow:0 0 0 rgba(245,158,11,0)}}
+mark{background-image:linear-gradient(rgba(245,158,11,.2),rgba(245,158,11,.2));background-repeat:no-repeat;background-color:transparent}
+/* highlighter stroke across a headline phrase; in dark mode a thin stroke under it */
+:root[data-theme=dark] .hl{--hl-y:96%;--hl-h:.14em}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hl{--hl-y:96%;--hl-h:.14em}}
+.hl{--hl-y:68%;--hl-h:.5em;background:linear-gradient(var(--amber),var(--amber)) no-repeat 0 var(--hl-y)/100% var(--hl-h);padding:0 .08em;margin:0 -.08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+section[id]{scroll-margin-top:16px}
+#pricing{scroll-margin-top:56px}
+footer{padding:28px max(5vw,16px) 40px}
+footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;font-size:14px;color:var(--muted)}
+footer nav{display:flex;flex-wrap:wrap;gap:20px}
+footer a{text-decoration:none}
+.theme{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.theme button{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer}
+.theme button:hover{color:var(--ink)}
+.theme button[aria-pressed=true]{background:var(--line);color:var(--ink);font-weight:600}
+.theme button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+footer a:hover{text-decoration:underline}
+
+@media(max-width:900px){
+  .hero,.split,.price-wrap,.close .in{grid-template-columns:minmax(0,1fr)}
+  .split .copy{position:static}
+}
+.dots{display:none}
+@media(max-width:1020px){
+  .dots{display:flex;justify-content:center;gap:8px;margin-top:14px}
+  .dots button{width:8px;height:8px;padding:0;border:0;border-radius:4px;background:rgba(17,24,28,.28);cursor:pointer;transition:width .3s,background .3s}
+  .dots button[aria-current=true]{width:22px;background:#11181C}
+  .phones{position:relative;scrollbar-width:none}
+  .phones::-webkit-scrollbar{display:none}
+  .phones{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;justify-content:flex-start;gap:16px;padding-bottom:8px;margin:0 calc(-1 * max(5vw,16px));padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+  .shot{flex:0 0 290px;scroll-snap-align:center}
+  .shot:nth-child(2){transform:none;animation-name:rise}
+  .note{text-align:left}
+}
+@media(max-width:760px){
+  .nav{flex-wrap:wrap;row-gap:8px}
+  .nav ul{order:3;width:100%;gap:4px;margin-left:-12px}
+  .nav ul li.cta{display:none}
+  .nav .mobile-cta{display:inline-flex}
+  .rules{grid-template-columns:minmax(0,1fr)}
+  .shot{flex-basis:276px}
+  .phone{height:560px}
+}
+@media(max-width:760px){
+  .readers{grid-template-columns:minmax(0,1fr)}
+  .split.facts .copy{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .row{grid-template-columns:minmax(0,1fr);gap:6px}
+  th,td{padding:12px 6px;font-size:14px}
+  thead th{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+<header class="nav">
+  <a class="mark" href="/">Lightbulb</a>
+  <span class="btn solid mobile-cta" aria-disabled="true">Coming soon</span>
+  <ul>
+    <li class="hide"><a href="#how">How it works</a></li>
+    <li class="hide"><a href="#pricing">Pricing</a></li>
+    <li class="hide"><a href="#support">Support</a></li>
+    <li class="cta"><span class="btn solid" aria-disabled="true">Coming soon</span></li>
+  </ul>
+</header>
+
+<main>
+  <section class="band"><div class="hero in">
+    <h1>The news, and why it matters to <span class="you">you</span>.</h1>
+    <div class="side">
+      <p class="lede">Tap any headline for what happened in plain language, and how it connects to your own life.</p>
+      <div class="lens">
+        <div class="lens-k">One real headline, three readers</div>
+        <div class="lens-stories">
+          <div class="lens-story">
+            <div class="lens-h">As the Fed Prepares to Raise Rates Again, Debate Deepens Over 2027 Pace <span class="lens-src">NYTimes</span></div>
+            <div class="lens-r">
+              <p class="lens-line"><span class="who">65+ · the South · Conservative</span><q>…directly affect your fixed-income investments, savings yields, and purchasing power…</q></p>
+              <p class="lens-line"><span class="who">25–34 · Philadelphia · Progressive</span><q>…directly affect borrowing costs for mortgages, student loans, and credit cards…</q></p>
+              <p class="lens-line"><span class="who">45–54 · the Midwest · Libertarian</span><q>…the kind of institutional opacity that affects your ability to anticipate how interest rates and inflation may evolve…</q></p>
+            </div>
+          </div>
+          <div class="lens-story">
+            <div class="lens-h">Supreme Court Tangles Over Challenge to Arizona Voter Registration Laws <span class="lens-src">NYTimes</span></div>
+            <div class="lens-r">
+              <p class="lens-line"><span class="who">45–54 · the South · Conservative</span><q>…enforce voter ID requirements and maintain voter roll accuracy…</q></p>
+              <p class="lens-line"><span class="who">25–34 · Philadelphia · Progressive</span><q>…how federal law constrains voter ID and registration purge policies nationwide…</q></p>
+              <p class="lens-line"><span class="who">35–44 · the Midwest · Libertarian</span><q>…whether states retain authority over their own election administration or face federal constraints…</q></p>
+            </div>
+          </div>
+          <div class="lens-story">
+            <div class="lens-h">Trump’s EEOC overturns 1966 rule requiring companies to report workers’ race and sex <span class="lens-src">NPR</span></div>
+            <div class="lens-r">
+              <p class="lens-line"><span class="who">45–54 · the South · Conservative</span><q>…reduced workplace reporting requirements that many conservatives view as regulatory burden on employers…</q></p>
+              <p class="lens-line"><span class="who">25–34 · Philadelphia · Progressive</span><q>…a significant shift in the government’s capacity to enforce civil rights protections in hiring and employment…</q></p>
+              <p class="lens-line"><span class="who">35–44 · the Midwest · Libertarian</span><q>…reducing regulatory compliance burdens on businesses, though it simultaneously removes a data-collection mechanism…</q></p>
+            </div>
+          </div>
+        </div>
+        <div class="lens-foot">
+          <div class="lens-pager" role="group" aria-label="Example stories"></div>
+          <a class="lens-more" href="#how">See how it works ↓</a>
+        </div>
+      </div>
+      <div class="ctas">
+        <span class="btn solid" aria-disabled="true">Coming soon to iPhone and Android</span>
+      </div>
+      <p class="small">Free to download. No account. No ads.</p>
+    </div>
+  </div></section>
+</div>
+
+  <div class="field" aria-label="Lightbulb app screens">
+    <div class="phones">
+      <figure class="shot">
+        <div class="phone feed" aria-hidden="true">
+          <div class="notch"></div>
+          <div class="status"><span>7:04</span><span class="sig"><span class="mi">signal_cellular_alt</span><span class="mi">battery_full</span></span></div>
+          <div class="app-h"><span class="mi hdr">filter_list</span><div><div class="w">Lightbulb</div><div class="s">Illuminating the news</div></div><span class="hdr"></span></div>
+          <div class="brief"><span class="mi">headset</span> Listen to your daily briefing</div>
+          <div class="feedview"><div class="feedtrack">
+          <div class="sec">Top Stories</div>
+          <div class="card">
+            <h4 class="lead">Supreme Court Tangles Over Challenge to Arizona Voter Registration Laws</h4>
+            <img class="thumb" src="/img/scotus.jpg" alt="">
+            <div class="meta"><span class="src">NYTimes<span class="lean"> • Source: Left-leaning</span> • 4h ago</span><span class="pill pulse"><span class="mi">lightbulb</span>Illuminate</span></div>
+          </div>
+          <div class="card">
+            <h4>Executive linked to Megaspeed charged with diverting Nvidia chips worth billions to China</h4>
+            <img class="thumb" src="/img/nvidia.jpg" alt="">
+            <div class="meta"><span class="src">BBC<span class="lean"> • Source: Center</span> • 5h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+            <div class="cmp"><span class="mi">compare_arrows</span>See how 2 other outlets covered this</div>
+          </div>
+          <div class="card">
+            <h4>DoorDash delivery drones coming to Philly in 2027</h4>
+            <div class="teaser">Relevant to you: Philadelphia</div>
+            <div class="meta"><span class="src">Billy Penn<span class="lean"> • Source: Center</span> • 6h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+          </div>
+          <div class="sec">More</div>
+          <div class="card">
+            <h4>Montgomery County opens Emergency Behavioral Health Center</h4>
+            <div class="teaser">Relevant to you: Philadelphia</div>
+            <img class="thumb" src="/img/montco.jpg" alt="">
+            <div class="meta"><span class="src">WHYY<span class="lean"> • Source: Center</span> • 3h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+          </div>
+          <div class="card">
+            <h4>Batman and Daredevil comic book author Frank Miller dies at 69</h4>
+            <img class="thumb" src="/img/miller.jpg" alt="">
+            <div class="meta"><span class="src">BBC<span class="lean"> • Source: Center</span> • 4h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+            <div class="cmp"><span class="mi">compare_arrows</span>See how 2 other outlets covered this</div>
+          </div>
+          <div class="card">
+            <h4>Trump cut funding for an Arctic climate report. Scientists produced it anyway</h4>
+            <div class="meta"><span class="src">NPR<span class="lean"> • Source: Left-leaning</span> • 5h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+          </div>
+          <div class="card">
+            <h4>Rome opens ruins of gladiator training school to the public after €3.5m restoration</h4>
+            <img class="thumb" src="/img/rome.jpg" alt="">
+            <div class="meta"><span class="src">The Guardian<span class="lean"> • Source: Left-leaning</span> • 7h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+          </div>
+          <div class="card">
+            <h4>Why Even College-Educated Workers Are Falling Behind</h4>
+            <img class="thumb" src="/img/workers.jpg" alt="">
+            <div class="meta"><span class="src">NYTimes<span class="lean"> • Source: Left-leaning</span> • 22h ago</span><span class="pill"><span class="mi">lightbulb</span>Illuminate</span></div>
+          </div>
+          </div></div>
+        </div>
+        <figcaption class="cap"><b>A calm, clean feed</b>Top stories from the outlets you pick, plus local news if you set a region.</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="phone" aria-hidden="true">
+          <div class="notch"></div>
+          <div class="status"><span>7:04</span><span class="sig"><span class="mi">signal_cellular_alt</span><span class="mi">battery_full</span></span></div>
+          <div class="mh">
+            <div class="mh-l"><span class="badge amber"><span class="mi">lightbulb</span></span><div><div class="mt">Illuminate</div><div class="ms">Fact, then personal context</div></div></div>
+            <div class="mh-r"><span class="mi">ios_share</span><span class="mi">close</span></div>
+          </div>
+          <div class="mc">
+            <div class="kicker">NYTimes</div>
+            <div class="atitle">Supreme Court Tangles Over Challenge to Arizona Voter Registration Laws</div>
+            <div class="sect fact"><div class="sh"><span class="badge blue"><span class="mi">description</span></span>What's This About?</div>
+              <p>The Supreme Court heard arguments regarding whether federal law restricts Arizona's voter identification requirements and its efforts to remove voters from registration rolls shortly before elections. The case centers on the tension between state authority over voting procedures and federal protections for voter registration under federal law.</p></div>
+            <div class="sect you"><div class="sh"><span class="badge amber"><span class="mi">gps_fixed</span></span>How Does This Affect You?</div>
+              <p>This case directly affects voting access rules in Arizona, but its outcome could set precedent for how federal law constrains voter ID and registration purge policies nationwide, potentially influencing voting procedures in your state and others with similar practices.</p></div>
+            <div class="sect trust"><div class="sh"><span class="badge teal"><span class="mi">verified</span></span>Source Trust</div>
+              <p>Public broadcaster · corrections policy · bylined</p><p class="disc">Self-assessed, not independently verified.</p></div>
+          </div>
+        </div>
+        <figcaption class="cap"><b>One tap: what happened, and why you'd care</b>The facts are the same for everyone. Only the relevance is personal.</figcaption>
+      </figure>
+
+      <figure class="shot">
+        <div class="phone" aria-hidden="true">
+          <div class="notch"></div>
+          <div class="status"><span>7:04</span><span class="sig"><span class="mi">signal_cellular_alt</span><span class="mi">battery_full</span></span></div>
+          <div class="mh">
+            <div class="mh-l"><span class="mi">compare_arrows</span><div class="mt">Coverage Comparison</div></div>
+            <div class="mh-r"><span class="mi">ios_share</span><span class="mi">close</span></div>
+          </div>
+          <div class="mc">
+            <p class="cintro">3 outlets are covering a story like this one. Here's how each one framed it - highlighted words differ from the first headline below.</p>
+            <div class="cc"><div class="csrc">BBC</div><h4 class="b">Executive linked to Megaspeed charged with diverting Nvidia chips worth billions to China</h4><div class="ctrust">Public broadcaster · corrections policy · bylined</div></div>
+            <div class="cc"><div class="csrc">Al Jazeera</div><h4><mark>US</mark> <mark>government</mark> <mark>accuses</mark> <mark>executive</mark> <mark>of</mark> diverting Nvidia <mark>AI</mark> <mark>chips</mark> to China</h4><div class="ctrust">Public broadcaster · corrections policy · bylined</div></div>
+            <div class="cc"><div class="csrc">NYTimes</div><h4><mark>Megaspeed,</mark> <mark>an</mark> <mark>Nvidia</mark> <mark>Customer,</mark> <mark>Had</mark> <mark>Multiple</mark> <mark>Contacts</mark> <mark>With</mark> <mark>China’s</mark> <mark>Spy</mark> <mark>Agency</mark></h4><div class="ctrust">Newspaper · corrections policy · bylined</div></div>
+          </div>
+        </div>
+        <figcaption class="cap"><b>See how others framed it</b>Every outlet's headline on the same story, with the differences marked.</figcaption>
+      </figure>
+    </div>
+    <div class="dots" role="group" aria-label="App screens"></div>
+    <p class="note">Real headlines and times as of 7:04 p.m. ET, December 8, 2026. Explanations are Lightbulb’s actual output. Photos blurred.</p>
+  </div>
+
+  <section class="band reveal" id="how">
+    <div class="in split facts">
+      <div class="copy">
+        <h2>Same facts for everyone. Your own reason to care.</h2>
+        <p class="lede">Every explanation has two parts. The summary is written once and is identical for every reader. The relevance changes with the broad context you choose to share: an age range, a region, and a general political leaning. Both come from the headline and the outlet's own short summary, or the full article where the publisher allows it. The app tells you which.</p>
+        <p class="lede">It explains why a story touches your life. It never tells you what to think about it.</p>
+      </div>
+      <div class="story">
+        <div class="head">
+          <h3>Supreme Court Tangles Over Challenge to Arizona Voter Registration Laws</h3>
+          <div class="src">NYTimes · December 8, 2026</div>
+        </div>
+        <div class="row">
+          <div class="k">What happened<span>Same for every reader</span></div>
+          <p>The Supreme Court heard arguments regarding whether federal law restricts Arizona's voter identification requirements and its efforts to remove voters from registration rolls shortly before elections. The case centers on the tension between state authority over voting procedures and federal protections for voter registration under federal law.</p>
+        </div>
+        <div class="row wide">
+          <div class="k">Why it matters<span>Depends on the reader</span></div>
+          <div class="readers">
+            <div class="reader">
+              <div class="who">45–54 · The South · Conservative</div>
+              <p>This case directly affects voting procedures in your region and nationwide, as it determines whether states like those in the South can enforce voter ID requirements and maintain voter roll accuracy—core issues in the ongoing debate over election administration that conservative voters have emphasized as important to election integrity.</p>
+            </div>
+            <div class="reader">
+              <div class="who">25–34 · Philadelphia · Progressive</div>
+              <p>This case directly affects voting access rules in Arizona, but its outcome could set precedent for how federal law constrains voter ID and registration purge policies nationwide, potentially influencing voting procedures in your state and others with similar practices.</p>
+            </div>
+            <div class="reader">
+              <div class="who">35–44 · The Midwest · Libertarian</div>
+              <p>This case directly affects voting procedures in your region and nationwide, testing whether states retain authority over their own election administration or face federal constraints—a core tension between state and federal power that libertarian-leaning voters typically monitor closely.</p>
+            </div>
+          </div>
+        </div>
+        <p class="small" style="margin-top:12px">Lightbulb's actual output for this story, unedited. One headline, three readers, three different reasons it matters.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band reveal" style="padding-top:0">
+    <div class="in">
+      <h2>Built to <span class="hl">inform you</span>, not to hook you.</h2>
+      <div class="rules">
+        <div><b>No account</b><p>No sign-in, no email, no profile. Open it and read.</p></div>
+        <div><b>No ads, no data sales</b><p>Nothing about you is sold or shared with advertisers.</p></div>
+        <div><b>Your preferences stay on your phone</b><p>Only broad ranges, never exact answers, are used to personalize an explanation.</p></div>
+        <div><b>Publishers get the click</b><p>Every story links to the original article. Lightbulb never republishes it.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band reveal" id="pricing" style="padding-top:0">
+    <div class="in price-wrap">
+      <div style="display:grid;gap:18px">
+        <h2>The news is free. Pro unlocks <span class="hl">unlimited AI</span>.</h2>
+        <p class="lede">AI explanations cost real money to run, so the free plan includes a few each day. Pro removes the limit and adds the daily briefing.</p>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th></th><th>Free<small>$0</small></th><th class="pro">Pro<small>Monthly or yearly, in the app</small></th></tr></thead>
+          <tbody>
+            <tr><th>News feed and source filters</th><td class="yes">Included</td><td class="yes pro">Included</td></tr>
+            <tr><th>Coverage comparison</th><td class="yes">Included</td><td class="yes pro">Included</td></tr>
+            <tr><th>AI explanations</th><td class="yes">3 a day</td><td class="yes pro">Unlimited</td></tr>
+            <tr><th>Daily audio briefing</th><td class="no">Not included</td><td class="yes pro">Included</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band close reveal" id="support">
+    <div class="in">
+      <div style="display:grid;gap:16px">
+        <h2>Read the news like someone explained it.</h2>
+        <p style="max-width:36em">Questions, bugs, or a subscription issue? Email <a href="mailto:bryanau@gmail.com">bryanau@gmail.com</a> for a reply from a real person. Subscriptions are managed and refunded through your App Store or Google Play account.</p>
+      </div>
+      <div class="ctas">
+        <span class="btn solid" aria-disabled="true">Coming soon to iPhone and Android</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <span>© 2026 Lightbulb</span>
+    <div class="theme" role="group" aria-label="Color theme">
+      <button type="button" data-t="system">System</button>
+      <button type="button" data-t="light">Light</button>
+      <button type="button" data-t="dark">Dark</button>
+    </div>
+    <nav aria-label="Footer">
+      <a href="https://app.getlightbulb.app/privacy">Privacy Policy</a>
+      <a href="https://app.getlightbulb.app/terms">Terms of Service</a>
+      <a href="mailto:bryanau@gmail.com">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+{
+  document.documentElement.classList.add('js');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add(e.target.classList.contains('reveal') ? 'in-view' : 'lit');
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  const cmp = document.querySelector('.shot:nth-child(3) .mc');
+  if (cmp) io.observe(cmp);
+  // Feed phone browses its stories: scroll distance = list height minus window.
+  const view = document.querySelector('.feedview'), track = document.querySelector('.feedtrack');
+  if (view && track) {
+    const measure = () => track.style.setProperty('--scroll', Math.max(0, track.scrollHeight - view.clientHeight) + 'px');
+    const feedRO = new ResizeObserver(measure);
+    feedRO.observe(view);
+    measure();
+    track.classList.add('go');
+  }
+  // Hero hook: several real headlines, each with three readers. Cycles reader
+  // by reader, then on to the next story; the numbered buttons jump to a story.
+  const lens = document.querySelector('.lens');
+  if (lens) {
+    const storyEls = [...lens.querySelectorAll('.lens-story')];
+    const pager = lens.querySelector('.lens-pager');
+    const stack = lens.querySelector('.lens-stories');
+    let si = 0, li = 0, held = false, timer = null;
+    const show = () => {
+      storyEls.forEach((st, i) => {
+        st.classList.toggle('on', i === si);
+        st.querySelectorAll('.lens-line').forEach((ln, j) => ln.classList.toggle('on', i === si && j === li));
+      });
+      [...pager.children].forEach((b, i) => b.setAttribute('aria-current', String(i === si)));
+    };
+    storyEls.forEach((st, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String(i + 1);
+      b.setAttribute('aria-label', `Example ${i + 1}: ${st.querySelector('.lens-h').firstChild.textContent.trim()}`);
+      b.addEventListener('click', () => { si = i; li = 0; show(); restart(); });
+      pager.appendChild(b);
+    });
+    stack.classList.add('live');
+    lens.querySelectorAll('.lens-r').forEach(r => r.classList.add('live'));
+    show();
+    const step = () => {
+      if (document.hidden || held) return;
+      const count = storyEls[si].querySelectorAll('.lens-line').length;
+      if (++li >= count) { li = 0; si = (si + 1) % storyEls.length; }
+      show();
+    };
+    function restart() { clearInterval(timer); timer = reduce ? null : setInterval(step, 6000); }
+    // Paused while the visitor hovers or focuses the card, so they can finish reading.
+    lens.addEventListener('mouseenter', () => { held = true; });
+    lens.addEventListener('mouseleave', () => { held = false; });
+    lens.addEventListener('focusin', () => { held = true; });
+    lens.addEventListener('focusout', () => { held = false; });
+    restart();
+  }
+  // Phone row (narrow screens only, where it scrolls sideways): slides to
+  // the next screen every 5s while it's on screen. A sideways swipe, a
+  // sideways wheel, a key or a dot tap hands control to the visitor;
+  // auto-advance resumes 8s after they leave it alone.
+  const row = document.querySelector('.phones'), dots = document.querySelector('.dots');
+  if (row && dots) {
+    const shots = [...row.querySelectorAll('.shot')];
+    const labels = shots.map(s => s.querySelector('.cap b')?.textContent || 'Screen');
+    shots.forEach((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', labels[i]);
+      b.addEventListener('click', () => { pauseAuto(); go(i); });
+      dots.appendChild(b);
+    });
+    const scrolls = () => row.scrollWidth > row.clientWidth + 4;
+    const offsetFor = i => shots[i].offsetLeft - (row.clientWidth - shots[i].offsetWidth) / 2;
+    const current = () => {
+      let best = 0, dist = Infinity;
+      shots.forEach((_, i) => { const d = Math.abs(offsetFor(i) - row.scrollLeft); if (d < dist) { dist = d; best = i; } });
+      return best;
+    };
+    const mark = () => { const c = current(); [...dots.children].forEach((d, i) => d.setAttribute('aria-current', String(i === c))); };
+    // Snap is switched off while the page itself scrolls the row (Safari
+    // can ignore or undo a programmatic scroll on a mandatory-snap row),
+    // then back on once it lands.
+    let driving = false, settle = null;
+    const go = i => {
+      driving = true;
+      clearTimeout(settle);
+      row.style.scrollSnapType = 'none';
+      row.scrollTo({ left: offsetFor(i), behavior: reduce ? 'auto' : 'smooth' });
+      [...dots.children].forEach((d, j) => d.setAttribute('aria-current', String(j === i)));
+      settle = setTimeout(() => { row.style.scrollSnapType = ''; settle = setTimeout(() => { driving = false; }, 250); }, 900);
+    };
+    let timer = null, resume = null, visible = false;
+    const onScreen = () => { const r = row.getBoundingClientRect(); return r.top < innerHeight * 0.75 && r.bottom > innerHeight * 0.25; };
+    const tick = () => { if (scrolls() && (visible || onScreen()) && !document.hidden) go((current() + 1) % shots.length); };
+    const startAuto = () => { if (reduce || timer) return; timer = setInterval(tick, 5000); };
+    const stopAuto = () => { clearInterval(timer); timer = null; };
+    function pauseAuto() { stopAuto(); clearTimeout(resume); resume = setTimeout(startAuto, 8000); }
+    // Only a real sideways move by the visitor pauses it - scrolling the page
+    // up or down with a finger or trackpad over the phones doesn't.
+    row.addEventListener('scroll', () => { if (!driving) { mark(); pauseAuto(); } }, { passive: true });
+    row.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) pauseAuto(); }, { passive: true });
+    row.addEventListener('keydown', pauseAuto);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.25 }).observe(row);
+    addEventListener('resize', mark);
+    mark();
+    startAuto();
+  }
+  // Nav jump: the section you land on glows once ("illuminates").
+  // Handled here (not the browser's default jump) so the section is shown
+  // in its final position before the scroll target is measured - otherwise
+  // its fade-in offset makes the page land too low.
+  document.querySelectorAll('.nav a[href^="#"], a.lens-more').forEach(a => a.addEventListener('click', e => {
+    const href = a.getAttribute('href');
+    const target = document.querySelector(href);
+    if (!target) return;
+    e.preventDefault();
+    target.style.transition = 'none';
+    target.classList.add('in-view');
+    void target.offsetWidth;
+    target.style.transition = '';
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    history.pushState(null, '', href);
+    if (reduce) return;
+    target.classList.remove('arrive');
+    setTimeout(() => { void target.offsetWidth; target.classList.add('arrive'); }, 450);
+  }));
+}
+</script>
+<script>
+{
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll('.theme button');
+  const apply = t => {
+    if (t === 'light' || t === 'dark') { root.dataset.theme = t; localStorage.setItem('lb-theme', t); }
+    else { delete root.dataset.theme; localStorage.removeItem('lb-theme'); t = 'system'; }
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+  };
+  buttons.forEach(b => b.addEventListener('click', () => apply(b.dataset.t)));
+  apply(localStorage.getItem('lb-theme') || 'system');
+}
+</script>
+</body>
+</html>

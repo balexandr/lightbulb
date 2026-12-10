@@ -17,6 +17,12 @@ import { NewsItem } from '@/types/news';
 
 import HomeScreen from '@/app/(tabs)/index';
 
+// The screen re-reads preferences on focus; outside a navigator, run that
+// once on mount like the real first focus.
+jest.mock('expo-router', () => ({
+  useFocusEffect: (effect: () => void) => require('react').useEffect(effect, []),
+}));
+
 jest.mock('@/services/newsService', () => ({
   newsService: {
     fetchAllNews: jest.fn(),
@@ -190,7 +196,7 @@ describe('HomeScreen', () => {
     fireEvent.press(screen.getByText('Illuminate'));
 
     await waitFor(() => expect(screen.getByText('The summary.')).toBeTruthy());
-    expect(mockAiService.explainNews).toHaveBeenCalledWith(expect.objectContaining({ id: 'item-1' }));
+    expect(mockAiService.explainNews).toHaveBeenCalledWith(expect.objectContaining({ id: 'item-1' }), []);
   });
 
   it('shows which preference bucket shaped the explanation in "show your work"', async () => {
@@ -406,6 +412,16 @@ describe('HomeScreen', () => {
       expect(screen.getByText('WHYY story')).toBeTruthy();
     });
 
+    it('fetches for the reader\'s city, so only that city\'s local outlets are downloaded', async () => {
+      await preferencesService.savePreferences({ location: 'kansas-city' });
+      mockNewsService.fetchAllNews.mockResolvedValue([makeItem({ title: 'BBC story' })]);
+
+      render(<HomeScreen />);
+      await waitFor(() => screen.getByText('BBC story'));
+
+      expect(mockNewsService.fetchAllNews).toHaveBeenCalledWith(undefined, expect.any(Function), 'kansas-city');
+    });
+
     it('generalizes to a different hyperlocal city, without cross-matching another city\'s source', async () => {
       await preferencesService.savePreferences({ location: 'new-york' });
       mockNewsService.fetchAllNews.mockResolvedValue([
@@ -596,6 +612,20 @@ describe('HomeScreen', () => {
 
       expect(screen.getByText('Top Stories')).toBeTruthy();
       expect(screen.getByText('More')).toBeTruthy();
+    });
+
+    it('puts the reader\'s city first, above newer national stories', async () => {
+      await preferencesService.savePreferences({ location: 'kansas-city' });
+      mockNewsService.fetchAllNews.mockResolvedValue([
+        makeItem({ id: 'bbc', title: 'BBC story', publishedAt: new Date() }),
+        makeItem({ id: 'kcur', title: 'KCUR story', url: 'https://example.com/k', source: { name: 'KCUR', type: 'rss' }, publishedAt: new Date(Date.now() - 3600_000) }),
+      ]);
+
+      render(<HomeScreen />);
+      await waitFor(() => screen.getByText('Local News · Kansas City'));
+
+      const titles = screen.getAllByText(/^(BBC|KCUR) story$/).map(node => node.props.children);
+      expect(titles).toEqual(['KCUR story', 'BBC story']);
     });
 
     it('omits the "More" section when there are only enough stories for "Top Stories"', async () => {

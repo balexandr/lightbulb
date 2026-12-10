@@ -8,8 +8,10 @@ jest.mock('./cacheService', () => ({
   cacheService: {
     getExplanation: jest.fn(),
     getRelevance: jest.fn(),
+    getSides: jest.fn(),
     setFact: jest.fn(),
     setRelevance: jest.fn(),
+    setSides: jest.fn(),
   },
 }));
 
@@ -43,6 +45,7 @@ const explanation: AIExplanation = { ...fact, ...relevance };
 
 describe('AIService.explainNews', () => {
   beforeEach(() => {
+    mockCacheService.getSides.mockResolvedValue(null);
     mockPreferencesService.getPreferences.mockResolvedValue({});
     mockPreferencesService.getPreferenceBucket.mockReturnValue(unspecifiedBucket);
     global.fetch = jest.fn();
@@ -52,12 +55,13 @@ describe('AIService.explainNews', () => {
     jest.clearAllMocks();
   });
 
-  it('returns the cached explanation without calling fetch when both layers are cached', async () => {
+  it('returns the cached explanation without calling fetch when every layer is cached', async () => {
     mockCacheService.getExplanation.mockResolvedValue({ fact, relevance });
+    mockCacheService.getSides.mockResolvedValue([]);
 
     const result = await aiService.explainNews(makeItem());
 
-    expect(result).toEqual(explanation);
+    expect(result).toEqual({ ...explanation, sides: [] });
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -83,6 +87,7 @@ describe('AIService.explainNews', () => {
           bucket: { ...unspecifiedBucket, stance: 'moderate' },
           needFact: true,
           needRelevance: true,
+          needSides: true,
           factSummary: undefined,
         }),
       })
@@ -110,6 +115,7 @@ describe('AIService.explainNews', () => {
           bucket: unspecifiedBucket,
           needFact: false,
           needRelevance: true,
+          needSides: true,
           factSummary: fact.summary,
         }),
       })
@@ -230,6 +236,7 @@ describe('AIService.peekRelevance (§19.1 - must never generate)', () => {
 
 describe('AIService.explainNews paywall handling', () => {
   beforeEach(() => {
+    mockCacheService.getSides.mockResolvedValue(null);
     mockPreferencesService.getPreferences.mockResolvedValue({});
     mockPreferencesService.getPreferenceBucket.mockReturnValue(unspecifiedBucket);
     mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
@@ -284,5 +291,94 @@ describe('AIService sends the feed description', () => {
       expect(JSON.parse(init.body).item.description).toBe('Employers no longer report workforce data.');
     }
     expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('AIService "where the sides stand"', () => {
+  const sides = [{ group: 'Supporters', position: 'They argue it helps.' }];
+
+  beforeEach(() => {
+    mockPreferencesService.getPreferences.mockResolvedValue({});
+    mockPreferencesService.getPreferenceBucket.mockReturnValue(unspecifiedBucket);
+    mockCacheService.getSides.mockResolvedValue(null);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('caches sides that come back with a fresh explanation', async () => {
+    mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ fact, relevance, sides }) });
+
+    const result = await aiService.explainNews(makeItem());
+
+    expect(result.sides).toEqual(sides);
+    expect(mockCacheService.setSides).toHaveBeenCalledWith(expect.anything(), sides);
+  });
+
+  it('marks sides locked for a non-Pro reader, and never caches the locked state', async () => {
+    mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ fact, relevance, sides: null, sidesLocked: true }) });
+
+    const result = await aiService.explainNews(makeItem());
+
+    expect(result).toMatchObject({ summary: 'summary', sidesLocked: true });
+    expect(result.sides).toBeUndefined();
+    expect(mockCacheService.setSides).not.toHaveBeenCalled();
+  });
+
+  it('with fact and relevance cached, asks only for sides', async () => {
+    mockCacheService.getExplanation.mockResolvedValue({ fact, relevance });
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ sides }) });
+
+    const result = await aiService.explainNews(makeItem());
+
+    expect(result).toEqual({ ...explanation, sides });
+    const body = JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body);
+    expect(body).toMatchObject({ needFact: false, needRelevance: false, needSides: true });
+  });
+
+  it('keeps the cached explanation (not the mock) when only the sides request fails', async () => {
+    mockCacheService.getExplanation.mockResolvedValue({ fact, relevance });
+    global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+
+    expect(await aiService.explainNews(makeItem())).toEqual(explanation);
+  });
+});
+
+describe('AIService full-text outlets', () => {
+  beforeEach(() => {
+    mockPreferencesService.getPreferences.mockResolvedValue({});
+    mockPreferencesService.getPreferenceBucket.mockReturnValue(unspecifiedBucket);
+    mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
+    mockCacheService.getSides.mockResolvedValue(null);
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ fact, relevance, sides: [] }) });
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('sends the article URL only for outlets that allow full-text reading', async () => {
+    await aiService.explainNews(makeItem({ url: 'https://whyy.org/articles/a' }));
+    await aiService.explainNews(makeItem({ url: 'https://www.nytimes.com/2026/a.html' }));
+
+    const [whyy, nyt] = (global.fetch as jest.Mock).mock.calls.map(([, init]) => JSON.parse(init.body).item);
+    expect(whyy.url).toBe('https://whyy.org/articles/a');
+    expect(nyt).not.toHaveProperty('url');
+  });
+  it('sends other outlets\' coverage of the same story, minus the same outlet', async () => {
+    const item = makeItem();
+    const other = makeItem({ title: 'Other take', description: 'Other summary.', source: { ...item.source, name: 'NPR' } });
+    await aiService.explainNews(item, [other, makeItem({ title: 'Same outlet' })]);
+
+    const sent = JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body).item;
+    expect(sent.related).toEqual([{ title: 'Other take', source: { name: 'NPR' }, description: 'Other summary.' }]);
+  });
+
+  it('sends no related field when there is no other coverage', async () => {
+    await aiService.explainNews(makeItem());
+    expect(JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body).item).not.toHaveProperty('related');
   });
 });

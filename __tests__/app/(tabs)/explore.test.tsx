@@ -96,7 +96,7 @@ describe('ExploreScreen', () => {
     render(<ExploreScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
-    fireEvent.press(screen.getByText('Philadelphia, PA'));
+    fireEvent.press(screen.getByText('Philadelphia'));
 
     await waitFor(() =>
       expect(mockPreferencesService.savePreferences).toHaveBeenCalledWith(
@@ -110,7 +110,7 @@ describe('ExploreScreen', () => {
     render(<ExploreScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
-    fireEvent.press(screen.getByText('Philadelphia, PA'));
+    fireEvent.press(screen.getByText('Philadelphia'));
 
     await waitFor(() =>
       expect(mockPreferencesService.savePreferences).toHaveBeenCalledWith(

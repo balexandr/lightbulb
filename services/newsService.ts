@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 
-import { CACHE_CONFIG, DEFAULT_FILTER_CONFIG, REDDIT_SUBREDDITS, RSS_FEEDS, RSSFeedConfig, TRUSTED_NEWS_DOMAINS } from '@/constants/newsConfig';
+import { CACHE_CONFIG, DEFAULT_FILTER_CONFIG, feedServesRegion, isLocalFeed, REDDIT_SUBREDDITS, Region, RSS_FEEDS, RSSFeedConfig, TRUSTED_NEWS_DOMAINS } from '@/constants/newsConfig';
 import { featureFlagsService } from '@/services/featureFlagsService';
 import { redditParser, RedditPostRaw } from '@/services/parsers/redditParser';
 import { rssParser } from '@/services/parsers/rssParser';
 import { FilterConfig, NewsItem } from '@/types/news';
+import { isLikelySpanish } from '@/utils/language';
 import { logger } from '@/utils/logger';
 import { getFeedProxyUrl, getRequestHeaders } from '@/utils/networkUtils';
 
@@ -43,9 +44,15 @@ export function deduplicatePosts(posts: NewsItem[]): NewsItem[] {
   return uniquePosts;
 }
 
+// National feeds plus the reader's own city's local ones - not every
+// city's, which would be ~25 extra downloads a refresh for nothing.
+export function feedsForRegion(region: Region | 'unspecified'): RSSFeedConfig[] {
+  return RSS_FEEDS.filter(feed => !isLocalFeed(feed) || feedServesRegion(feed, region));
+}
+
 export function filterPosts(posts: NewsItem[], config: FilterConfig = DEFAULT_FILTER_CONFIG): NewsItem[] {
   return posts.filter(post => {
-    if (post.source.type === 'rss') return true;
+    if (post.source.type === 'rss') return !isLikelySpanish(`${post.title} ${post.description ?? ''}`);
 
     if (config.requireExternalLink && !post.url.startsWith('http')) {
       return false;
@@ -67,18 +74,8 @@ export function filterPosts(posts: NewsItem[], config: FilterConfig = DEFAULT_FI
   });
 }
 
-export function sortPosts(posts: NewsItem[], config: FilterConfig = DEFAULT_FILTER_CONFIG): NewsItem[] {
-  return posts.sort((a, b) => {
-    if (config.deprioritizeOneLiners) {
-      const aIsOneLiner = a.title.length < 100;
-      const bIsOneLiner = b.title.length < 100;
-
-      if (aIsOneLiner && !bIsOneLiner) return 1;
-      if (!aIsOneLiner && bIsOneLiner) return -1;
-    }
-
-    return b.publishedAt.getTime() - a.publishedAt.getTime();
-  });
+export function sortPosts(posts: NewsItem[]): NewsItem[] {
+  return posts.sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
 }
 
 // The free CORS proxy web relies on (api.allorigins.win) is observed to be
@@ -132,9 +129,10 @@ export class NewsService {
   // finishes (fetch + its own OG image resolution) rather than waiting for
   // every feed - lets the UI render fast sources immediately instead of
   // being held hostage by the slowest/failing one.
-  private async fetchRSSNews(onSourceLoaded?: (items: NewsItem[]) => void): Promise<NewsItem[]> {
+  private async fetchRSSNews(region: Region | 'unspecified', onSourceLoaded?: (items: NewsItem[]) => void): Promise<NewsItem[]> {
+    const feeds = feedsForRegion(region);
     const results = await Promise.allSettled(
-      RSS_FEEDS.map(async feed => {
+      feeds.map(async feed => {
         const items = await this.fetchSingleRSSFeed(feed);
         onSourceLoaded?.(items);
         return items;
@@ -146,7 +144,7 @@ export class NewsService {
       if (result.status === 'fulfilled') {
         allItems.push(...result.value);
       } else {
-        logger.error(`Failed to fetch RSS feed ${RSS_FEEDS[index].name}:`, result.reason?.message ?? result.reason);
+        logger.error(`Failed to fetch RSS feed ${feeds[index].name}:`, result.reason?.message ?? result.reason);
       }
     });
 
@@ -249,9 +247,13 @@ export class NewsService {
   // ever seeing the final all-13-feeds result. The return value is still
   // the same final, complete list either way - onProgress is purely an
   // early-render hint, not a replacement for awaiting the result.
-  async fetchAllNews(config?: FilterConfig, onProgress?: (partial: NewsItem[]) => void): Promise<NewsItem[]> {
+  async fetchAllNews(
+    config?: FilterConfig,
+    onProgress?: (partial: NewsItem[]) => void,
+    region: Region | 'unspecified' = 'unspecified'
+  ): Promise<NewsItem[]> {
     try {
-      const cached = await this.getCachedNews();
+      const cached = await this.getCachedNews(region);
       if (cached) {
         logger.info('Using cached news data');
         return cached;
@@ -263,18 +265,18 @@ export class NewsService {
       const emitProgress = (newItems: NewsItem[]) => {
         if (!onProgress) return;
         accumulated.push(...newItems);
-        onProgress(sortPosts(filterPosts(deduplicatePosts(accumulated), config), config));
+        onProgress(sortPosts(filterPosts(deduplicatePosts(accumulated), config)));
       };
 
       const [rssNews, redditNews] = await Promise.all([
-        this.fetchRSSNews(emitProgress),
+        this.fetchRSSNews(region, emitProgress),
         this.fetchRedditNews(emitProgress),
       ]);
 
       const allNews = [...rssNews, ...redditNews];
       const deduplicated = deduplicatePosts(allNews);
       const filtered = filterPosts(deduplicated, config);
-      const sorted = sortPosts(filtered, config);
+      const sorted = sortPosts(filtered);
 
       // Don't cache a totally empty result - it's much more likely every
       // feed failed (e.g. the CORS proxy web relies on having a bad few
@@ -282,7 +284,7 @@ export class NewsService {
       // it would make the next load keep serving "no articles" for
       // NEWS_DURATION instead of naturally retrying.
       if (sorted.length > 0) {
-        await this.cacheNews(sorted);
+        await this.cacheNews(sorted, region);
       }
 
       logger.success(`Fetched ${sorted.length} news items (${rssNews.length} RSS, ${redditNews.length} Reddit, removed ${allNews.length - deduplicated.length} duplicates)`);
@@ -293,15 +295,16 @@ export class NewsService {
     }
   }
 
-  private async getCachedNews(): Promise<NewsItem[] | null> {
+  private async getCachedNews(region: Region | 'unspecified'): Promise<NewsItem[] | null> {
     try {
       const cached = await AsyncStorage.getItem(CACHE_CONFIG.NEWS_KEY);
       if (!cached) return null;
 
-      const { data, timestamp } = JSON.parse(cached);
+      const { data, timestamp, region: cachedRegion = 'unspecified' } = JSON.parse(cached);
       const age = Date.now() - timestamp;
 
-      if (age > CACHE_CONFIG.NEWS_DURATION) {
+      // A feed fetched for another city has the wrong local sources.
+      if (age > CACHE_CONFIG.NEWS_DURATION || cachedRegion !== region) {
         await AsyncStorage.removeItem(CACHE_CONFIG.NEWS_KEY);
         return null;
       }
@@ -316,12 +319,13 @@ export class NewsService {
     }
   }
 
-  private async cacheNews(news: NewsItem[]): Promise<void> {
+  private async cacheNews(news: NewsItem[], region: Region | 'unspecified'): Promise<void> {
     try {
       await AsyncStorage.setItem(
         CACHE_CONFIG.NEWS_KEY,
         JSON.stringify({
           data: news,
+          region,
           timestamp: Date.now(),
         })
       );

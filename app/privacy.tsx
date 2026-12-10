@@ -25,8 +25,8 @@ export default function PrivacyPolicyScreen() {
           In the app&apos;s Preferences screen, you may optionally set an age range (a broad
           bracket, not your exact age), a political leaning (a broad category, not a detailed
           political profile), a gender (Woman, Man, or Non-binary, with an explicit &quot;Prefer
-          not to say&quot; choice), and a location (a broad region, not your exact city or
-          device location). All of these are stored only on your device, never on a server or
+          not to say&quot; choice), and a location (a metro area such as Philadelphia, or a
+          broad region - never your address, zip code, or device location). All of these are stored only on your device, never on a server or
           account we control. You can change or clear any of them anytime in Preferences.
         </ThemedText>
         <ThemedText style={styles.paragraph}>
@@ -35,11 +35,14 @@ export default function PrivacyPolicyScreen() {
 
         <ThemedText type="subtitle" style={styles.heading}>The &quot;Illuminate&quot; AI feature</ThemedText>
         <ThemedText style={styles.paragraph}>
-          When you tap Illuminate on an article, we send the headline, source name, and domain —
-          plus your bucketed age range, political leaning, gender, and region if you&apos;ve set
-          them — to our AI provider, Anthropic, to generate an explanation. We never send the
-          full article text, your exact age, name, or precise location. Anthropic acts as a data
-          processor for this feature.
+          When you tap Illuminate on an article, we send the headline, source name, domain, and the
+          short summary from the publisher&apos;s own feed (and other outlets&apos; headlines and
+          summaries for the same story) — plus your bucketed age range, political
+          leaning, gender, and region if you&apos;ve set them — to our AI provider, Anthropic, to
+          generate an explanation. For publishers that allow AI use (currently 21 local outlets, such as WHYY, KQED, and MPR News),
+          our server also reads the article itself so the explanation can be more specific; it
+          isn&apos;t stored or shown to you. We never send your exact age, name, or precise location.
+          Anthropic acts as a data processor for this feature.
         </ThemedText>
         <ThemedText style={styles.paragraph}>
           To keep the app fast and affordable, we cache generated explanations on our own server

@@ -2,12 +2,18 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { CACHE_CONFIG } from '@/constants/newsConfig';
 import { bucketKey, PreferenceBucket } from '@/services/preferencesService';
-import { FactLayer, NewsItem, RelevanceLayer } from '@/types/news';
+import { FactLayer, NewsItem, RelevanceLayer, Side } from '@/types/news';
 import { logger } from '@/utils/logger';
 import { simpleHash } from '@/utils/textUtils';
 
 interface CachedFact {
   fact: FactLayer;
+  timestamp: number;
+  url: string;
+}
+
+interface CachedSides {
+  sides: Side[];
   timestamp: number;
   url: string;
 }
@@ -160,6 +166,36 @@ export class CacheService {
       logger.success('Cached relevance layer');
     } catch (error) {
       logger.error('Error caching relevance layer:', error);
+    }
+  }
+
+  // "Where the sides stand" - per article, like the fact layer.
+  async getSides(item: NewsItem): Promise<Side[] | null> {
+    try {
+      const key = `${CACHE_CONFIG.SIDES_PREFIX}${simpleHash(item.url)}`;
+      const cached = await AsyncStorage.getItem(key);
+      if (!cached) return null;
+      const { sides, timestamp, url }: CachedSides = JSON.parse(cached);
+      if (url !== item.url) return null;
+      if (Date.now() - timestamp > MAX_AGE_MS) {
+        await AsyncStorage.removeItem(key);
+        return null;
+      }
+      return sides;
+    } catch (error) {
+      logger.error('Error reading sides cache:', error);
+      return null;
+    }
+  }
+
+  async setSides(item: NewsItem, sides: Side[]): Promise<void> {
+    try {
+      const key = `${CACHE_CONFIG.SIDES_PREFIX}${simpleHash(item.url)}`;
+      const cached: CachedSides = { sides, timestamp: Date.now(), url: item.url };
+      await AsyncStorage.setItem(key, JSON.stringify(cached));
+      await this.addToIndex(key);
+    } catch (error) {
+      logger.error('Error caching sides:', error);
     }
   }
 

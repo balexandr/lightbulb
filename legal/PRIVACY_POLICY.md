@@ -29,8 +29,9 @@ In the app's Preferences screen, you may optionally set:
 - **Gender** (Woman, Man, or Non-binary — entirely optional, with an
   explicit "Prefer not to say" choice that behaves the same as never
   setting it)
-- **Location** (a broad region, e.g. "Northeast" or "Philadelphia" — not
-  your exact city, zip code, or device location)
+- **Location** (a metro area such as "Philadelphia" or "Kansas City", or a
+  broad region such as "Northeast" — never your address, zip code, or
+  device location)
 
 All of these are stored **only on your device** (local app storage), not
 on any server or account we control. You can change or clear any of them
@@ -61,13 +62,17 @@ When you tap "Illuminate" on an article, the app sends the following to
 our AI provider, **Anthropic** (maker of Claude), to generate an
 explanation:
 
-- The article's headline, source name, and domain (e.g. "bbc.com")
+- The article's headline, source name, and domain (e.g. "bbc.com"), and
+  the short summary the publisher includes in its own RSS feed, plus the
+  headlines and summaries other outlets in your feed gave the same story
+- For publishers whose robots.txt permits AI use (currently 21 local
+  outlets, such as WHYY, KQED, and MPR News), the article's link: our server fetches the article text itself,
+  identifying as "LightbulbBot", and passes it to Anthropic only to write
+  the explanation. It is not stored or shown to you. Every other
+  publisher's full article text is never fetched or sent.
 - If you've set them: your bucketed age range, political leaning, gender,
   and region (e.g. "25-34," "progressive," "woman," "northeast") — never
   your exact age, name, or precise location
-
-We never send the full article text, only the headline and source
-metadata above.
 
 Anthropic acts as a data processor for this feature. See
 [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy) for
@@ -124,10 +129,16 @@ advertising or analytics.
 Lightbulb aggregates headlines from public RSS feeds, currently: BBC,
 NPR, Ars Technica, TechCrunch, The Guardian, Al Jazeera, CBC, The New
 York Times, Wired, Engadget, and Hacker News, plus these hyperlocal
-sources, each surfaced only for readers who set the matching region in
-Preferences: WHYY and Billy Penn (Philadelphia), Gothamist (New York
-City), LA Public Press (Los Angeles), Block Club Chicago (Chicago), KQED
-(Bay Area), and WTOP (Washington, D.C.). [Reddit support exists in the
+sources, each fetched and shown only for readers who set the matching city
+in Preferences: WHYY and Billy Penn (Philadelphia), Gothamist (New York
+City), LA Public Press and CalMatters (Los Angeles), Block Club Chicago
+(Chicago), KQED and CalMatters (Bay Area), WTOP (Washington, D.C.), KJZZ
+(Phoenix), KPBS and CalMatters (San Diego), Texas Tribune (Houston,
+Dallas–Fort Worth, Austin, San Antonio), TPR (San Antonio), WDET
+(Detroit), MPR News (Minneapolis–St. Paul), The Nevada Independent (Las
+Vegas), WPLN (Nashville), Signal Cleveland (Cleveland), The Lens and WWNO
+(New Orleans), WFYI (Indianapolis), WOSU (Columbus), WLRN (Miami), WUWM
+(Milwaukee), WFAE (Charlotte), and KCUR (Kansas City). [Reddit support exists in the
 app's code but is disabled by default as of this writing — update this
 section if it's ever turned back on.] We link to the original publisher
 for every article; we don't republish full article text.

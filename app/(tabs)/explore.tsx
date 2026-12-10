@@ -6,16 +6,27 @@ import { ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 're
 import { PaywallModal } from '@/components/PaywallModal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Region } from '@/constants/newsConfig';
-import { AccentColor, Colors, SurfaceSubtle } from '@/constants/theme';
+import { CITY_REGIONS, Region, REGION_LABELS } from '@/constants/newsConfig';
+import { AccentColor, Colors, OutlineSubtle, SurfaceSubtle } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useThemePreference } from '@/hooks/theme-preference';
 import { useProStatus } from '@/hooks/use-pro-status';
 import { crossLeanService } from '@/services/crossLeanService';
 import { notificationService } from '@/services/notificationService';
 import { purchasesService } from '@/services/purchasesService';
+import { ThemePreference } from '@/services/themePreferenceService';
 import { AgeRange, GenderIdentity, preferencesService, UserPreferences } from '@/services/preferencesService';
 
 type PoliticalStandpoint = NonNullable<UserPreferences['politicalStandpoint']>;
+
+// One selected look for every choice on this screen, light and dark.
+const SELECTED_FILL = `${AccentColor}1F`;
+
+const APPEARANCE_OPTIONS: { value: ThemePreference; label: string; icon: 'brightness-auto' | 'light-mode' | 'dark-mode' }[] = [
+  { value: 'system', label: 'System', icon: 'brightness-auto' },
+  { value: 'light', label: 'Light', icon: 'light-mode' },
+  { value: 'dark', label: 'Dark', icon: 'dark-mode' },
+];
 
 export default function ExploreScreen() {
   const [preferences, setPreferences] = useState<UserPreferences>({});
@@ -24,6 +35,7 @@ export default function ExploreScreen() {
   const [digestPermissionDenied, setDigestPermissionDenied] = useState(false);
   const colorScheme = useColorScheme() ?? 'light';
   const proStatus = useProStatus();
+  const { preference: themePreference, setPreference: setThemePreference } = useThemePreference();
   const [paywallVisible, setPaywallVisible] = useState(false);
   const [restoreMessage, setRestoreMessage] = useState<string | null>(null);
 
@@ -125,16 +137,15 @@ export default function ExploreScreen() {
     { value: 'non-binary', label: 'Non-binary' },
   ];
 
+  // Cities with local news first (alphabetical), then the broad regions
+  // for everyone else.
   const locationOptions: { value: Region; label: string }[] = [
-    { value: 'philadelphia', label: 'Philadelphia, PA' },
-    { value: 'new-york', label: 'New York City' },
+    ...CITY_REGIONS.map(value => ({ value, label: value === 'bay-area' ? 'San Francisco Bay Area' : REGION_LABELS[value] })).sort((a, b) =>
+      a.label.localeCompare(b.label)
+    ),
     { value: 'northeast', label: 'Northeast (other)' },
-    { value: 'chicago', label: 'Chicago' },
     { value: 'midwest', label: 'Midwest (other)' },
-    { value: 'washington-dc', label: 'Washington, D.C.' },
     { value: 'south', label: 'South (other)' },
-    { value: 'los-angeles', label: 'Los Angeles' },
-    { value: 'bay-area', label: 'Bay Area' },
     { value: 'west', label: 'West (other)' },
     { value: 'outside-us', label: 'Outside the U.S.' },
   ];
@@ -195,11 +206,11 @@ export default function ExploreScreen() {
                     styles.optionButton,
                     {
                       backgroundColor: isSelected
-                        ? Colors[colorScheme].tint
+                        ? SELECTED_FILL
                         : colorScheme === 'dark'
                         ? '#2C2C2E'
                         : '#F2F2F7',
-                      borderColor: isSelected ? Colors[colorScheme].tint : 'transparent',
+                      borderColor: isSelected ? AccentColor : 'transparent',
                     },
                   ]}
                   onPress={() => handlePoliticalStandpointChange(option.value)}
@@ -207,7 +218,7 @@ export default function ExploreScreen() {
                   <Text
                     style={[
                       styles.optionLabel,
-                      { color: isSelected ? '#000000' : Colors[colorScheme].text },
+                      { color: Colors[colorScheme].text },
                     ]}
                   >
                     {option.label}
@@ -216,8 +227,8 @@ export default function ExploreScreen() {
                     style={[
                       styles.optionDescription,
                       {
-                        color: isSelected ? '#333333' : Colors[colorScheme].text,
-                        opacity: isSelected ? 1 : 0.6,
+                        color: Colors[colorScheme].text,
+                        opacity: isSelected ? 0.8 : 0.6,
                       },
                     ]}
                   >
@@ -267,11 +278,11 @@ export default function ExploreScreen() {
                     styles.ageRangeButton,
                     {
                       backgroundColor: isSelected
-                        ? Colors[colorScheme].tint
+                        ? SELECTED_FILL
                         : colorScheme === 'dark'
                         ? '#2C2C2E'
                         : '#F2F2F7',
-                      borderColor: isSelected ? Colors[colorScheme].tint : 'transparent',
+                      borderColor: isSelected ? AccentColor : 'transparent',
                     },
                   ]}
                   onPress={() => handleAgeRangeChange(range)}
@@ -279,7 +290,7 @@ export default function ExploreScreen() {
                   <Text
                     style={[
                       styles.ageRangeText,
-                      { color: isSelected ? '#000000' : Colors[colorScheme].text },
+                      { color: Colors[colorScheme].text },
                     ]}
                   >
                     {range}
@@ -309,11 +320,11 @@ export default function ExploreScreen() {
                     styles.ageRangeButton,
                     {
                       backgroundColor: isSelected
-                        ? Colors[colorScheme].tint
+                        ? SELECTED_FILL
                         : colorScheme === 'dark'
                         ? '#2C2C2E'
                         : '#F2F2F7',
-                      borderColor: isSelected ? Colors[colorScheme].tint : 'transparent',
+                      borderColor: isSelected ? AccentColor : 'transparent',
                     },
                   ]}
                   onPress={() => handleGenderChange(option.value)}
@@ -321,7 +332,7 @@ export default function ExploreScreen() {
                   <Text
                     style={[
                       styles.ageRangeText,
-                      { color: isSelected ? '#000000' : Colors[colorScheme].text },
+                      { color: Colors[colorScheme].text },
                     ]}
                   >
                     {option.label}
@@ -348,12 +359,13 @@ export default function ExploreScreen() {
 
         <ThemedView style={styles.section}>
           <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Location
+            Your city
           </ThemedText>
           <ThemedText style={styles.sectionDescription}>
-            A general region, not your exact location - used for relevance and, where available,
-            local news (currently Philadelphia, New York City, Chicago, Washington D.C., Los
-            Angeles, and the Bay Area)
+            Adds your city&apos;s local news to your feed. Most of these outlets let Lightbulb read
+            the whole article, so explanations are more detailed. In New York, Chicago and
+            Washington, D.C., local outlets don&apos;t allow that, so explanations use their
+            summaries. Only the city is stored, never your exact location.
           </ThemedText>
 
           <View style={styles.ageRangeContainer}>
@@ -366,11 +378,11 @@ export default function ExploreScreen() {
                     styles.ageRangeButton,
                     {
                       backgroundColor: isSelected
-                        ? Colors[colorScheme].tint
+                        ? SELECTED_FILL
                         : colorScheme === 'dark'
                         ? '#2C2C2E'
                         : '#F2F2F7',
-                      borderColor: isSelected ? Colors[colorScheme].tint : 'transparent',
+                      borderColor: isSelected ? AccentColor : 'transparent',
                     },
                   ]}
                   onPress={() => handleLocationChange(option.value)}
@@ -378,11 +390,41 @@ export default function ExploreScreen() {
                   <Text
                     style={[
                       styles.ageRangeText,
-                      { color: isSelected ? '#000000' : Colors[colorScheme].text },
+                      { color: Colors[colorScheme].text },
                     ]}
                   >
                     {option.label}
                   </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </ThemedView>
+
+        <ThemedView style={styles.section}>
+          <ThemedText type="subtitle" style={styles.sectionTitle}>
+            Appearance
+          </ThemedText>
+          <View style={styles.segmented} accessibilityRole="radiogroup">
+            {APPEARANCE_OPTIONS.map(option => {
+              const selected = themePreference === option.value;
+              return (
+                <TouchableOpacity
+                  key={option.value}
+                  style={[styles.segment, selected && styles.segmentSelected]}
+                  onPress={() => setThemePreference(option.value)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`${option.label} appearance`}
+                >
+                  <MaterialIcons
+                    name={option.icon}
+                    size={18}
+                    color={selected ? AccentColor : Colors[colorScheme].icon}
+                  />
+                  <ThemedText style={[styles.segmentLabel, selected && styles.segmentLabelSelected]}>
+                    {option.label}
+                  </ThemedText>
                 </TouchableOpacity>
               );
             })}
@@ -611,6 +653,31 @@ const styles = StyleSheet.create({
   },
   legalLink: {
     paddingVertical: 12,
+  },
+  segmented: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  segment: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    minHeight: 44,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: OutlineSubtle,
+  },
+  segmentSelected: {
+    borderColor: AccentColor,
+    backgroundColor: SELECTED_FILL,
+  },
+  segmentLabel: {
+    fontSize: 15,
+  },
+  segmentLabelSelected: {
+    fontWeight: '600',
   },
   proRow: {
     flexDirection: 'row',

@@ -30,7 +30,13 @@ export function describeSourceTrust(trust: SourceTrustInfo): string {
   }
 
   const parts = [OUTLET_TYPE_LABELS[trust.outletType]];
-  parts.push(trust.hasCorrectionsPolicy ? 'corrections policy' : 'no published corrections policy');
+  parts.push(
+    trust.hasCorrectionsPolicy === null
+      ? 'corrections policy not verified'
+      : trust.hasCorrectionsPolicy
+        ? 'corrections policy'
+        : 'no published corrections policy'
+  );
   parts.push(trust.bylineTransparency ? 'bylined' : 'not consistently bylined');
   return parts.join(' · ');
 }

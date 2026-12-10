@@ -2,11 +2,11 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ComponentProps, useEffect, useRef } from 'react';
 import { ActivityIndicator, Animated, Modal, ScrollView, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { AccentColor, Colors, FactColor, Fonts, SuccessColor, TransparencyColor, TrustColor } from '@/constants/theme';
+import { AccentColor, Colors, FactColor, Fonts, SidesColor, SuccessColor, TransparencyColor, TrustColor } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { FlagReason } from '@/services/flagService';
 import { PreferenceBucket } from '@/services/preferencesService';
-import { AIExplanation, RelevanceLayer } from '@/types/news';
+import { AIExplanation, FactBasis, RelevanceLayer } from '@/types/news';
 import { describeImpact } from '@/utils/lensPresets';
 import { logger } from '@/utils/logger';
 import { describeSourceTrust, findFeedConfig } from '@/utils/sourceTrust';
@@ -38,6 +38,8 @@ interface IlluminateModalProps {
   // Threaded straight through to LensCompareSection; this modal never
   // calls that service directly, same separation as onFlag above.
   onPeekLens?: (lensBucket: PreferenceBucket) => Promise<RelevanceLayer | null>;
+  // Opens the Pro paywall from the locked "Where the sides stand" row.
+  onUpgrade?: () => void;
 }
 
 // §17.6 "show your work" - names which bucket values actually shaped the
@@ -99,7 +101,7 @@ function renderSourceTrust(sourceName: string | undefined) {
   );
 }
 
-export function IlluminateModal({ visible, onClose, title, sourceName, url, loading, fromCache, explanation, bucket, onFlag, onPeekLens }: IlluminateModalProps) {
+export function IlluminateModal({ visible, onClose, title, sourceName, url, loading, fromCache, explanation, bucket, onFlag, onPeekLens, onUpgrade }: IlluminateModalProps) {
   const colorScheme = useColorScheme() ?? 'light';
   // Forces LensCompareSection/FlagExplanationPanel to remount - and so
   // reset their own internal state - every time a different article opens,
@@ -139,7 +141,7 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
     if (!explanation) return;
     const summary = explanation.summary.trim() || 'No summary available for this story.';
     const impact = describeImpact(explanation.impact);
-    const message = `${title}\n\n${summary}\n\nWhy this matters to you: ${impact}\n\n${url ? `${url}\n\n` : ''}Explained by Lightbulb`;
+    const message = `${title}\n\n${summary}\n\nWhy this matters to you: ${impact}\n\n${url ? `${url}\n\n` : ''}Explained by Lightbulb: https://getlightbulb.app`;
     try {
       await Share.share({ message });
     } catch (error: any) {
@@ -213,6 +215,7 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                 <ThemedText style={styles.sectionContent}>
                   {explanation.summary.trim() || 'No summary available for this story.'}
                 </ThemedText>
+                <ThemedText style={styles.basisNote}>{describeBasis(explanation.basis, explanation.outlets)}</ThemedText>
               </View>
 
               <View style={[styles.card, { backgroundColor: `${AccentColor}14` }]}>
@@ -222,6 +225,38 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                 </View>
                 <ThemedText style={styles.sectionContent}>{describeImpact(explanation.impact)}</ThemedText>
               </View>
+
+              {explanation.sides && explanation.sides.length > 0 && (
+                <View style={[styles.card, { backgroundColor: `${SidesColor}14` }]}>
+                  <View style={[styles.sectionHeader, styles.rowWithGap]}>
+                    <IconBadge name="balance" tint={SidesColor} />
+                    <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>Where the Sides Stand</ThemedText>
+                  </View>
+                  {explanation.sides.map(side => (
+                    <View key={side.group} style={styles.side}>
+                      <ThemedText type="defaultSemiBold" style={styles.sideGroup}>{side.group}</ThemedText>
+                      <ThemedText style={styles.sectionContent}>{side.position}</ThemedText>
+                    </View>
+                  ))}
+                  <ThemedText style={styles.sidesNote}>Each side&apos;s own argument, summarized. Lightbulb doesn&apos;t take a side.</ThemedText>
+                </View>
+              )}
+
+              {explanation.sidesLocked && onUpgrade && (
+                <TouchableOpacity
+                  onPress={onUpgrade}
+                  style={[styles.card, styles.rowWithGap, { backgroundColor: `${SidesColor}14` }]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Where the sides stand, part of Lightbulb Pro. Opens upgrade options."
+                >
+                  <IconBadge name="lock" tint={SidesColor} />
+                  <View style={styles.lockedText}>
+                    <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>Where the Sides Stand · Pro</ThemedText>
+                    <ThemedText style={styles.sidesNote}>See how each side argues this story.</ThemedText>
+                  </View>
+                  <MaterialIcons name="chevron-right" size={22} color={Colors[colorScheme].icon} />
+                </TouchableOpacity>
+              )}
 
               {onPeekLens && (
                 <LensCompareSection key={instanceKey} explanation={explanation} bucket={bucket} onPeekLens={onPeekLens} />
@@ -238,8 +273,9 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                   <ThemedText style={styles.transparencyText}>{describeBucket(bucket)}</ThemedText>
                 )}
                 <ThemedText style={styles.transparencyText}>
-                  We send Claude this headline, its source, and — only if you&apos;ve set them — your general age
-                  range and political leaning. Never your exact age, name, or location.
+                  We send Claude this headline, its source, the outlet&apos;s own short summary (or the full article,
+                  for outlets that allow it), and — only if you&apos;ve set them — your general age range, region,
+                  political leaning, and gender. Never your exact age, name, or location.
                 </ThemedText>
               </View>
 
@@ -257,7 +293,37 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
   );
 }
 
+// Most outlets don't allow AI to read the full story, so say what this
+// explanation was actually built from.
+export function describeBasis(basis: FactBasis | undefined, outlets?: number): string {
+  if (basis === 'article') return 'Based on the full article.';
+  if (outlets && outlets > 1) return `Based on headlines and short summaries from ${outlets} outlets, not the full articles.`;
+  if (basis === 'headline') return 'Based on the headline only. Read the article for the full story.';
+  return "Based on the headline and the outlet's short summary, not the full article. Read it for the full story.";
+}
+
 const styles = StyleSheet.create({
+  basisNote: {
+    marginTop: 10,
+    fontSize: 13,
+    lineHeight: 18,
+    opacity: 0.7,
+  },
+  side: {
+    marginBottom: 10,
+  },
+  sideGroup: {
+    fontSize: 14,
+    marginBottom: 2,
+  },
+  sidesNote: {
+    fontSize: 12,
+    opacity: 0.6,
+    lineHeight: 17,
+  },
+  lockedText: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },
