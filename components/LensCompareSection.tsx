@@ -17,7 +17,7 @@ interface LensCompareSectionProps {
   explanation: AIExplanation;
   bucket?: PreferenceBucket;
   // §19.1 "See It As"/"compare to the generic version" - a read-only cache
-  // peek the caller (IlluminateModal, via app/(tabs)/index.tsx) wires to
+  // peek the caller (IlluminateModal, via app/index.tsx) wires to
   // aiService.peekRelevance. The only contract this section relies on:
   // "may return null, never generates." IlluminateModal only renders this
   // component at all when a peek function is available, so it's required

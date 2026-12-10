@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Speech from 'expo-speech';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, NativeScrollEvent, NativeSyntheticEvent, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArticleImage } from '@/components/ArticleImage';
@@ -14,6 +14,7 @@ import { FilterMenu } from '@/components/FilterMenu';
 import { IlluminateButton } from '@/components/IlluminateButton';
 import { IlluminateModal } from '@/components/IlluminateModal';
 import { PaywallModal } from '@/components/PaywallModal';
+import { ShrinkingLogo } from '@/components/ShrinkingLogo';
 import { TodayCard, TodayState } from '@/components/TodayCard';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -420,6 +421,15 @@ export default function HomeScreen() {
     await applyPreferences();
   };
 
+  const listRef = useRef<FlatList<FeedRow>>(null);
+  const [scrolled, setScrolled] = useState(false);
+  // Far apart, so a finger resting in between doesn't flip it back and forth.
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = event.nativeEvent.contentOffset.y;
+    if (y > 60) setScrolled(true);
+    else if (y < 10) setScrolled(false);
+  };
+
   const onRefresh = () => {
     setRefreshing(true);
     loadNews(true);
@@ -704,51 +714,51 @@ export default function HomeScreen() {
       <ThemedView
         style={[
           styles.stickyHeader,
-          { paddingTop: insets.top + 12, zIndex: filterMenuVisible ? 1001 : 1 },
+          { paddingTop: insets.top + 6, zIndex: filterMenuVisible ? 1001 : 1 },
         ]}
       >
-        <TouchableOpacity
-          style={[styles.hamburgerButton, isFiltered && styles.hamburgerActive]}
-          onPress={handleToggleFilterMenu}
-          accessibilityLabel={
-            selectedSources.size < totalSources
-              ? `Open source filters. ${selectedSources.size} of ${totalSources} sources selected.`
-              : 'Open source filters'
-          }
-        >
-          <MaterialIcons
-            name={filterMenuVisible ? 'close' : 'filter-list'}
-            size={24}
-            color={isFiltered ? OnAccent : Colors[colorScheme].text}
-          />
-        </TouchableOpacity>
+        <ShrinkingLogo compact={scrolled} onPressBulb={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })} />
 
-        <View style={styles.headerContent}>
-          <Text style={[
-            styles.logo,
-            { color: Colors[colorScheme].text }
-          ]}>
-            Lightbulb
-          </Text>
-        </View>
-
-        {filteredNews.length > 0 ? (
+        <View style={styles.headerButtons}>
+          {filteredNews.length > 0 && (
+            <TouchableOpacity
+              style={[styles.headerButton, briefingState === 'speaking' && styles.hamburgerActive]}
+              onPress={handleToggleBriefing}
+              disabled={briefingState === 'loading'}
+              accessibilityRole="button"
+              accessibilityLabel={`${BRIEFING_LABEL[briefingState]}${briefingIsProOnly && briefingState === 'idle' ? ' · Pro' : ''}`}
+            >
+              <MaterialIcons
+                name={BRIEFING_ICON[briefingState]}
+                size={24}
+                color={briefingState === 'speaking' ? OnAccent : Colors[colorScheme].text}
+              />
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
-            style={[styles.headerRight, briefingState === 'speaking' && styles.hamburgerActive]}
-            onPress={handleToggleBriefing}
-            disabled={briefingState === 'loading'}
-            accessibilityRole="button"
-            accessibilityLabel={`${BRIEFING_LABEL[briefingState]}${briefingIsProOnly && briefingState === 'idle' ? ' · Pro' : ''}`}
+            style={[styles.headerButton, isFiltered && styles.hamburgerActive]}
+            onPress={handleToggleFilterMenu}
+            accessibilityLabel={
+              selectedSources.size < totalSources
+                ? `Open source filters. ${selectedSources.size} of ${totalSources} sources selected.`
+                : 'Open source filters'
+            }
           >
             <MaterialIcons
-              name={BRIEFING_ICON[briefingState]}
+              name={filterMenuVisible ? 'close' : 'filter-list'}
               size={24}
-              color={briefingState === 'speaking' ? OnAccent : Colors[colorScheme].text}
+              color={isFiltered ? OnAccent : Colors[colorScheme].text}
             />
           </TouchableOpacity>
-        ) : (
-          <View style={styles.headerRight} />
-        )}
+          <TouchableOpacity
+            style={styles.headerButton}
+            onPress={() => router.push('/preferences')}
+            accessibilityRole="button"
+            accessibilityLabel="Preferences"
+          >
+            <MaterialIcons name="settings" size={24} color={Colors[colorScheme].text} />
+          </TouchableOpacity>
+        </View>
       </ThemedView>
       <View style={[styles.dateline, { borderColor: Colors[colorScheme].text }]}>
         <ThemedText style={styles.datelineText}>{editionName(readerRegion)}</ThemedText>
@@ -771,6 +781,9 @@ export default function HomeScreen() {
       )}
 
       <FlatList
+        ref={listRef}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
         data={feedRows}
         ListHeaderComponent={
           filteredNews.length > 0 ? (
@@ -832,7 +845,7 @@ export default function HomeScreen() {
             </ThemedView>
           );
         }}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             {loading || refreshing ? null : news.length === 0 ? (
@@ -925,24 +938,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingBottom: 8,
+    paddingBottom: 2,
   },
-  hamburgerButton: {
-    padding: 8,
-    marginRight: 12,
-    borderRadius: 20,
+  headerButtons: {
+    flexDirection: 'row',
+    // Lines the last icon up with the rules below.
+    marginRight: -8,
   },
   hamburgerActive: {
     backgroundColor: AccentColor,
   },
-  headerContent: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  headerRight: {
+  headerButton: {
     width: 40,
     height: 40,
-    marginLeft: 12,
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
@@ -952,12 +960,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     marginHorizontal: 16,
     marginTop: 8,
-  },
-  logo: {
-    fontFamily: HeadlineFont,
-    fontSize: 40,
-    lineHeight: 48,
-    letterSpacing: -1.6,
   },
   dateline: {
     flexDirection: 'row',
@@ -1075,9 +1077,6 @@ const styles = StyleSheet.create({
   comparisonText: {
     fontSize: 12,
     opacity: 0.7,
-  },
-  listContent: {
-    paddingBottom: 20,
   },
   retry: {
     backgroundColor: AccentColor,

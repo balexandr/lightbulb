@@ -36,7 +36,7 @@ interface IlluminateModalProps {
   bucket?: PreferenceBucket;
   onFlag?: (flaggedField: FlagReason, freeText?: string) => Promise<void>;
   // §19.1 "See It As"/"compare to the generic version" - a read-only cache
-  // peek the caller (app/(tabs)/index.tsx) wires to aiService.peekRelevance.
+  // peek the caller (app/index.tsx) wires to aiService.peekRelevance.
   // Threaded straight through to LensCompareSection; this modal never
   // calls that service directly, same separation as onFlag above.
   onPeekLens?: (lensBucket: PreferenceBucket) => Promise<RelevanceLayer | null>;

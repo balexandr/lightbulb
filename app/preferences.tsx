@@ -89,7 +89,7 @@ const GENDERS: ChipOption<GenderIdentity>[] = [
   { value: 'non-binary', label: 'Non-binary' },
 ];
 
-export default function ExploreScreen() {
+export default function PreferencesScreen() {
   const [preferences, setPreferences] = useState<UserPreferences>({});
   const [aiAllowed, setAiAllowed] = useState(false);
   const [crossLeanCount, setCrossLeanCount] = useState(0);
@@ -108,7 +108,7 @@ export default function ExploreScreen() {
     notificationService.isDailyDigestEnabled().then(setDailyDigestEnabled);
   }, []);
 
-  // On every visit, since the city can also be picked on the Home tab.
+  // On every visit, since the city can also be picked on the front page.
   useFocusEffect(
     useCallback(() => {
       loadPreferences();
@@ -187,7 +187,7 @@ export default function ExploreScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <ScrollView style={styles.scrollView} contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 100 }]}>
+      <ScrollView style={styles.scrollView} contentContainerStyle={[styles.scrollContent, { paddingTop: 4, paddingBottom: insets.bottom + 32 }]}>
         <ThemedText type="title" style={styles.title}>Preferences</ThemedText>
 
         <Section title="Your city">

@@ -10,7 +10,7 @@ export type AgeRange = '18-24' | '25-34' | '35-44' | '45-54' | '55-64' | '65+';
 // this matters to you" framing (§14.5), never become a place for a reader
 // to write in anything unbounded. "Prefer not to say" isn't its own stored
 // value - it maps to leaving this field unset, same pattern as every other
-// preference here (see the UI's toggle-off behavior in explore.tsx).
+// preference here (see the UI's toggle-off behavior in preferences.tsx).
 export type GenderIdentity = 'woman' | 'man' | 'non-binary';
 
 export interface UserPreferences {

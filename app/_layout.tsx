@@ -7,13 +7,14 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import 'react-native-reanimated';
 
+import { Colors } from '@/constants/theme';
 import { ThemePreferenceProvider } from '@/hooks/theme-preference';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { cacheService } from '@/services/cacheService';
 import { purchasesService } from '@/services/purchasesService';
 
 export const unstable_settings = {
-  anchor: '(tabs)',
+  anchor: 'index',
 };
 
 export default function RootLayout() {
@@ -43,8 +44,18 @@ function AppShell() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack
+        // Each page has its own big title, so the bar is just a way back.
+        screenOptions={{
+          headerTitle: '',
+          headerBackTitle: 'Back',
+          headerShadowVisible: false,
+          headerTintColor: Colors[colorScheme ?? 'light'].text,
+          headerStyle: { backgroundColor: Colors[colorScheme ?? 'light'].background },
+        }}
+      >
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="preferences" options={{ title: 'Preferences' }} />
       </Stack>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
     </ThemeProvider>

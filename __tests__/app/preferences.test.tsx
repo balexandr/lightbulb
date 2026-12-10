@@ -5,7 +5,7 @@ import { crossLeanService } from '@/services/crossLeanService';
 import { notificationService } from '@/services/notificationService';
 import { preferencesService } from '@/services/preferencesService';
 
-import ExploreScreen from '@/app/(tabs)/explore';
+import PreferencesScreen from '@/app/preferences';
 
 jest.mock('expo-router', () => ({
   Link: ({ children }: any) => children,
@@ -35,7 +35,7 @@ const mockPreferencesService = preferencesService as jest.Mocked<typeof preferen
 const mockCrossLeanService = crossLeanService as jest.Mocked<typeof crossLeanService>;
 const mockNotificationService = notificationService as jest.Mocked<typeof notificationService>;
 
-describe('ExploreScreen', () => {
+describe('PreferencesScreen', () => {
   beforeEach(() => {
     mockPreferencesService.getPreferences.mockResolvedValue({});
     mockPreferencesService.savePreferences.mockResolvedValue();
@@ -52,14 +52,14 @@ describe('ExploreScreen', () => {
   it('loads and reflects previously saved preferences', async () => {
     mockPreferencesService.getPreferences.mockResolvedValue({ politicalStandpoint: 'progressive', ageRange: '25-34' });
 
-    render(<ExploreScreen />);
+    render(<PreferencesScreen />);
 
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
     expect(screen.getByText('Progressive')).toBeTruthy();
   });
 
   it('saves a political standpoint when an option is tapped', async () => {
-    render(<ExploreScreen />);
+    render(<PreferencesScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
     fireEvent.press(screen.getByText('Conservative'));
@@ -73,7 +73,7 @@ describe('ExploreScreen', () => {
 
   it('deselects a political standpoint when tapped again', async () => {
     mockPreferencesService.getPreferences.mockResolvedValue({ politicalStandpoint: 'liberal' });
-    render(<ExploreScreen />);
+    render(<PreferencesScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
     fireEvent.press(screen.getByText('Liberal'));
@@ -86,7 +86,7 @@ describe('ExploreScreen', () => {
   });
 
   it('saves an age range selection', async () => {
-    render(<ExploreScreen />);
+    render(<PreferencesScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
     fireEvent.press(screen.getByText('45-54'));
@@ -99,7 +99,7 @@ describe('ExploreScreen', () => {
   });
 
   it('saves a location selection', async () => {
-    render(<ExploreScreen />);
+    render(<PreferencesScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
     fireEvent.press(screen.getByLabelText('Choose your city'));
@@ -114,7 +114,7 @@ describe('ExploreScreen', () => {
 
   it('deselects a location when tapped again', async () => {
     mockPreferencesService.getPreferences.mockResolvedValue({ location: 'philadelphia' });
-    render(<ExploreScreen />);
+    render(<PreferencesScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
     fireEvent.press(await screen.findByLabelText('Your city: Philadelphia. Change city'));
@@ -128,7 +128,7 @@ describe('ExploreScreen', () => {
   });
 
   it('saves a gender selection', async () => {
-    render(<ExploreScreen />);
+    render(<PreferencesScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
     fireEvent.press(screen.getByText('Non-binary'));
@@ -142,7 +142,7 @@ describe('ExploreScreen', () => {
 
   it('deselects a gender when tapped again', async () => {
     mockPreferencesService.getPreferences.mockResolvedValue({ gender: 'woman' });
-    render(<ExploreScreen />);
+    render(<PreferencesScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
     fireEvent.press(screen.getByText('Woman'));
@@ -155,7 +155,7 @@ describe('ExploreScreen', () => {
   });
 
   it('shows the data-use reassurance notice', async () => {
-    render(<ExploreScreen />);
+    render(<PreferencesScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
     expect(screen.getByText(/never sold or shared with advertisers/)).toBeTruthy();
@@ -164,14 +164,14 @@ describe('ExploreScreen', () => {
   describe('daily digest notification (§16.3 #2)', () => {
     it('reflects the currently saved enabled state on load', async () => {
       mockNotificationService.isDailyDigestEnabled.mockResolvedValue(true);
-      render(<ExploreScreen />);
+      render(<PreferencesScreen />);
 
       await waitFor(() => expect(mockNotificationService.isDailyDigestEnabled).toHaveBeenCalled());
       expect(screen.getByRole('switch', { name: 'Morning alert' }).props.value).toBe(true);
     });
 
     it('enables the digest when the toggle is switched on', async () => {
-      render(<ExploreScreen />);
+      render(<PreferencesScreen />);
       await waitFor(() => expect(mockNotificationService.isDailyDigestEnabled).toHaveBeenCalled());
 
       fireEvent(screen.getByRole('switch', { name: 'Morning alert' }), 'valueChange', true);
@@ -182,7 +182,7 @@ describe('ExploreScreen', () => {
 
     it('shows a notice and reverts the toggle when permission is denied', async () => {
       mockNotificationService.setDailyDigestEnabled.mockResolvedValue('permission-denied');
-      render(<ExploreScreen />);
+      render(<PreferencesScreen />);
       await waitFor(() => expect(mockNotificationService.isDailyDigestEnabled).toHaveBeenCalled());
 
       fireEvent(screen.getByRole('switch', { name: 'Morning alert' }), 'valueChange', true);
@@ -193,7 +193,7 @@ describe('ExploreScreen', () => {
 
     it('shows an unavailable message instead of a toggle when not supported (web)', async () => {
       mockNotificationService.isSupported.mockReturnValue(false);
-      render(<ExploreScreen />);
+      render(<PreferencesScreen />);
 
       await waitFor(() => expect(screen.getByText(/Not available on web/)).toBeTruthy());
       expect(screen.queryByRole('switch', { name: 'Morning alert' })).toBeNull();
@@ -202,7 +202,7 @@ describe('ExploreScreen', () => {
 
   describe('"read across the aisle" count (§17.7)', () => {
     it('does not show the count when no political standpoint is set', async () => {
-      render(<ExploreScreen />);
+      render(<PreferencesScreen />);
       await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
       expect(screen.queryByText(/differently-leaning/)).toBeNull();
@@ -210,7 +210,7 @@ describe('ExploreScreen', () => {
 
     it('shows a zero-state message when a standpoint is set but nothing has been read yet', async () => {
       mockPreferencesService.getPreferences.mockResolvedValue({ politicalStandpoint: 'progressive' });
-      render(<ExploreScreen />);
+      render(<PreferencesScreen />);
 
       await waitFor(() =>
         expect(screen.getByText("You haven't read from a differently-leaning source this month.")).toBeTruthy()
@@ -220,7 +220,7 @@ describe('ExploreScreen', () => {
     it('shows the tracked count as a plain, non-scored sentence', async () => {
       mockPreferencesService.getPreferences.mockResolvedValue({ politicalStandpoint: 'conservative' });
       mockCrossLeanService.getMonthlyCount.mockResolvedValue(3);
-      render(<ExploreScreen />);
+      render(<PreferencesScreen />);
 
       await waitFor(() =>
         expect(screen.getByText("You've read from 3 differently-leaning sources this month.")).toBeTruthy()
@@ -230,7 +230,7 @@ describe('ExploreScreen', () => {
     it('uses singular phrasing for a count of exactly one', async () => {
       mockPreferencesService.getPreferences.mockResolvedValue({ politicalStandpoint: 'moderate' });
       mockCrossLeanService.getMonthlyCount.mockResolvedValue(1);
-      render(<ExploreScreen />);
+      render(<PreferencesScreen />);
 
       await waitFor(() =>
         expect(screen.getByText("You've read from 1 differently-leaning source this month.")).toBeTruthy()
@@ -239,7 +239,7 @@ describe('ExploreScreen', () => {
   });
 
   it('turns AI personalizing on and off, off until allowed', async () => {
-    render(<ExploreScreen />);
+    render(<PreferencesScreen />);
     const toggle = () => screen.getByRole('switch', { name: 'Personalize with AI' });
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
     expect(toggle().props.value).toBe(false);
@@ -254,7 +254,7 @@ describe('ExploreScreen', () => {
   });
 
   it('links to the Privacy Policy and Terms of Service', async () => {
-    render(<ExploreScreen />);
+    render(<PreferencesScreen />);
     await waitFor(() => expect(mockPreferencesService.getPreferences).toHaveBeenCalled());
 
     expect(screen.getByText('Privacy Policy')).toBeTruthy();

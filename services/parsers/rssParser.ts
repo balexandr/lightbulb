@@ -108,7 +108,7 @@ export class RSSParser {
   }
 
   // Below this, an image looks visibly soft/blurry once stretched to fill
-  // a full-width, 200pt-tall card (see app/(tabs)/index.tsx's
+  // a full-width, 200pt-tall card (see app/index.tsx's
   // styles.articleImage) - well above the old 50px floor, which really only
   // ever caught literal tracking pixels, not genuinely undersized thumbnails
   // like BBC's 240x135 (see isValidImage).

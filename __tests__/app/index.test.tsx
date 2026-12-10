@@ -3,6 +3,7 @@ import { Alert, Linking, RefreshControl, StyleSheet } from 'react-native';
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
+import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
 
 import { AccentColor } from '@/constants/theme';
@@ -17,7 +18,7 @@ import { preferencesService } from '@/services/preferencesService';
 import { todayService } from '@/services/todayService';
 import { NewsItem } from '@/types/news';
 
-import HomeScreen from '@/app/(tabs)/index';
+import HomeScreen from '@/app/index';
 
 // The screen re-reads preferences on focus; outside a navigator, run that
 // once on mount like the real first focus.
@@ -300,6 +301,13 @@ describe('HomeScreen', () => {
 
     sendSides({ sides: [{ group: 'Supporters', position: 'It helps.' }] });
     await waitFor(() => screen.getByText('Supporters'));
+  });
+
+  it('opens Preferences from the gear', async () => {
+    mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
+    render(<HomeScreen />);
+    fireEvent.press(await screen.findByLabelText('Preferences'));
+    expect(router.push).toHaveBeenCalledWith('/preferences');
   });
 
   it('asks before sending preferences to the AI, and a no keeps them out', async () => {

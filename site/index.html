@@ -132,7 +132,7 @@ span.btn.solid:hover{opacity:1}
 .status{display:flex;justify-content:space-between;align-items:center;padding:10px 22px 4px;font-size:12px;font-weight:600}
 .status .mi{font-size:14px;margin-left:3px}
 .notch{position:absolute;top:7px;left:50%;width:84px;height:22px;margin-left:-42px;background:#11181C;border-radius:12px}
-.app-h{display:grid;grid-template-columns:24px 1fr 24px;align-items:center;text-align:center;padding:4px 12px 5px}
+.app-h{display:grid;grid-template-columns:1fr repeat(3,18px);gap:9px;align-items:center;padding:4px 12px 5px}
 .app-h .hdr{font-size:18px}
 .app-h .w{font:700 30px/1.1 Besley,Georgia,serif;letter-spacing:-.04em}
 .dateline{display:flex;justify-content:space-between;margin:0 12px;padding:4px 0;border:solid var(--ph-ink);border-width:1px 0;font-size:9.5px;font-weight:500}
@@ -156,10 +156,6 @@ span.btn.solid:hover{opacity:1}
 .art h4{margin:0;font:700 13.5px/1.2 Besley,Georgia,serif}
 .art h4.lead{font-size:20px;line-height:1.15}
 .art .wide{display:block;width:calc(100% + 24px);max-width:none;margin:0 -12px 9px;aspect-ratio:3/2;object-fit:cover}
-.tabs{display:grid;grid-template-columns:1fr 1fr;padding:6px 0 10px;border-top:1px solid var(--ph-border);background:light-dark(#f7f7f7,#1c1e1f);font-size:8.5px;text-align:center}
-.tabs>span{display:grid;gap:1px;opacity:.5}
-.tabs>.on{opacity:1}
-.tabs .mi{font-size:18px}
 .art h4,.atitle,.cc h4{letter-spacing:-.02em}
 .meta{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
 .pill{display:inline-flex;align-items:center;gap:2px;background:var(--yellow);color:#11181C;border-radius:12px;padding:3px 7px;font-weight:600;font-size:10px;white-space:nowrap}
@@ -425,7 +421,7 @@ footer a:hover{text-decoration:underline}
           <div class="notch"></div>
           <div class="status"><span>12:16</span><span class="sig"><span class="mi">signal_cellular_alt</span><span class="mi">battery_full</span></span></div>
           <div class="feedview"><div class="feedtrack">
-          <div class="app-h"><span class="mi hdr">filter_list</span><div class="w">Lightbulb</div><span class="mi hdr">headset</span></div>
+          <div class="app-h"><div class="w">Lightbulb</div><span class="mi hdr">headset</span><span class="mi hdr">filter_list</span><span class="mi hdr">settings</span></div>
           <div class="dateline"><span>Philadelphia edition</span><span>Thursday, December 10</span></div>
           <div class="sec first"><span>What affects you today</span><span class="badge yellow"><svg class="bulb" viewBox="102 128 820 822" aria-hidden="true"><use href="#bulb"/></svg></span></div>
           <div class="slim"><div><p>If you buy health insurance through Pennie, you must pick a plan <span class="key">by December 15</span>.</p><span class="src">WHYY</span></div><img src="/img/pennie.jpg" alt=""></div>
@@ -443,7 +439,6 @@ footer a:hover{text-decoration:underline}
           <div class="art"><img class="wide" src="/img/inflation.jpg" alt=""><h4 class="lead">Inflation Eased in November, but Price Increases Remain Widespread</h4><div class="meta"><span class="src"><b>NYTimes</b> · <span class="lean">Source: Left-leaning · </span>15m ago</span><span class="pill"><svg class="bulb" viewBox="102 128 820 822" aria-hidden="true"><use href="#bulb"/></svg>Illuminate</span></div><div class="cmp"><span class="mi">compare_arrows</span>See how 2 other outlets covered this</div></div>
           <div class="art"><div class="slim"><h4>What can Germany’s far-right AfD do with its new power in east?</h4><img src="/img/germany.jpg" alt=""></div><div class="meta"><span class="src"><b>BBC</b> · <span class="lean">Source: Center · </span>1h ago</span><span class="pill"><svg class="bulb" viewBox="102 128 820 822" aria-hidden="true"><use href="#bulb"/></svg>Illuminate</span></div><div class="cmp"><span class="mi">compare_arrows</span>See how 2 other outlets covered this</div></div>
           </div></div>
-          <div class="tabs"><span class="on"><span class="mi">home</span>Home</span><span><span class="mi">settings</span>Preferences</span></div>
         </div>
         <figcaption class="cap"><b>Your city comes first</b>What affects you, then your city’s biggest stories, then the day’s top news.</figcaption>
       </figure>

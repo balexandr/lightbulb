@@ -84,7 +84,7 @@ export type Region =
   | 'outside-us';
 
 // Short display labels for compact UI (e.g. §17.1's "Relevant to you: X"
-// card badge). Deliberately separate from explore.tsx's own location-picker
+// card badge). Deliberately separate from preferences.tsx's own location-picker
 // labels ("Philadelphia, PA", "Northeast (other)") - those need to read
 // well as a list of choices, this needs to read well inline in a small tag.
 // The named cities - each has at least one local source below.
