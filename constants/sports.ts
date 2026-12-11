@@ -59,7 +59,7 @@ function team(name: string, sport: Sport, feeds: SportsFeed[], keywords: RegExp)
 // Each league's Rumors site has a feed for every team: injuries, trades,
 // signings. `slug` is the team's part of its address there.
 const leagueTeam = (sport: Sport, site: string) => (name: string, slug: string, feeds: SportsFeed[], keywords = named(name)) =>
-  team(name, sport, [...feeds, { ...newsroom(`${site}: ${name}`, `https://www.${site.toLowerCase().replace(/ /g, '')}.com/${slug}/feed`), roundups: true }], keywords);
+  team(name, sport, [...feeds, { ...newsroom(`${site}: ${name}`, `https://www.${site.toLowerCase().replace(/ /g, '')}.com/${slug}/feed`), roundups: true, fullStory: true }], keywords);
 const football = leagueTeam('football', 'Pro Football Rumors');
 const basketball = leagueTeam('basketball', 'Hoops Rumors');
 const baseball = leagueTeam('baseball', 'MLB Trade Rumors');

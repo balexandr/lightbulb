@@ -59,6 +59,33 @@ describe('POST /api/illuminate', () => {
     expect(mockParse).not.toHaveBeenCalled();
   });
 
+  describe('a sports story on its own', () => {
+    beforeEach(() => { process.env.ANTHROPIC_API_KEY = 'test-key'; });
+    const ask = async (over: object) => {
+      const body = { item: { ...makeItem(), description: 'A goalie is hurt.', ...over }, team: 'Flyers', needFact: true, needRelevance: false };
+      return { body, json: await (await POST(makeRequest(body))).json() };
+    };
+
+    it('takes one call, made from the whole story, and is shared', async () => {
+      mockParse.mockResolvedValueOnce({ parsed_output: { summary: 'He went on injured reserve.' } });
+      const { body, json } = await ask({ story: 'The Flyers put Vladar on IR. '.repeat(500) });
+      expect(json.fact).toEqual({ summary: 'He went on injured reserve.', basis: 'article' });
+      const { messages, system } = mockParse.mock.calls[0][0];
+      expect(system).toContain('You retell a sports story');
+      expect(messages[0].content).toContain('Team: Flyers');
+      expect(messages[0].content).toContain('The Flyers put Vladar on IR.');
+      expect(messages[0].content.length).toBeLessThan(3500);
+      await POST(makeRequest(body));
+      expect(mockParse).toHaveBeenCalledTimes(1);
+    });
+
+    it('cuts what it made up, with no second call', async () => {
+      mockParse.mockResolvedValueOnce({ parsed_output: { summary: 'A goalie is hurt. He must clear waivers.' } });
+      expect((await ask({})).json.fact).toEqual({ summary: 'A goalie is hurt.', basis: 'summary' });
+      expect(mockParse).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('returns 400 for invalid JSON', async () => {
     process.env.ANTHROPIC_API_KEY = 'test-key';
     const request = new Request('http://localhost/api/illuminate', {

@@ -3,6 +3,7 @@ import { isFullTextHost } from '@/utils/fullTextHosts';
 import { logger } from '@/utils/logger';
 import { getApiBaseUrl } from '@/utils/networkUtils';
 import { paywallErrorFrom } from '@/utils/paywallError';
+import { isThinStory } from '@/utils/thinStory';
 
 import { aiConsentService, NOTHING_SHARED } from './aiConsentService';
 import { cacheService } from './cacheService';
@@ -32,6 +33,7 @@ class AIService {
       domain: item.domain,
       source: { name: item.source.name },
       ...(item.description ? { description: item.description } : {}),
+      ...(item.story ? { story: item.story } : {}),
       // Only for outlets that allow AI to read the full story (the server
       // re-checks; see utils/articleText.ts). Everything else stays
       // headline + summary, and no URL is sent.
@@ -63,6 +65,7 @@ class AIService {
   }
 
   async explainNews(item: NewsItem, related: NewsItem[] = []): Promise<AIExplanation> {
+    if (isThinStory(item, related)) return { summary: item.description ?? '', impact: '', basis: 'blurb' };
     // A sports story is explained for its team, with nothing about the
     // reader.
     const ownBucket = item.team ? NOTHING_SHARED : preferencesService.getPreferenceBucket(await preferencesService.getPreferences());
@@ -79,14 +82,15 @@ class AIService {
     // show either way.
     const { fact: cachedFact, relevance: cachedRelevance } = own.fact && own.relevance ? own : shared;
 
-    if (cachedFact && cachedRelevance) {
+    if (cachedFact && (cachedRelevance || item.team)) {
       logger.success('Using cached explanation');
-      const explanation: AIExplanation = { ...cachedFact, ...cachedRelevance };
+      const explanation: AIExplanation = { ...cachedFact, ...(cachedRelevance ?? { impact: '' }) };
       return cachedSides ? { ...explanation, sides: cachedSides } : explanation;
     }
 
     const needFact = !cachedFact;
-    const needRelevance = !cachedRelevance;
+    // A sports story's one answer says what it means, too.
+    const needRelevance = !cachedRelevance && !item.team;
     logger.info(`Cache ${needFact ? 'miss' : 'hit'} on fact, ${needRelevance ? 'miss' : 'hit'} on relevance - requesting only what's missing`);
 
     // Any failure is thrown, and the screen says so. Never fill in with
@@ -110,7 +114,7 @@ class AIService {
 
     const result: IlluminateResponseBody = await response.json();
     const fact = result.fact ?? cachedFact;
-    const relevance = result.relevance ?? cachedRelevance;
+    const relevance = result.relevance ?? cachedRelevance ?? (item.team ? { impact: '' } : null);
 
     if (!fact || !relevance) {
       throw new Error('Illuminate response was missing a layer that should have been present.');

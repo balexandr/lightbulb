@@ -20,6 +20,14 @@ function wrapFeed(itemsXml: string): string {
 }
 
 describe('RSSParser.parseFeed', () => {
+  it("keeps the whole story only from feeds that allow it", () => {
+    const xml = wrapFeed(`
+      <item><title>A</title><link>https://example.com/a</link><description>Short.</description><content:encoded><![CDATA[<p>One.</p><p>Two &#38; three.</p>]]></content:encoded></item>
+    `);
+    expect(rssParser.parseFeed(xml, feedConfig)[0].story).toBeUndefined();
+    expect(rssParser.parseFeed(xml, { ...feedConfig, fullStory: true })[0]).toMatchObject({ description: 'Short.', story: 'One. Two & three.' });
+  });
+
   it('parses a basic item', () => {
     const xml = wrapFeed(`
       <item>

@@ -177,6 +177,9 @@ export interface RSSFeedConfig {
   // and on by default only for readers in one of them (see
   // feedServesRegion and services/newsService.ts).
   localRegions?: Region[];
+  // Its feed carries whole stories, and its robots.txt allows AI, so
+  // Illuminate may work from them.
+  fullStory?: boolean;
 }
 
 export function isLocalFeed(feed: RSSFeedConfig): boolean {

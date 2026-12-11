@@ -6,6 +6,8 @@ import { logger } from '@/utils/logger';
 import { cleanHTML, extractDomain, toPlainSnippet } from '@/utils/textUtils';
 
 export const DESCRIPTION_MAX_LENGTH = 400;
+// Plenty to explain it from, and keeps the AI's bill small.
+export const STORY_MAX_LENGTH = 3000;
 
 const xmlParser = new XMLParser({
   ignoreAttributes: false,
@@ -85,10 +87,13 @@ export class RSSParser {
 
     const imageUrl = this.extractImageUrl(item, description, contentEncoded, feedConfig);
     const cleanTitle = cleanHTML(title);
-    // Only <description>, never content:encoded (that's the full article).
+    // Only <description>: content:encoded is the full article, which is
+    // for explaining the story, where that's allowed, and never shown.
     // Dropped when it's empty or just repeats the headline.
     const snippet = toPlainSnippet(description, DESCRIPTION_MAX_LENGTH);
     const summary = snippet && snippet !== cleanTitle ? snippet : undefined;
+
+    const story = feedConfig.fullStory ? toPlainSnippet(contentEncoded.replace(/<\/(?:p|li|h\d)>|<br\s*\/?>/gi, '$& '), STORY_MAX_LENGTH) : '';
 
     return {
       id: `rss-${feedConfig.name}-${link}`,
@@ -103,6 +108,7 @@ export class RSSParser {
       imageUrl,
       domain: extractDomain(link),
       ...(summary ? { description: summary } : {}),
+      ...(story.length > (summary?.length ?? 0) ? { story } : {}),
     };
   }
 

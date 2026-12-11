@@ -1,10 +1,10 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Image, Modal, ScrollView, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Image, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import { Colors, Divider, HeadlineFont } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { NewsItem } from '@/types/news';
-import { logger } from '@/utils/logger';
+import { shareText } from '@/utils/shareText';
 import { describeSourceTrust, findFeedConfig } from '@/utils/sourceTrust';
 import { diffTitleWords } from '@/utils/storyClustering';
 import { ThemedText } from './themed-text';
@@ -53,11 +53,7 @@ export function CoverageComparisonModal({ visible, onClose, mainItem, relatedIte
   const handleShare = async () => {
     const lines = allItems.map(item => `${item.source.name}: "${item.title}"`);
     const message = `${allItems.length} outlets covering this story:\n\n${lines.join('\n')}\n\nRead it: ${mainItem.url}\n\nSee how coverage differs with Lightbulb: https://getlightbulb.app`;
-    try {
-      await Share.share({ message });
-    } catch (error: any) {
-      logger.error('Error sharing coverage comparison:', error);
-    }
+    await shareText(message);
   };
 
   return (

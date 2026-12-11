@@ -66,6 +66,24 @@ describe('AIService.explainNews', () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
+  it('asks for a sports story in one answer, and keeps it', async () => {
+    mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ fact }) });
+    const item = makeItem({ team: 'Eagles', story: 'It all.' });
+    expect(await aiService.explainNews(item)).toEqual({ ...fact, impact: '' });
+    const body = JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body);
+    expect(body).toMatchObject({ item: { story: 'It all.' }, team: 'Eagles', needFact: true, needRelevance: false });
+
+    mockCacheService.getExplanation.mockResolvedValue({ fact, relevance: null });
+    expect(await aiService.explainNews(item)).toEqual({ ...fact, impact: '' });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't ask AI about a sports story with one short line", async () => {
+    expect(await aiService.explainNews(makeItem({ team: 'Sixers', description: 'A dud.' }))).toEqual({ summary: 'A dud.', impact: '', basis: 'blurb' });
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
   it('requests both layers on a full cache miss, and caches both independently', async () => {
     mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
     mockPreferencesService.getPreferenceBucket.mockReturnValue({ ...unspecifiedBucket, stance: 'moderate' as any });

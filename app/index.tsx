@@ -674,7 +674,7 @@ export default function HomeScreen() {
     // Sports are explained for the team, so nothing about the reader is used.
     const ownBucket = item.team ? NOTHING_SHARED : preferencesService.getPreferenceBucket(await preferencesService.getPreferences());
     const onPhone = await cacheService.getExplanation(item, ownBucket);
-    const isOnPhone = !!(onPhone.fact && onPhone.relevance);
+    const isOnPhone = !!(onPhone.fact && (onPhone.relevance || item.team));
     // Before the sheet opens: iOS can't show an alert over one mid-slide.
     if (!isOnPhone) await aiConsentService.askIfNeeded(ownBucket);
     const bucket = await aiConsentService.sharedBucket(ownBucket);

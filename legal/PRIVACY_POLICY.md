@@ -70,8 +70,11 @@ explanation:
 - For publishers whose robots.txt permits AI use (currently 33 local
   outlets, such as WHYY, KQED, and MPR News), the article's link: our server fetches the article text itself,
   identifying as "LightbulbBot", and passes it to Anthropic only to write
-  the explanation. It is not stored or shown to you. Every other
-  publisher's full article text is never fetched or sent.
+  the explanation. It is not stored or shown to you. Four sports sites
+  (Pro Football Rumors, Hoops Rumors, MLB Trade Rumors, and Pro Hockey
+  Rumors) include the article's text in their public feeds; the app sends
+  up to 3,000 characters of it, for the same use. Every other publisher's
+  full article text is never sent.
 - If you've set them **and allowed it** (the app asks first, and the choice
   can be changed anytime in Preferences): your bucketed age range, political leaning, gender,
   and region (e.g. "25-34," "progressive," "woman," "northeast") — never

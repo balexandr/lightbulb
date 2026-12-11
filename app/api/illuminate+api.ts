@@ -12,6 +12,7 @@ import {
   generateFanView,
   generateRelevance,
   generateSides,
+  generateSportsStory,
   IlluminateRequestItem,
   isResponse,
   normalizeBucket,
@@ -111,7 +112,8 @@ export async function POST(request: Request): Promise<Response> {
 
   let fact: FactLayer | undefined;
   if (needFact) {
-    const result = await generateFact(anthropic, item, loadText);
+    // A sports story asked for alone gets the one-call version.
+    const result = team && !needRelevance ? await generateSportsStory(anthropic, item, team) : await generateFact(anthropic, item, loadText);
     if (isResponse(result)) {
       return result;
     }

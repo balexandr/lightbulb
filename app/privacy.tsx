@@ -45,7 +45,9 @@ export default function PrivacyPolicyScreen() {
           generate an explanation. The app asks before sending those the first time, explanations work
           without them, and you can change your answer anytime in Preferences. For publishers that allow AI use (currently 33 local outlets, such as WHYY, KQED, and MPR News),
           our server also reads the article itself so the explanation can be more specific; it
-          isn&apos;t stored or shown to you. We never send your exact age, name, or precise location.
+          isn&apos;t stored or shown to you. Four sports sites (Pro Football Rumors, Hoops Rumors, MLB Trade
+          Rumors, and Pro Hockey Rumors) put the article&apos;s text in their public feeds, and the app sends
+          part of it for the same use. We never send your exact age, name, or precise location.
           Anthropic acts as a data processor for this feature.
         </ThemedText>
         <ThemedText style={styles.paragraph}>

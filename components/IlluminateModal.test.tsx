@@ -22,6 +22,17 @@ describe('IlluminateModal', () => {
     expect(screen.getByText('The impact.')).toBeTruthy();
   });
 
+  it("shows the outlet's own line as just that", () => {
+    const onOpenArticle = jest.fn();
+    render(<IlluminateModal visible title="A headline" sourceName="The Sixer Sense" team="Sixers" explanation={{ summary: 'A dud.', impact: '', basis: 'blurb' }} onOpenArticle={onOpenArticle} onClose={jest.fn()} />);
+    expect(screen.getByText('A dud.')).toBeTruthy();
+    expect(screen.getByText("That's all The Sixer Sense shares with apps like this one.")).toBeTruthy();
+    expect(screen.queryByText(/can be wrong/)).toBeNull();
+    expect(screen.queryByText(/What It Means/)).toBeNull();
+    fireEvent.press(screen.getByText('Read the full story at The Sixer Sense'));
+    expect(onOpenArticle).toHaveBeenCalled();
+  });
+
   it('warns that explanations can be wrong', () => {
     render(<IlluminateModal visible title="A headline" explanation={explanation} onClose={jest.fn()} />);
     expect(screen.getByText(/can be wrong and aren't financial, legal, or medical advice/)).toBeTruthy();

@@ -1,6 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ComponentProps, useEffect, useRef } from 'react';
-import { ActivityIndicator, Animated, Modal, ScrollView, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Animated, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import { AccentColor, Colors, FactColor, HeadlineFont, OnAccent, SidesColor, SuccessColor, TransparencyColor, TrustColor } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -8,8 +8,8 @@ import { FlagReason } from '@/services/flagService';
 import { PreferenceBucket } from '@/services/preferencesService';
 import { AIExplanation, FactBasis, RelevanceLayer } from '@/types/news';
 import { describeImpact } from '@/utils/lensPresets';
-import { logger } from '@/utils/logger';
 import { explanationShareMessage } from '@/utils/shareMessage';
+import { shareText } from '@/utils/shareText';
 import { describeSourceTrust, findFeedConfig } from '@/utils/sourceTrust';
 import { FlagExplanationPanel } from './FlagExplanationPanel';
 import { LensCompareSection } from './LensCompareSection';
@@ -147,16 +147,16 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
   const handleShare = async () => {
     if (!explanation) return;
     const message = explanationShareMessage({ title, url, explanation, bucket });
-    try {
-      await Share.share({ message });
-    } catch (error: any) {
-      logger.error('Error sharing explanation:', error);
-    }
+    await shareText(message);
   };
 
+  // The outlet's own line, with no AI: there's nothing to explain, so
+  // the button to the story is the point.
+  const isBlurb = explanation?.basis === 'blurb';
+
   const readStory = onOpenArticle && (
-    <TouchableOpacity onPress={onOpenArticle} style={[styles.button, { borderColor: Colors[colorScheme].text }]} accessibilityRole="link">
-      <ThemedText style={styles.buttonText}>Read the full story{sourceName ? ` at ${sourceName}` : ''}</ThemedText>
+    <TouchableOpacity onPress={onOpenArticle} style={[styles.button, isBlurb ? { backgroundColor: AccentColor, borderColor: AccentColor } : { borderColor: Colors[colorScheme].text }]} accessibilityRole="link">
+      <ThemedText style={[styles.buttonText, isBlurb && { color: OnAccent }]}>Read the full story{sourceName ? ` at ${sourceName}` : ''}</ThemedText>
     </TouchableOpacity>
   );
 
@@ -177,7 +177,7 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
             </Animated.View>
             <View>
               <ThemedText type="title" style={styles.headerTitle}>Illuminate</ThemedText>
-              <ThemedText style={styles.headerSubtitle}>{team ? 'Fact, then what it means' : 'Fact, then personal context'}</ThemedText>
+              <ThemedText style={styles.headerSubtitle}>{team ? 'The story, in short' : 'Fact, then personal context'}</ThemedText>
             </View>
           </View>
           <View style={styles.headerActions}>
@@ -219,21 +219,21 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
               <View style={[styles.card, { backgroundColor: `${FactColor}14` }]}>
                 <View style={[styles.sectionHeader, styles.rowWithGap]}>
                   <IconBadge name="description" tint={FactColor} />
-                  <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>What&apos;s This About?</ThemedText>
+                  <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>{team ? 'The Story' : "What's This About?"}</ThemedText>
                 </View>
                 <ThemedText style={styles.sectionContent}>
-                  {explanation.summary.trim() || 'No summary available for this story.'}
+                  {explanation.summary.trim() || (isBlurb ? title : 'No summary available for this story.')}
                 </ThemedText>
-                <ThemedText style={styles.basisNote}>{describeBasis(explanation.basis, explanation.outlets)}</ThemedText>
+                <ThemedText style={styles.basisNote}>{isBlurb ? `That's all ${sourceName ?? 'this outlet'} shares with apps like this one.` : describeBasis(explanation.basis, explanation.outlets)}</ThemedText>
               </View>
 
-              <View style={[styles.card, { backgroundColor: Colors[colorScheme].accentSoft }]}>
+              {!!explanation.impact.trim() || !team ? <View style={[styles.card, { backgroundColor: Colors[colorScheme].accentSoft }]}>
                 <View style={[styles.sectionHeader, styles.rowWithGap]}>
                   <IconBadge name="gps-fixed" tint={OnAccent} fill={AccentColor} />
                   <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>{team ? `What It Means for the ${team}` : 'How Does This Affect You?'}</ThemedText>
                 </View>
                 <ThemedText style={styles.sectionContent}>{describeImpact(explanation.impact)}</ThemedText>
-              </View>
+              </View> : null}
 
               {explanation.sides && explanation.sides.length > 0 && (
                 <View style={[styles.card, { backgroundColor: `${SidesColor}14` }]}>
@@ -267,10 +267,10 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                 </TouchableOpacity>
               )}
 
-              <ThemedText style={styles.disclaimer}>
+              {!isBlurb && <ThemedText style={styles.disclaimer}>
                 AI explanations can be wrong and aren&apos;t financial, legal, or medical advice. Check the original story
                 before acting on it.
-              </ThemedText>
+              </ThemedText>}
 
               {readStory}
 
@@ -280,7 +280,7 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
 
               {renderSourceTrust(sourceName)}
 
-              <View style={[styles.transparencyBox, { backgroundColor: `${TransparencyColor}14` }]}>
+              {!isBlurb && <View style={[styles.transparencyBox, { backgroundColor: `${TransparencyColor}14` }]}>
                 <View style={styles.rowWithGap}>
                   <IconBadge name="visibility" tint={TransparencyColor} size={14} />
                   <ThemedText style={styles.transparencyTitle}>Show your work</ThemedText>
@@ -295,9 +295,9 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                     ? ', and the team it\'s about. Nothing about you.'
                     : ', and — only if you\'ve set them and allowed it — your general age range, region, political leaning, and gender. Never your exact age, name, or location.'}
                 </ThemedText>
-              </View>
+              </View>}
 
-              {onFlag && <FlagExplanationPanel key={instanceKey} onFlag={onFlag} />}
+              {!isBlurb && onFlag && <FlagExplanationPanel key={instanceKey} onFlag={onFlag} />}
             </>
           ) : (
             <View style={styles.errorContainer}>

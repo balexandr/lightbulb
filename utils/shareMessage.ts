@@ -15,7 +15,7 @@ export function explanationShareMessage(
     explanation.summary.trim(),
     personalPart(explanation, bucket),
     deadlinePart(explanation, now),
-    'Explained by AI, which can be wrong. Check the full story before acting on it.',
+    explanation.basis !== 'blurb' && 'Explained by AI, which can be wrong. Check the full story before acting on it.',
     url && `Full story: ${url}`,
     `Your city's news, explained, by Lightbulb: ${SITE_URL}`,
   ].filter(Boolean).join('\n\n');

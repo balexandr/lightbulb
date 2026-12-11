@@ -15,6 +15,9 @@ export interface NewsItem {
   // The feed's own short summary of the story (plain text, capped - see
   // rssParser). Gives Illuminate more than the headline to work from.
   description?: string;
+  // The story itself, where the feed carries it and the outlet allows AI
+  // (RSSFeedConfig.fullStory). Only for the AI to explain: never shown.
+  story?: string;
   // The team a sports story is about (constants/sports.ts). Only sports
   // stories have one.
   team?: string;
@@ -37,7 +40,8 @@ export interface FilterConfig {
 // instead of asked of the model.
 // What the summary was written from. Set by the server, not the model.
 // Missing (older cache entries) means 'summary'.
-export type FactBasis = 'article' | 'summary' | 'headline';
+// 'blurb' isn't AI at all: the outlet's own line, shown as it is.
+export type FactBasis = 'article' | 'summary' | 'headline' | 'blurb';
 
 // Something an ordinary reader can do by a certain day. `date` is
 // YYYY-MM-DD.
