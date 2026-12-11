@@ -14,6 +14,8 @@ import { FilterMenu } from '@/components/FilterMenu';
 import { IlluminateButton } from '@/components/IlluminateButton';
 import { IlluminateModal } from '@/components/IlluminateModal';
 import { Hand, PageFlip } from '@/components/PageFlip';
+import { LiveScore } from '@/components/LiveScore';
+import { NationalGame } from '@/components/NationalGame';
 import { PaywallModal } from '@/components/PaywallModal';
 import { SectionTabs } from '@/components/SectionTabs';
 import { ShrinkingLogo } from '@/components/ShrinkingLogo';
@@ -28,6 +30,7 @@ import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constant
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { usePageFlip } from '@/hooks/use-page-flip';
 import { useProStatus } from '@/hooks/use-pro-status';
+import { useScores } from '@/hooks/use-scores';
 import { useSportsNews } from '@/hooks/use-sports-news';
 import { aiConsentService, NOTHING_SHARED } from '@/services/aiConsentService';
 import { aiService } from '@/services/aiService';
@@ -53,6 +56,7 @@ import { splitLocalStories } from '@/utils/localStories';
 import { moveToFront, pickLead } from '@/utils/leadStory';
 import { computeRelevanceTeaser } from '@/utils/relevanceTeaser';
 import { arrangeSports, SportsTag, sportsTag } from '@/utils/sportsNews';
+import { liveScores, nationalGames, teamScores } from '@/utils/teamScore';
 import { buildRelatedArticlesIndex } from '@/utils/storyClustering';
 import { pickTopStories } from '@/utils/topStories';
 
@@ -206,17 +210,22 @@ export default function HomeScreen() {
     if (inSports) setSportsOpened(true);
   }, [inSports]);
   // Ready before it's opened, so the page doesn't turn to a blank one.
-  const sportsNews = useSportsNews(inSports || (feedComplete && sections.length > 1), readerRegion, hiddenTeams);
+  const sportsWanted = inSports || (feedComplete && sections.length > 1);
+  const sportsNews = useSportsNews(sportsWanted, readerRegion, hiddenTeams);
+  const games = useScores(sportsWanted, readerRegion, hiddenTeams);
+  const liveGames = useMemo(() => liveScores(teamsFor(readerRegion, hiddenTeams), games), [readerRegion, hiddenTeams, games]);
   const sportsRelated = useMemo(() => buildRelatedArticlesIndex(sportsNews.items), [sportsNews.items]);
   const relatedArticlesIndex = useMemo(() => new Map([...newsRelated, ...sportsRelated]), [newsRelated, sportsRelated]);
-  const sportsRows = useMemo<FeedRow[]>(
-    () =>
-      arrangeSports(sportsNews.items, sportsRelated).flatMap(({ label, items }, s) => [
-        { type: 'header' as const, key: `sports-${label}`, label, team: teamsFor(readerRegion).find(({ name }) => name === label) },
-        ...items.map((item, i) => ({ type: 'article' as const, key: item.id, item, isLead: s === 0 && i === 0, tag: sportsTag(item.title) })),
-      ]),
-    [sportsNews.items, sportsRelated, readerRegion]
-  );
+  // A game still shows if the team's stories are all up in Big News.
+  const playing = teamsFor(readerRegion, hiddenTeams).filter(team => teamScores(team, games).length > 0).map(({ name }) => name).join();
+  const sportsRows = useMemo<FeedRow[]>(() => {
+    const arranged = arrangeSports(sportsNews.items, sportsRelated);
+    const bare = arranged.length > 0 ? playing.split(',').filter(name => name && !arranged.some(({ label }) => label === name)) : [];
+    return [...arranged, ...bare.map(label => ({ label, items: [] }))].flatMap(({ label, items }, s) => [
+      { type: 'header' as const, key: `sports-${label}`, label, team: teamsFor(readerRegion).find(({ name }) => name === label) },
+      ...items.map((item, i) => ({ type: 'article' as const, key: item.id, item, isLead: s === 0 && i === 0, tag: sportsTag(item.title) })),
+    ]);
+  }, [sportsNews.items, sportsRelated, readerRegion, playing]);
 
   useEffect(() => {
     sportsRows
@@ -515,6 +524,29 @@ export default function HomeScreen() {
 
   const listRef = useRef<FlatList<FeedRow>>(null);
   const sportsListRef = useRef<FlatList<FeedRow>>(null);
+  // The team whose score was tapped, until the sports page is scrolled to it.
+  const seeking = useRef<string | null>(null);
+  // Goes there a few times over, because rows only take their real heights
+  // once they've been near the screen.
+  const seekTeam = () => {
+    const index = sportsRows.findIndex(row => row.type === 'header' && row.label === seeking.current);
+    seeking.current = null;
+    if (index < 0) return;
+    for (const delay of [0, 100, 250, 500, 800]) {
+      setTimeout(() => sportsListRef.current?.scrollToIndex({ index, animated: false }), delay);
+    }
+  };
+  const handlePressScore = (team: string) => {
+    seeking.current = team;
+    if (inSports) seekTeam();
+    else goTo('sports');
+  };
+  useEffect(() => {
+    if (!inSports || !sportsOpened) return;
+    const timer = setTimeout(seekTeam, 50);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inSports, sportsOpened]);
   const [scrolledIn, setScrolledIn] = useState<Partial<Record<SectionId, boolean>>>({});
   const scrolled = scrolledIn[section] ?? false;
   // Far apart, so a finger resting in between doesn't flip it back and forth.
@@ -786,7 +818,7 @@ export default function HomeScreen() {
 
   const renderRow = ({ item: row }: { item: FeedRow }) => {
     if (row.type === 'header') {
-      if (row.team) return <TeamHeader team={row.team} />;
+      if (row.team) return <TeamHeader team={row.team} scores={teamScores(row.team, games)} />;
       return (
         <View style={[styles.sectionHeader, { borderTopColor: Colors[colorScheme].text }]}>
           <ThemedText style={styles.sectionTitle} accessibilityRole="header">{row.label}</ThemedText>
@@ -907,13 +939,15 @@ export default function HomeScreen() {
           <ThemedText style={styles.datelineText}>{editionName(readerRegion)}</ThemedText>
         )}
         {/* Three or more sections need the room. */}
-        {sections.length < 3 && (
+        {sections.length < 3 && (liveGames.length > 0 ? (
+          <LiveScore games={liveGames} onPress={handlePressScore} />
+        ) : (
           <ThemedText style={styles.datelineText} numberOfLines={1}>
             {sections.length > 1
               ? `${cityName(readerRegion as Region)} · ${new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`
               : new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
           </ThemedText>
-        )}
+        ))}
       </View>
 
       {/* The button is only an icon, so say what it's doing. */}
@@ -989,6 +1023,10 @@ export default function HomeScreen() {
           <FlatList
             ref={sportsListRef}
             testID="sports-list"
+            ListHeaderComponent={<>{nationalGames(teamsFor(readerRegion, hiddenTeams), games).map(game => <NationalGame key={game.home} game={game} />)}</>}
+            onScrollToIndexFailed={({ index, averageItemLength }) =>
+              sportsListRef.current?.scrollToOffset({ offset: averageItemLength * index, animated: false })
+            }
             data={sportsRows}
             onScroll={handleScroll('sports')}
             scrollEventThrottle={16}

@@ -176,7 +176,9 @@ MLB.com, MLB Trade Rumors, Hoops Rumors, Pro Football Rumors, Pro Hockey
 Rumors, fan sites (such as FanSided and The Hockey Writers), and sports
 newsrooms. The teams you pick stay on your
 phone; tapping Illuminate on a sports story sends the story and its team,
-and nothing about you. We link to the original publisher
+and nothing about you. Scores come from BALLDONTLIE and Highlightly, through
+our server: the app asks it for today's games by sport (such as hockey), and
+neither service learns anything about you. We link to the original publisher
 for every article; we don't republish full article text.
 
 On the web version of the app, RSS and article-image fetches are routed
