@@ -21,6 +21,8 @@ export interface UserPreferences {
   // location (§12.4). Picks which local outlets are fetched (§17.4) and
   // feeds the relevance prompt.
   location?: Region;
+  // Teams left out of the sports section. Stays on the phone.
+  hiddenTeams?: string[];
 }
 
 // A small fixed set unrelated users share cache entries across (see

@@ -43,7 +43,7 @@ export default function PrivacyPolicyScreen() {
           summaries for the same story) — plus your bucketed age range, political
           leaning, gender, and region, only if you&apos;ve set them and allowed it — to our AI provider, Anthropic, to
           generate an explanation. The app asks before sending those the first time, explanations work
-          without them, and you can change your answer anytime in Preferences. For publishers that allow AI use (currently 21 local outlets, such as WHYY, KQED, and MPR News),
+          without them, and you can change your answer anytime in Preferences. For publishers that allow AI use (currently 33 local outlets, such as WHYY, KQED, and MPR News),
           our server also reads the article itself so the explanation can be more specific; it
           isn&apos;t stored or shown to you. We never send your exact age, name, or precise location.
           Anthropic acts as a data processor for this feature.

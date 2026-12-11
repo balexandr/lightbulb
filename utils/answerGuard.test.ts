@@ -1,4 +1,4 @@
-import { dropUnfinishedSentence, findImpactProblems, isUnfinished } from './answerGuard';
+import { dropRememberedSports, dropUnfinishedSentence, findImpactProblems, isUnfinished } from './answerGuard';
 
 describe('findImpactProblems', () => {
   it('passes a short, plain, finished answer', () => {
@@ -35,5 +35,13 @@ describe('isUnfinished / dropUnfinishedSentence', () => {
     expect(dropUnfinishedSentence('Rates rose 2.5% today. Lenders will interpret the vague ')).toBe('Rates rose 2.5% today.');
     expect(dropUnfinishedSentence('All done.')).toBe('All done.');
     expect(dropUnfinishedSentence('Only a fragment')).toBe('Only a fragment');
+  });
+});
+
+describe('dropRememberedSports', () => {
+  it('cuts a rule the summary never gives, and keeps one it does', () => {
+    const text = 'The Phillies added Watson. He could join if he clears waivers. He throws 98.5 mph.';
+    expect(dropRememberedSports(text, 'The Phillies drafted Watson.')).toBe('The Phillies added Watson. He throws 98.5 mph.');
+    expect(dropRememberedSports(text, 'Watson is on waivers.')).toBe(text);
   });
 });

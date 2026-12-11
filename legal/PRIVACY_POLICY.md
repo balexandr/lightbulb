@@ -67,7 +67,7 @@ explanation:
 - The article's headline, source name, and domain (e.g. "bbc.com"), and
   the short summary the publisher includes in its own RSS feed, plus the
   headlines and summaries other outlets in your feed gave the same story
-- For publishers whose robots.txt permits AI use (currently 21 local
+- For publishers whose robots.txt permits AI use (currently 33 local
   outlets, such as WHYY, KQED, and MPR News), the article's link: our server fetches the article text itself,
   identifying as "LightbulbBot", and passes it to Anthropic only to write
   the explanation. It is not stored or shown to you. Every other
@@ -159,9 +159,24 @@ Dallas–Fort Worth, Austin, San Antonio), TPR (San Antonio), WDET
 (Detroit), MPR News (Minneapolis–St. Paul), The Nevada Independent (Las
 Vegas), WPLN (Nashville), Signal Cleveland (Cleveland), The Lens and WWNO
 (New Orleans), WFYI (Indianapolis), WOSU (Columbus), WLRN (Miami), WUWM
-(Milwaukee), WFAE (Charlotte), and KCUR (Kansas City). [Reddit support exists in the
+(Milwaukee), WFAE (Charlotte), KCUR (Kansas City), GBH, CommonWealth
+Beacon, and WBUR (Boston), Rough Draft Atlanta and Capital B Atlanta
+(Atlanta), The Seattle Times and KNKX (Seattle), Denverite and CPR News
+(Denver), PublicSource and WESA (Pittsburgh), The Baltimore Banner and
+WYPR (Baltimore), WVXU (Cincinnati), WUSF (Tampa Bay), Central Florida
+Public Media and Orlando Weekly (Orlando), BTPM (Buffalo), OPB
+(Portland), Abridged and CalMatters (Sacramento), St. Louis Public Radio
+(St. Louis), KUER (Salt Lake City), MLK50 and Tennessee Lookout
+(Memphis), OKC Free Press and KOSU (Oklahoma City), Jacksonville Today
+(Jacksonville), and WUNC and INDY Week (Raleigh–Durham). [Reddit support exists in the
 app's code but is disabled by default as of this writing — update this
-section if it's ever turned back on.] We link to the original publisher
+section if it's ever turned back on.] For readers who set a city with a
+major sports team, the Sports section also reads that city's team sites,
+MLB.com, MLB Trade Rumors, Hoops Rumors, Pro Football Rumors, Pro Hockey
+Rumors, fan sites (such as FanSided and The Hockey Writers), and sports
+newsrooms. The teams you pick stay on your
+phone; tapping Illuminate on a sports story sends the story and its team,
+and nothing about you. We link to the original publisher
 for every article; we don't republish full article text.
 
 On the web version of the app, RSS and article-image fetches are routed

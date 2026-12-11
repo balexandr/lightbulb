@@ -33,3 +33,15 @@ export function dropUnfinishedSentence(text: string): string {
   const whole = trimmed.match(/^[\s\S]*[.!?…]["'”’)\]]*(?=\s)/);
   return whole ? whole[0].trim() : trimmed;
 }
+
+// Sports rules and standings the model fills in from memory, which is out
+// of date or wrong for the case. Seen for real (2026-12-10): a drafted
+// player joining "if he clears waivers".
+const SPORTS_MEMORY = ['waivers', 'salary cap', 'cap space', 'contract', 'playoff', 'standings', 'first place', 'last place', 'major league', '40-man', 'draft pick', 'trade deadline', 'injured reserve', 'injured list', 'free agen'];
+
+// Cuts each sentence that leans on one the summary never mentions.
+export function dropRememberedSports(text: string, summary: string): string {
+  const known = summary.toLowerCase();
+  const sentences = text.match(/[^.!?]+(?:[.!?]+(?!\s|$)[^.!?]*)*[.!?]*/g) ?? [];
+  return sentences.filter(s => !SPORTS_MEMORY.some(term => s.toLowerCase().includes(term) && !known.includes(term))).join('').trim();
+}

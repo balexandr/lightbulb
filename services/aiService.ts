@@ -4,7 +4,7 @@ import { logger } from '@/utils/logger';
 import { getApiBaseUrl } from '@/utils/networkUtils';
 import { paywallErrorFrom } from '@/utils/paywallError';
 
-import { aiConsentService } from './aiConsentService';
+import { aiConsentService, NOTHING_SHARED } from './aiConsentService';
 import { cacheService } from './cacheService';
 import { PreferenceBucket, preferencesService } from './preferencesService';
 import { purchasesService } from './purchasesService';
@@ -63,8 +63,9 @@ class AIService {
   }
 
   async explainNews(item: NewsItem, related: NewsItem[] = []): Promise<AIExplanation> {
-    const preferences = await preferencesService.getPreferences();
-    const ownBucket = preferencesService.getPreferenceBucket(preferences);
+    // A sports story is explained for its team, with nothing about the
+    // reader.
+    const ownBucket = item.team ? NOTHING_SHARED : preferencesService.getPreferenceBucket(await preferencesService.getPreferences());
     // The only one that may leave the phone.
     const bucket = await aiConsentService.sharedBucket(ownBucket);
 
@@ -95,6 +96,7 @@ class AIService {
       bucket,
       needFact,
       needRelevance,
+      ...(item.team ? { team: item.team } : {}),
     });
 
     const paywallError = await paywallErrorFrom(response);

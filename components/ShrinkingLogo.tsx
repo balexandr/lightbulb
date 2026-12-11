@@ -12,12 +12,14 @@ const DURATION_MS = 220;
 interface ShrinkingLogoProps {
   // True once the reader has scrolled into the news.
   compact: boolean;
+  // The section's name.
+  title?: string;
   onPressBulb: () => void;
 }
 
 // The name at the top of the page, which turns into the bulb on scroll.
 // The bulb goes back to the top.
-export function ShrinkingLogo({ compact, onPressBulb }: ShrinkingLogoProps) {
+export function ShrinkingLogo({ compact, title = 'Lightbulb', onPressBulb }: ShrinkingLogoProps) {
   const colors = Colors[useColorScheme() ?? 'light'];
   const progress = useRef(new Animated.Value(compact ? 1 : 0)).current;
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -47,7 +49,7 @@ export function ShrinkingLogo({ compact, onPressBulb }: ShrinkingLogoProps) {
       onPress={onPressBulb}
       disabled={!compact}
       accessibilityRole={compact ? 'button' : 'header'}
-      accessibilityLabel={compact ? 'Back to top' : 'Lightbulb'}
+      accessibilityLabel={compact ? 'Back to top' : title}
       style={styles.press}
     >
       <Animated.View style={[styles.slot, { height: between(FULL_HEIGHT, COMPACT_HEIGHT) }]}>
@@ -59,7 +61,7 @@ export function ShrinkingLogo({ compact, onPressBulb }: ShrinkingLogoProps) {
           numberOfLines={1}
           adjustsFontSizeToFit
         >
-          Lightbulb
+          {title}
         </Animated.Text>
         <Animated.View
           style={[

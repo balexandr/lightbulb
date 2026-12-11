@@ -15,6 +15,9 @@ export interface NewsItem {
   // The feed's own short summary of the story (plain text, capped - see
   // rssParser). Gives Illuminate more than the headline to work from.
   description?: string;
+  // The team a sports story is about (constants/sports.ts). Only sports
+  // stories have one.
+  team?: string;
   score?: number;
   commentCount?: number;
 }

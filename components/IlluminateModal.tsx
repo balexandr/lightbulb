@@ -34,6 +34,8 @@ interface IlluminateModalProps {
   fromCache?: boolean;
   explanation?: AIExplanation;
   bucket?: PreferenceBucket;
+  // A sports story's team: the explanation is for its fans.
+  team?: string;
   onFlag?: (flaggedField: FlagReason, freeText?: string) => Promise<void>;
   // §19.1 "See It As"/"compare to the generic version" - a read-only cache
   // peek the caller (app/index.tsx) wires to aiService.peekRelevance.
@@ -106,7 +108,7 @@ function renderSourceTrust(sourceName: string | undefined) {
   );
 }
 
-export function IlluminateModal({ visible, onClose, title, sourceName, url, loading, fromCache, explanation, bucket, onFlag, onPeekLens, onUpgrade, onRetry, onOpenArticle }: IlluminateModalProps) {
+export function IlluminateModal({ visible, onClose, title, sourceName, url, loading, fromCache, explanation, bucket, team, onFlag, onPeekLens, onUpgrade, onRetry, onOpenArticle }: IlluminateModalProps) {
   const colorScheme = useColorScheme() ?? 'light';
   // Forces LensCompareSection/FlagExplanationPanel to remount - and so
   // reset their own internal state - every time a different article opens,
@@ -175,7 +177,7 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
             </Animated.View>
             <View>
               <ThemedText type="title" style={styles.headerTitle}>Illuminate</ThemedText>
-              <ThemedText style={styles.headerSubtitle}>Fact, then personal context</ThemedText>
+              <ThemedText style={styles.headerSubtitle}>{team ? 'Fact, then what it means' : 'Fact, then personal context'}</ThemedText>
             </View>
           </View>
           <View style={styles.headerActions}>
@@ -228,7 +230,7 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
               <View style={[styles.card, { backgroundColor: Colors[colorScheme].accentSoft }]}>
                 <View style={[styles.sectionHeader, styles.rowWithGap]}>
                   <IconBadge name="gps-fixed" tint={OnAccent} fill={AccentColor} />
-                  <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>How Does This Affect You?</ThemedText>
+                  <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>{team ? `What It Means for the ${team}` : 'How Does This Affect You?'}</ThemedText>
                 </View>
                 <ThemedText style={styles.sectionContent}>{describeImpact(explanation.impact)}</ThemedText>
               </View>
@@ -288,8 +290,10 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                 )}
                 <ThemedText style={styles.transparencyText}>
                   We send Claude this headline, its source, the outlet&apos;s own short summary (or the full article,
-                  for outlets that allow it), and — only if you&apos;ve set them and allowed it — your general age range, region,
-                  political leaning, and gender. Never your exact age, name, or location.
+                  for outlets that allow it)
+                  {team
+                    ? ', and the team it\'s about. Nothing about you.'
+                    : ', and — only if you\'ve set them and allowed it — your general age range, region, political leaning, and gender. Never your exact age, name, or location.'}
                 </ThemedText>
               </View>
 

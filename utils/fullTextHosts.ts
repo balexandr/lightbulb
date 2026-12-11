@@ -31,6 +31,19 @@ export const FULL_TEXT_HOSTS = [
   'wuwm.com', // Milwaukee
   'wfae.org', // Charlotte
   'kcur.org', // Kansas City
+  // Checked 2026-12-10.
+  'commonwealthbeacon.org', // Boston
+  'wgbh.org', // Boston
+  'roughdraftatlanta.com', // Atlanta
+  'publicsource.org', // Pittsburgh
+  'wvxu.org', // Cincinnati
+  'wusf.org', // Tampa
+  'cfpublic.org', // Orlando
+  'btpm.org', // Buffalo
+  'opb.org', // Portland
+  'abridged.org', // Sacramento
+  'freepressokc.com', // Oklahoma City
+  'jaxtoday.org', // Jacksonville
 ] as const;
 
 export function isFullTextHost(url: string): boolean {

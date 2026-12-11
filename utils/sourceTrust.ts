@@ -1,3 +1,4 @@
+import { SPORTS_FEEDS } from '@/constants/sports';
 import { OutletType, RSSFeedConfig, RSS_FEEDS, SourceTrustInfo } from '@/constants/newsConfig';
 
 // The one lookup "RSS feed config by source name" goes through - every
@@ -6,7 +7,7 @@ import { OutletType, RSSFeedConfig, RSS_FEEDS, SourceTrustInfo } from '@/constan
 // change to how sources are keyed (case, aliasing, id instead of name)
 // only has to happen in one place.
 export function findFeedConfig(sourceName: string): RSSFeedConfig | undefined {
-  return RSS_FEEDS.find(feed => feed.name === sourceName);
+  return RSS_FEEDS.find(feed => feed.name === sourceName) ?? SPORTS_FEEDS.find(feed => feed.name === sourceName);
 }
 
 // §17.2: turns the static SourceTrustInfo checklist (constants/newsConfig.ts)
@@ -22,11 +23,17 @@ const OUTLET_TYPE_LABELS: Record<OutletType, string> = {
   'newspaper': 'Newspaper',
   'digital-native': 'Digital-native outlet',
   'link-aggregator': 'Link aggregator',
+  'team-site': "The team's own site",
+  'fan-site': 'Fan site',
 };
 
 export function describeSourceTrust(trust: SourceTrustInfo): string {
   if (trust.outletType === 'link-aggregator') {
     return `${OUTLET_TYPE_LABELS[trust.outletType]} · aggregates links, no editorial process of its own`;
+  }
+
+  if (trust.outletType === 'team-site') {
+    return `${OUTLET_TYPE_LABELS[trust.outletType]} · not independent of the team`;
   }
 
   const parts = [OUTLET_TYPE_LABELS[trust.outletType]];

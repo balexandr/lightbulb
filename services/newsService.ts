@@ -103,7 +103,8 @@ export class NewsService {
   // that news was saved.
   savedAt: Date | null = null;
 
-  private async fetchSingleRSSFeed(feed: RSSFeedConfig): Promise<NewsItem[]> {
+  // `keep` picks the stories worth having, before any pictures are fetched.
+  async fetchFeed(feed: RSSFeedConfig, keep: (items: NewsItem[]) => NewsItem[] = items => items): Promise<NewsItem[]> {
     const feedUrl = getFeedProxyUrl(feed.url);
 
     const response = await axiosGetWithRetry(feedUrl, {
@@ -111,7 +112,7 @@ export class NewsService {
       headers: getRequestHeaders(true),
     });
 
-    const items = rssParser.parseFeed(response.data, feed);
+    const items = keep(rssParser.parseFeed(response.data, feed));
 
     // Resolve OG images for items that had no image in the RSS XML
     const itemsWithoutImages = items.filter(item => !item.imageUrl);
@@ -140,7 +141,7 @@ export class NewsService {
     const feeds = feedsForRegion(region);
     const results = await Promise.allSettled(
       feeds.map(async feed => {
-        const items = await this.fetchSingleRSSFeed(feed);
+        const items = await this.fetchFeed(feed);
         onSourceLoaded?.(items);
         return items;
       })

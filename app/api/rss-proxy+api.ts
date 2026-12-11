@@ -1,4 +1,5 @@
 import { REDDIT_SUBREDDITS, RSS_FEEDS, TRUSTED_NEWS_DOMAINS } from '@/constants/newsConfig';
+import { SPORTS_FEEDS } from '@/constants/sports';
 import { getClientIp } from '@/utils/clientIp';
 import { RateLimiter } from '@/utils/rateLimiter';
 
@@ -22,6 +23,7 @@ const rateLimiter = new RateLimiter(RATE_LIMIT_MAX_REQUESTS, RATE_LIMIT_WINDOW_M
 
 const ALLOWED_URLS = new Set<string>([
   ...RSS_FEEDS.map(feed => feed.url),
+  ...SPORTS_FEEDS.map(feed => feed.url),
   ...REDDIT_SUBREDDITS.map(subreddit => `https://www.reddit.com/r/${subreddit}/hot.json?limit=25`),
 ]);
 

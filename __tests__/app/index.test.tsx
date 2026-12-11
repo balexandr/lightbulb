@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, Linking, RefreshControl, StyleSheet } from 'react-native';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
@@ -15,6 +15,7 @@ import { crossLeanService } from '@/services/crossLeanService';
 import { engagementService } from '@/services/engagementService';
 import { newsService } from '@/services/newsService';
 import { preferencesService } from '@/services/preferencesService';
+import { sportsService } from '@/services/sportsService';
 import { todayService } from '@/services/todayService';
 import { NewsItem } from '@/types/news';
 
@@ -70,6 +71,12 @@ jest.mock('@/services/engagementService', () => ({
 
 jest.mock('@/services/crossLeanService', () => ({
   crossLeanService: { recordOpen: jest.fn() },
+}));
+
+jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn(() => Promise.reject(new Error('no picture'))) }));
+
+jest.mock('@/services/sportsService', () => ({
+  sportsService: { getNews: jest.fn(() => Promise.resolve([])) },
 }));
 
 jest.mock('expo-speech', () => ({
@@ -548,6 +555,32 @@ describe('HomeScreen', () => {
     });
   });
 
+  it('shows a spinner for a new city, not the old city\'s news, then the new city\'s as soon as it starts coming in', async () => {
+    const gothamist = makeItem({ id: 'g', title: 'Gothamist story', source: { name: 'Gothamist', type: 'rss' }, url: 'https://example.com/g' });
+    mockNewsService.fetchAllNews.mockResolvedValueOnce([makeItem({ title: 'Old story', source: { name: 'BBC', type: 'rss' } })]);
+    await preferencesService.savePreferences({});
+    await AsyncStorage.setItem('@lightbulb_city_asked', '1');
+    render(<HomeScreen />);
+    await waitFor(() => screen.getByText('Choose city'));
+    expect(screen.getByText('Old story')).toBeTruthy();
+
+    let partial: any;
+    let finish: any;
+    mockNewsService.fetchAllNews.mockImplementationOnce((_filter: any, onPartial: any) => {
+      partial = onPartial;
+      return new Promise(resolve => { finish = resolve; });
+    });
+    fireEvent.press(screen.getByText('Choose city'));
+    fireEvent.press(await screen.findByText('New York City'));
+    await waitFor(() => screen.getByText('Getting the news for New York City...'));
+    expect(screen.queryByText('Old story')).toBeNull();
+
+    act(() => partial([gothamist]));
+    await waitFor(() => screen.getByText('Gothamist story'));
+    expect(screen.queryByText('Getting the news for New York City...')).toBeNull();
+    await act(async () => finish([gothamist]));
+  });
+
   describe('source lean indicator (§16.3 #6)', () => {
     it('shows the source\'s self-assessed lean label on the card', async () => {
       mockNewsService.fetchAllNews.mockResolvedValue([
@@ -651,6 +684,44 @@ describe('HomeScreen', () => {
     await waitFor(() => expect(screen.getByText('Coverage Comparison')).toBeTruthy());
     // Appears once in the feed card behind the modal, once inside the modal.
     expect(screen.getAllByText('Senate passes sweeping climate legislation bill')).toHaveLength(2);
+  });
+
+  describe('sports section', () => {
+    const injury = { ...makeItem(), id: 'sport', title: 'Eagles Injury Report', team: 'Eagles', publishedAt: new Date() };
+
+    beforeEach(async () => {
+      mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
+      (sportsService.getNews as jest.Mock).mockResolvedValue([injury]);
+      await preferencesService.savePreferences({ location: 'philadelphia' });
+    });
+
+    it('turns to sports and back', async () => {
+      render(<HomeScreen />);
+      fireEvent.press(await screen.findByLabelText('Sports'));
+      await waitFor(() => expect(screen.getByText('Eagles Injury Report')).toBeTruthy());
+      expect(screen.getByText('Injury')).toBeTruthy();
+      expect(screen.queryByLabelText('Listen to your daily briefing')).toBeNull();
+
+      fireEvent.press(screen.getByLabelText('Front Page'));
+      await waitFor(() => expect(screen.getByLabelText('Listen to your daily briefing')).toBeTruthy());
+    });
+
+    it('explains a story for the team, without asking about or using preferences', async () => {
+      await preferencesService.savePreferences({ location: 'philadelphia', ageRange: '25-34' });
+      const ask = jest.spyOn(aiConsentService, 'askIfNeeded');
+      ask.mockClear();
+      mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
+      mockAiService.explainNews.mockResolvedValue({ summary: 'A fact.', impact: 'The Eagles are thin at corner.', level: 'direct' });
+      render(<HomeScreen />);
+      fireEvent.press(await screen.findByLabelText('Sports'));
+      await screen.findByText('Eagles Injury Report');
+      const buttons = screen.getAllByText('Illuminate');
+      fireEvent.press(buttons[buttons.length - 1]);
+
+      await waitFor(() => expect(screen.getByText('What It Means for the Eagles')).toBeTruthy());
+      expect(ask).toHaveBeenCalledWith(expect.objectContaining({ age: 'unspecified', region: 'unspecified' }));
+      expect(mockAiService.getSides).not.toHaveBeenCalled();
+    });
   });
 
   describe('daily briefing', () => {

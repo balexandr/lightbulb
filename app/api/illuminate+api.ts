@@ -9,12 +9,14 @@ import {
   articleTextLoader,
   cleanString,
   generateFact,
+  generateFanView,
   generateRelevance,
   generateSides,
   IlluminateRequestItem,
   isResponse,
   normalizeBucket,
   normalizeItem,
+  normalizeTeam,
 } from '@/utils/storyExplainer';
 
 // This route spends real money per call and has no auth - rate-limit by IP
@@ -44,6 +46,8 @@ interface IlluminateRequestBody {
   // sides: null and sidesLocked: true (not a 402) when the reader isn't
   // Pro, so the rest of the response still arrives.
   needSides?: boolean;
+  // A sports story's team: explain it to a fan instead.
+  team?: string;
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -81,6 +85,7 @@ export async function POST(request: Request): Promise<Response> {
   const needRelevance = body.needRelevance ?? true;
   const needSides = relevanceLookupOnly ? false : body.needSides === true;
   const bucket = normalizeBucket(body.bucket);
+  const team = normalizeTeam(body.team);
 
   if (!needFact && !needRelevance && !needSides) {
     return Response.json({ error: 'At least one of needFact, needRelevance or needSides must be true.' }, { status: 400 });
@@ -118,13 +123,17 @@ export async function POST(request: Request): Promise<Response> {
     // Whatever's saved, else made from our own summary. Never from one the
     // app sends: this answer is shared with every similar reader, so a
     // stranger could plant text in it.
-    let result = await generateRelevance(anthropic, item, fact?.summary, bucket, { lookupOnly: relevanceLookupOnly || !fact });
+    const explain = (summary?: string) =>
+      team && !relevanceLookupOnly
+        ? generateFanView(anthropic, item, summary, team)
+        : generateRelevance(anthropic, item, summary, bucket, { lookupOnly: relevanceLookupOnly || !summary });
+    let result = await explain(fact?.summary);
     if (result === null && !relevanceLookupOnly) {
       const source = await generateFact(anthropic, item, loadText);
       if (isResponse(source)) {
         return source;
       }
-      result = await generateRelevance(anthropic, item, source.summary, bucket);
+      result = await explain(source.summary);
     }
     if (isResponse(result)) {
       return result;

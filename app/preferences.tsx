@@ -9,6 +9,7 @@ import { PaywallModal } from '@/components/PaywallModal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Region } from '@/constants/newsConfig';
+import { SPORT_LABELS, teamsFor } from '@/constants/sports';
 import { AccentColor, Colors, HeadlineFont, OnAccent, OutlineSubtle } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useThemePreference } from '@/hooks/theme-preference';
@@ -169,6 +170,18 @@ export default function PreferencesScreen() {
     await preferencesService.savePreferences(newPrefs);
   };
 
+  const hiddenTeams = preferences.hiddenTeams ?? [];
+  const handleTeamToggle = async (team: string) => {
+    const newPrefs = {
+      ...preferences,
+      hiddenTeams: hiddenTeams.includes(team) ? hiddenTeams.filter(t => t !== team) : [...hiddenTeams, team],
+    };
+    setPreferences(newPrefs);
+    await preferencesService.savePreferences(newPrefs);
+  };
+
+  const teams = teamsFor(preferences.location ?? 'unspecified');
+
   const handleRestore = async () => {
     setRestoreMessage(null);
     try {
@@ -228,6 +241,30 @@ export default function PreferencesScreen() {
             </ThemedText>
           )}
         </Section>
+
+        {teams.length > 0 && (
+          <Section title="Sports">
+            <ThemedText style={styles.note}>The teams in your Sports section. Turn them all off to hide it.</ThemedText>
+            <View style={[styles.field, styles.chips]}>
+              {teams.map(team => {
+                const picked = !hiddenTeams.includes(team.name);
+                return (
+                  <TouchableOpacity
+                    key={team.name}
+                    style={[styles.chip, picked && styles.chipSelected]}
+                    hitSlop={{ top: 4, bottom: 4 }}
+                    onPress={() => handleTeamToggle(team.name)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: picked }}
+                    accessibilityLabel={`${SPORT_LABELS[team.sport]}: ${team.name}`}
+                  >
+                    <Text style={[styles.chipText, { color: picked ? OnAccent : Colors[colorScheme].text }, picked && styles.chipTextSelected]}>{team.name}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </Section>
+        )}
 
         <Section title="About you">
           <ThemedText style={styles.note}>All optional. Helps explain why a story matters to you. Tap again to clear.</ThemedText>

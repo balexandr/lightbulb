@@ -33,8 +33,8 @@ subtitle, so they aren't repeated):
 > LISTEN
 > Play a short audio briefing of the day's news.
 >
-> 24 US CITIES
-> Austin, the Bay Area, Charlotte, Chicago, Cleveland, Columbus, Dallas–Fort Worth, Detroit, Houston, Indianapolis, Kansas City, Las Vegas, Los Angeles, Miami, Milwaukee, Minneapolis–St. Paul, Nashville, New Orleans, New York City, Philadelphia, Phoenix, San Antonio, San Diego, and Washington, D.C. The big national stories are there too.
+> 42 US CITIES
+> Atlanta, Austin, Baltimore, the Bay Area, Boston, Buffalo, Charlotte, Chicago, Cincinnati, Cleveland, Columbus, Dallas–Fort Worth, Denver, Detroit, Houston, Indianapolis, Jacksonville, Kansas City, Las Vegas, Los Angeles, Memphis, Miami, Milwaukee, Minneapolis–St. Paul, Nashville, New Orleans, New York City, Oklahoma City, Orlando, Philadelphia, Phoenix, Pittsburgh, Portland, Raleigh–Durham, Sacramento, Salt Lake City, San Antonio, San Diego, Seattle, St. Louis, Tampa Bay, and Washington, D.C. The big national stories are there too.
 >
 > PRIVATE BY DESIGN
 > No account. No ads. No tracking. Your preferences are optional and saved only on your phone. Personalizing a story uses broad ranges like "25-34", never your exact age or address.

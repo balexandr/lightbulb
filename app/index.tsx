@@ -2,26 +2,34 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, NativeScrollEvent, NativeSyntheticEvent, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, Linking, NativeScrollEvent, NativeSyntheticEvent, PanResponder, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArticleImage } from '@/components/ArticleImage';
+import { BulbLoader } from '@/components/BulbLoader';
 import { CityPicker } from '@/components/CityPicker';
 import { CoverageComparisonModal } from '@/components/CoverageComparisonModal';
 import { DeadlinesCard } from '@/components/DeadlinesCard';
 import { FilterMenu } from '@/components/FilterMenu';
 import { IlluminateButton } from '@/components/IlluminateButton';
 import { IlluminateModal } from '@/components/IlluminateModal';
+import { Hand, PageFlip } from '@/components/PageFlip';
 import { PaywallModal } from '@/components/PaywallModal';
+import { SectionTabs } from '@/components/SectionTabs';
 import { ShrinkingLogo } from '@/components/ShrinkingLogo';
 import { TodayCard, TodayState } from '@/components/TodayCard';
+import { TeamHeader } from '@/components/TeamHeader';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { DISABLED_BY_DEFAULT_SOURCES, feedServesRegion, isLocalFeed, LEAN_LABELS, Region, REGION_LABELS, RSS_FEEDS } from '@/constants/newsConfig';
+import { sectionsFor, SectionId } from '@/constants/sections';
+import { Team, teamsFor } from '@/constants/sports';
 import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { usePageFlip } from '@/hooks/use-page-flip';
 import { useProStatus } from '@/hooks/use-pro-status';
-import { aiConsentService } from '@/services/aiConsentService';
+import { useSportsNews } from '@/hooks/use-sports-news';
+import { aiConsentService, NOTHING_SHARED } from '@/services/aiConsentService';
 import { aiService } from '@/services/aiService';
 import { briefingService } from '@/services/briefingService';
 import { cacheService } from '@/services/cacheService';
@@ -44,6 +52,7 @@ import { formatRelativeTime } from '@/utils/relativeTime';
 import { splitLocalStories } from '@/utils/localStories';
 import { moveToFront, pickLead } from '@/utils/leadStory';
 import { computeRelevanceTeaser } from '@/utils/relevanceTeaser';
+import { arrangeSports, SportsTag, sportsTag } from '@/utils/sportsNews';
 import { buildRelatedArticlesIndex } from '@/utils/storyClustering';
 import { pickTopStories } from '@/utils/topStories';
 
@@ -58,8 +67,8 @@ const BRIEFING_LOCAL_COUNT = 2;
 const TOP_STORIES_COUNT = 3;
 
 type FeedRow =
-  | { type: 'header'; key: string; label: string }
-  | { type: 'article'; key: string; item: NewsItem; isLead: boolean };
+  | { type: 'header'; key: string; label: string; team?: Team }
+  | { type: 'article'; key: string; item: NewsItem; isLead: boolean; tag?: SportsTag | null };
 
 type BriefingState = 'idle' | 'loading' | 'speaking' | 'error';
 type MaterialIconName = ComponentProps<typeof MaterialIcons>['name'];
@@ -87,7 +96,11 @@ const BRIEFING_LABEL: Record<BriefingState, string> = {
 function editionName(region: PreferenceBucket['region']): string {
   if (region === 'unspecified') return 'National edition';
   if (region === 'outside-us') return 'World edition';
-  return `${REGION_LABELS[region].replace(/^the /, '')} edition`;
+  return `${cityName(region)} edition`;
+}
+
+function cityName(region: Region): string {
+  return REGION_LABELS[region].replace(/^the /, '');
 }
 
 const BRIEFING_STATUS: Record<Exclude<BriefingState, 'idle'>, string> = {
@@ -101,6 +114,8 @@ export default function HomeScreen() {
   const [filteredNews, setFilteredNews] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  // Waiting on a new city's news, with none of the old city's left up.
+  const [switchingCity, setSwitchingCity] = useState(false);
   const [selectedItem, setSelectedItem] = useState<NewsItem | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [filterMenuVisible, setFilterMenuVisible] = useState(false);
@@ -109,6 +124,7 @@ export default function HomeScreen() {
   const [explanationBucket, setExplanationBucket] = useState<PreferenceBucket | null>(null);
   const [fromCache, setFromCache] = useState(false);
   const [readerBucket, setReaderBucket] = useState<PreferenceBucket | null>(null);
+  const [hiddenTeams, setHiddenTeams] = useState<string[]>([]);
 
   // True once every source has loaded, not just the first (see loadNews).
   const [feedComplete, setFeedComplete] = useState(false);
@@ -167,7 +183,7 @@ export default function HomeScreen() {
   // Clustered over the full fetched list, not the source-filtered one - a
   // user who's hidden a source in the filter menu should still be able to
   // discover that it covered a story they're reading elsewhere.
-  const relatedArticlesIndex = useMemo(() => buildRelatedArticlesIndex(news), [news]);
+  const newsRelated = useMemo(() => buildRelatedArticlesIndex(news), [news]);
 
   // §18.2 "cheap MVP": a light, bounded re-rank using this device's own
   // engagement history - see utils/engagementRanking.ts. Recomputed
@@ -179,6 +195,70 @@ export default function HomeScreen() {
   );
 
   const readerRegion = readerBucket?.region ?? 'unspecified';
+
+  const sections = useMemo(() => sectionsFor(readerRegion, hiddenTeams), [readerRegion, hiddenTeams]);
+  const { pageRef, section, flip, goTo, grab, pageFrom, onFlipStart, onFlipEnd } = usePageFlip(sections.map(({ id }) => id), colorScheme);
+  const page = useWindowDimensions();
+  const inSports = section === 'sports';
+  // Kept once opened, so turning back to it finds it as it was.
+  const [sportsOpened, setSportsOpened] = useState(false);
+  useEffect(() => {
+    if (inSports) setSportsOpened(true);
+  }, [inSports]);
+  // Ready before it's opened, so the page doesn't turn to a blank one.
+  const sportsNews = useSportsNews(inSports || (feedComplete && sections.length > 1), readerRegion, hiddenTeams);
+  const sportsRelated = useMemo(() => buildRelatedArticlesIndex(sportsNews.items), [sportsNews.items]);
+  const relatedArticlesIndex = useMemo(() => new Map([...newsRelated, ...sportsRelated]), [newsRelated, sportsRelated]);
+  const sportsRows = useMemo<FeedRow[]>(
+    () =>
+      arrangeSports(sportsNews.items, sportsRelated).flatMap(({ label, items }, s) => [
+        { type: 'header' as const, key: `sports-${label}`, label, team: teamsFor(readerRegion).find(({ name }) => name === label) },
+        ...items.map((item, i) => ({ type: 'article' as const, key: item.id, item, isLead: s === 0 && i === 0, tag: sportsTag(item.title) })),
+      ]),
+    [sportsNews.items, sportsRelated, readerRegion]
+  );
+
+  useEffect(() => {
+    sportsRows
+      .slice(0, 5)
+      .forEach(row => row.type === 'article' && row.item.imageUrl && Image.prefetch(row.item.imageUrl).catch(() => {}));
+  }, [sportsRows]);
+
+  // Dragging sideways turns the page, which follows the thumb.
+  const paper = useRef({ grab, pageFrom, width: page.width });
+  paper.current = { grab, pageFrom, width: page.width };
+  const drag = useRef<{ step: 1 | -1; hand: Hand | null }>({ step: 1, hand: null }).current;
+  const swipes = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_event, { dx, dy, numberActiveTouches }) => {
+        if (numberActiveTouches > 1 || Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.7) return false;
+        drag.step = dx < 0 ? 1 : -1;
+        return paper.current.pageFrom(drag.step) !== undefined;
+      },
+      onPanResponderGrant: () => {
+        drag.hand = paper.current.grab(drag.step);
+      },
+      onPanResponderMove: (_event, { dx, x0 }) => {
+        if (!drag.hand) return;
+        const { width } = paper.current;
+        // The page is all the way over when the thumb reaches the far side.
+        const reach = Math.max(drag.step === 1 ? x0 : width - x0, width / 2);
+        drag.hand.pulled = Math.min(1, Math.max(0, (-dx * drag.step) / reach));
+      },
+      onPanResponderRelease: (_event, { vx }) => {
+        if (!drag.hand) return;
+        // A flick counts, either way; otherwise, it's whether it's half over.
+        const speed = -vx * drag.step;
+        drag.hand.outcome = speed > 0.3 || (speed > -0.3 && drag.hand.pulled > 0.5) ? 'turned' : 'dropped';
+      },
+      // Once the page is in hand, scrolling can't take it away.
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderTerminate: () => {
+        if (drag.hand) drag.hand.outcome = 'dropped';
+      },
+    })
+  ).current;
+
   // Made for the whole city, so leave out any source this reader turned off.
   const visibleToday = useMemo<TodayState>(
     () =>
@@ -224,7 +304,7 @@ export default function HomeScreen() {
       });
     };
     if (readerRegion !== 'unspecified') {
-      addSection('header-local', `Local News · ${REGION_LABELS[readerRegion].replace(/^the /, '')}`, localStories);
+      addSection('header-local', `Local News · ${cityName(readerRegion)}`, localStories);
     }
     addSection('header-top', 'Top Stories', topStories);
     addSection('header-more', 'More', moreStories);
@@ -261,6 +341,8 @@ export default function HomeScreen() {
           if (load !== latestLoad.current) return;
           setNews(partial);
           setLoading(false);
+          // Not until there's something from the new city itself.
+          if (partial.some(item => RSS_FEEDS.some(feed => feed.name === item.source.name && isLocalFeed(feed)))) setSwitchingCity(false);
         },
         userRegion
       );
@@ -299,6 +381,7 @@ export default function HomeScreen() {
         setFeedComplete(true);
         setLoading(false);
         setRefreshing(false);
+        setSwitchingCity(false);
       }
     }
   };
@@ -392,8 +475,17 @@ export default function HomeScreen() {
     const preferences = await preferencesService.getPreferences();
     const bucket = preferencesService.getPreferenceBucket(preferences);
     setReaderBucket(bucket);
+    setHiddenTeams(current => {
+      const chosen = preferences.hiddenTeams ?? [];
+      return current.join() === chosen.join() ? current : chosen;
+    });
     if (loadedRegion.current !== null && loadedRegion.current !== bucket.region) {
-      setRefreshing(true);
+      setSwitchingCity(true);
+      setScrolledIn({});
+      setNews([]);
+      // Empty shows everything; the old city's list would hide the new city.
+      setSelectedSources(new Set());
+      setDefaultSources([]);
       loadNews(true, true);
     }
     return bucket;
@@ -422,9 +514,12 @@ export default function HomeScreen() {
   };
 
   const listRef = useRef<FlatList<FeedRow>>(null);
-  const [scrolled, setScrolled] = useState(false);
+  const sportsListRef = useRef<FlatList<FeedRow>>(null);
+  const [scrolledIn, setScrolledIn] = useState<Partial<Record<SectionId, boolean>>>({});
+  const scrolled = scrolledIn[section] ?? false;
   // Far apart, so a finger resting in between doesn't flip it back and forth.
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+  const handleScroll = (of: SectionId) => (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const setScrolled = (value: boolean) => setScrolledIn(now => ((now[of] ?? false) === value ? now : { ...now, [of]: value }));
     const y = event.nativeEvent.contentOffset.y;
     if (y > 60) setScrolled(true);
     else if (y < 10) setScrolled(false);
@@ -469,7 +564,7 @@ export default function HomeScreen() {
   };
 
   const renderRelevanceTeaser = (item: NewsItem) => {
-    if (!readerBucket) {
+    if (!readerBucket || item.team) {
       return null;
     }
     const teaser = computeRelevanceTeaser(item, readerBucket);
@@ -544,7 +639,8 @@ export default function HomeScreen() {
   };
 
   const handleIlluminate = async (item: NewsItem) => {
-    const ownBucket = preferencesService.getPreferenceBucket(await preferencesService.getPreferences());
+    // Sports are explained for the team, so nothing about the reader is used.
+    const ownBucket = item.team ? NOTHING_SHARED : preferencesService.getPreferenceBucket(await preferencesService.getPreferences());
     const onPhone = await cacheService.getExplanation(item, ownBucket);
     const isOnPhone = !!(onPhone.fact && onPhone.relevance);
     // Before the sheet opens: iOS can't show an alert over one mid-slide.
@@ -566,14 +662,14 @@ export default function HomeScreen() {
 
       const result = await aiService.explainNews(item, relatedArticlesIndex.get(item.id) ?? []);
       setExplanation(result);
-      if (!result.sides) {
+      if (!result.sides && !item.team) {
         aiService.getSides(item, relatedArticlesIndex.get(item.id) ?? []).then(extra => {
           // Unless the reader has moved on to something else.
           setExplanation(current => (current === result ? { ...result, ...extra } : current));
         });
       }
       if (result.deadline && result.level !== 'none') {
-        saveDeadlines([{ item, deadline: result.deadline }], ownBucket.region);
+        saveDeadlines([{ item, deadline: result.deadline }], readerRegion);
       }
       // Dwell time starts once the explanation is actually visible, not
       // from when the modal opened - the loading spinner shouldn't count
@@ -688,6 +784,54 @@ export default function HomeScreen() {
     }
   };
 
+  const renderRow = ({ item: row }: { item: FeedRow }) => {
+    if (row.type === 'header') {
+      if (row.team) return <TeamHeader team={row.team} />;
+      return (
+        <View style={[styles.sectionHeader, { borderTopColor: Colors[colorScheme].text }]}>
+          <ThemedText style={styles.sectionTitle} accessibilityRole="header">{row.label}</ThemedText>
+        </View>
+      );
+    }
+    const { item, isLead, tag } = row;
+    return (
+      <ThemedView style={[styles.card, isLead && styles.leadCard]}>
+        {isLead && item.imageUrl && (
+          <TouchableOpacity onPress={() => handleOpenArticle(item)} style={styles.leadImage}>
+            <ArticleImage uri={item.imageUrl} variant="lead" />
+          </TouchableOpacity>
+        )}
+        {tag && (
+        <View style={styles.tag}>
+          <Text style={styles.tagText}>{tag}</Text>
+        </View>
+      )}
+      <TouchableOpacity style={styles.headlineRow} onPress={() => handleOpenArticle(item)}>
+          <ThemedText
+            numberOfLines={4}
+            style={[styles.titleLink, isLead && styles.leadTitle]}
+          >
+            {item.title}
+          </ThemedText>
+          {!isLead && item.imageUrl && <ArticleImage uri={item.imageUrl} variant="thumb" />}
+        </TouchableOpacity>
+        <ThemedView style={styles.metadata}>
+          <View style={styles.metaText}>
+            <ThemedText style={styles.source} numberOfLines={1}>
+              <Text style={styles.sourceName}>{item.source.name}</Text>
+              {renderLeanTag(item)}
+              {' · '}{formatRelativeTime(item.publishedAt)}
+            </ThemedText>
+            {renderRelevanceTeaser(item)}
+          </View>
+          <IlluminateButton onPress={() => handleIlluminate(item)} />
+        </ThemedView>
+        {renderEngagementStats(item)}
+        {renderComparisonPill(item)}
+      </ThemedView>
+    );
+  };
+
   const totalSources = rssSources.length + redditSources.length;
   // Some sources are off until chosen, so "filtered" means changed from that.
   const isFiltered = selectedSources.size !== defaultSources.length || defaultSources.some(source => !selectedSources.has(source));
@@ -695,23 +839,28 @@ export default function HomeScreen() {
   if (loading && cityPicker === 'closed') {
     return (
       <ThemedView style={styles.centered}>
-        <ActivityIndicator size="large" color={Colors[colorScheme].tint} />
+        <BulbLoader />
       </ThemedView>
     );
   }
 
   return (
     <ThemedView style={styles.container}>
+      <View ref={pageRef} collapsable={false} style={[styles.container, { backgroundColor: Colors[colorScheme].background }]}>
       <ThemedView
         style={[
           styles.stickyHeader,
           { paddingTop: insets.top + 6, zIndex: filterMenuVisible ? 1001 : 1 },
         ]}
       >
-        <ShrinkingLogo compact={scrolled} onPressBulb={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })} />
+        <ShrinkingLogo
+          compact={scrolled}
+          title={sections.find(({ id }) => id === section)?.masthead}
+          onPressBulb={() => (inSports ? sportsListRef : listRef).current?.scrollToOffset({ offset: 0, animated: true })}
+        />
 
         <View style={styles.headerButtons}>
-          {filteredNews.length > 0 && (
+          {filteredNews.length > 0 && !inSports && (
             <TouchableOpacity
               style={[styles.headerButton, briefingState === 'speaking' && styles.hamburgerActive]}
               onPress={handleToggleBriefing}
@@ -726,7 +875,7 @@ export default function HomeScreen() {
               />
             </TouchableOpacity>
           )}
-          <TouchableOpacity
+          {!inSports && <TouchableOpacity
             style={[styles.headerButton, isFiltered && styles.hamburgerActive]}
             onPress={handleToggleFilterMenu}
             accessibilityLabel={
@@ -740,7 +889,7 @@ export default function HomeScreen() {
               size={24}
               color={isFiltered ? OnAccent : Colors[colorScheme].text}
             />
-          </TouchableOpacity>
+          </TouchableOpacity>}
           <TouchableOpacity
             style={styles.headerButton}
             onPress={() => router.push('/preferences')}
@@ -752,10 +901,19 @@ export default function HomeScreen() {
         </View>
       </ThemedView>
       <View style={[styles.dateline, { borderColor: Colors[colorScheme].text }]}>
-        <ThemedText style={styles.datelineText}>{editionName(readerRegion)}</ThemedText>
-        <ThemedText style={styles.datelineText}>
-          {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
-        </ThemedText>
+        {sections.length > 1 ? (
+          <SectionTabs sections={sections} current={section} onSelect={goTo} />
+        ) : (
+          <ThemedText style={styles.datelineText}>{editionName(readerRegion)}</ThemedText>
+        )}
+        {/* Three or more sections need the room. */}
+        {sections.length < 3 && (
+          <ThemedText style={styles.datelineText} numberOfLines={1}>
+            {sections.length > 1
+              ? `${cityName(readerRegion as Region)} · ${new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`
+              : new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+          </ThemedText>
+        )}
       </View>
 
       {/* The button is only an icon, so say what it's doing. */}
@@ -765,15 +923,23 @@ export default function HomeScreen() {
         </ThemedText>
       )}
 
-      {savedAt && (
+      {savedAt && !inSports && (
         <ThemedText style={styles.briefingStatus} accessibilityLiveRegion="polite">
           Couldn&apos;t refresh. Showing news saved {formatRelativeTime(savedAt)}.
         </ThemedText>
       )}
 
+      <View style={styles.pages} {...swipes.panHandlers}>
+      <View style={[styles.container, inSports && styles.underneath]} pointerEvents={inSports ? 'none' : 'auto'} accessibilityElementsHidden={inSports} importantForAccessibility={inSports ? 'no-hide-descendants' : 'auto'}>
+      {switchingCity ? (
+        <View style={styles.switchingCity} accessibilityLiveRegion="polite">
+          <BulbLoader />
+          <ThemedText style={styles.switchingCityText}>Getting the news for {cityName(readerRegion as Region)}...</ThemedText>
+        </View>
+      ) : (
       <FlatList
         ref={listRef}
-        onScroll={handleScroll}
+        onScroll={handleScroll('front')}
         scrollEventThrottle={16}
         data={feedRows}
         ListHeaderComponent={
@@ -795,47 +961,7 @@ export default function HomeScreen() {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
-        renderItem={({ item: row }) => {
-          if (row.type === 'header') {
-            return (
-              <View style={[styles.sectionHeader, { borderTopColor: Colors[colorScheme].text }]}>
-                <ThemedText style={styles.sectionTitle} accessibilityRole="header">{row.label}</ThemedText>
-              </View>
-            );
-          }
-          const { item, isLead } = row;
-          return (
-            <ThemedView style={[styles.card, isLead && styles.leadCard]}>
-              {isLead && item.imageUrl && (
-                <TouchableOpacity onPress={() => handleOpenArticle(item)} style={styles.leadImage}>
-                  <ArticleImage uri={item.imageUrl} variant="lead" />
-                </TouchableOpacity>
-              )}
-              <TouchableOpacity style={styles.headlineRow} onPress={() => handleOpenArticle(item)}>
-                <ThemedText
-                  numberOfLines={4}
-                  style={[styles.titleLink, isLead && styles.leadTitle]}
-                >
-                  {item.title}
-                </ThemedText>
-                {!isLead && item.imageUrl && <ArticleImage uri={item.imageUrl} variant="thumb" />}
-              </TouchableOpacity>
-              <ThemedView style={styles.metadata}>
-                <View style={styles.metaText}>
-                  <ThemedText style={styles.source} numberOfLines={1}>
-                    <Text style={styles.sourceName}>{item.source.name}</Text>
-                    {renderLeanTag(item)}
-                    {' · '}{formatRelativeTime(item.publishedAt)}
-                  </ThemedText>
-                  {renderRelevanceTeaser(item)}
-                </View>
-                <IlluminateButton onPress={() => handleIlluminate(item)} />
-              </ThemedView>
-              {renderEngagementStats(item)}
-              {renderComparisonPill(item)}
-            </ThemedView>
-          );
-        }}
+        renderItem={renderRow}
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
@@ -855,6 +981,54 @@ export default function HomeScreen() {
           </View>
         }
       />
+      )}
+
+      </View>
+      {sportsOpened && (
+        <View style={[StyleSheet.absoluteFill, !inSports && styles.underneath]} pointerEvents={inSports ? 'auto' : 'none'} accessibilityElementsHidden={!inSports} importantForAccessibility={inSports ? 'auto' : 'no-hide-descendants'}>
+          <FlatList
+            ref={sportsListRef}
+            testID="sports-list"
+            data={sportsRows}
+            onScroll={handleScroll('sports')}
+            scrollEventThrottle={16}
+            keyExtractor={row => row.key}
+            renderItem={renderRow}
+            refreshControl={<RefreshControl refreshing={sportsNews.refreshing} onRefresh={sportsNews.refresh} />}
+            contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+            ListEmptyComponent={
+              <View style={styles.emptyContainer}>
+                {sportsNews.loading || sportsNews.refreshing ? (
+                  <BulbLoader />
+                ) : (
+                  <>
+                    <ThemedText style={styles.emptyText}>Couldn&apos;t load the sports news. Check your connection.</ThemedText>
+                    <TouchableOpacity onPress={sportsNews.refresh} style={styles.retry} accessibilityRole="button">
+                      <Text style={styles.retryText}>Try again</Text>
+                    </TouchableOpacity>
+                  </>
+                )}
+              </View>
+            }
+          />
+        </View>
+      )}
+      </View>
+      </View>
+
+      {flip && (
+        <PageFlip
+          key={flip.to}
+          pictures={flip.pictures}
+          direction={flip.direction}
+          hand={flip.hand}
+          width={page.width}
+          height={page.height}
+          paper={colorScheme === 'dark' ? '#26282A' : '#E9E6DC'}
+          onStart={onFlipStart}
+          onEnd={onFlipEnd}
+        />
+      )}
 
       <IlluminateModal
         visible={modalVisible}
@@ -865,11 +1039,12 @@ export default function HomeScreen() {
         loading={illuminateLoading}
         fromCache={fromCache}
         explanation={explanation ?? undefined}
-        bucket={explanationBucket ?? undefined}
+        bucket={selectedItem?.team ? undefined : explanationBucket ?? undefined}
+        team={selectedItem?.team}
         onFlag={handleFlag}
         onRetry={selectedItem ? () => handleIlluminate(selectedItem) : undefined}
         onOpenArticle={selectedItem ? () => handleOpenArticle(selectedItem) : undefined}
-        onPeekLens={selectedItem ? (lensBucket) => aiService.peekRelevance(selectedItem, lensBucket, relatedArticlesIndex.get(selectedItem.id) ?? []) : undefined}
+        onPeekLens={selectedItem && !selectedItem.team ? (lensBucket) => aiService.peekRelevance(selectedItem, lensBucket, relatedArticlesIndex.get(selectedItem.id) ?? []) : undefined}
         onUpgrade={() => {
           handleCloseModal();
           setTimeout(() => openPaywall('pro_feature'), MODAL_HANDOFF_DELAY_MS);
@@ -919,6 +1094,27 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  pages: {
+    flex: 1,
+  },
+  // Still there, to come back to, but out of sight.
+  underneath: {
+    opacity: 0,
+    zIndex: -1,
+  },
+  tag: {
+    alignSelf: 'flex-start',
+    backgroundColor: AccentColor,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    marginBottom: 5,
+  },
+  tagText: {
+    color: OnAccent,
+    fontSize: 12,
+    lineHeight: 17,
+    fontWeight: '700',
+  },
   centered: {
     flex: 1,
     justifyContent: 'center',
@@ -955,8 +1151,9 @@ const styles = StyleSheet.create({
   dateline: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+    minHeight: 30,
     marginHorizontal: 16,
-    paddingVertical: 5,
     borderTopWidth: 1,
     borderBottomWidth: 1,
   },
@@ -964,6 +1161,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     fontWeight: '500',
+  },
+  switchingCity: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingBottom: 80,
+  },
+  switchingCityText: {
+    fontSize: 15,
   },
   sectionHeader: {
     borderTopWidth: 3,

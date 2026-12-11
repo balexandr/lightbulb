@@ -40,11 +40,24 @@ function attrOf(value: unknown, attribute: string): string {
   return '';
 }
 
+// Some outlets publish Atom instead of RSS: the same things, other names.
+function atomEntryAsItem(entry: any): Record<string, unknown> {
+  const links = asArray(entry.link);
+  const link = links.find(l => attrOf(l, 'rel') === 'alternate') ?? links[0];
+  return {
+    ...entry,
+    link: attrOf(link, 'href'),
+    pubDate: entry.published ?? entry.updated,
+    description: entry.summary,
+    'content:encoded': entry.content,
+  };
+}
+
 export class RSSParser {
   parseFeed(xmlText: string, feedConfig: RSSFeedConfig): NewsItem[] {
     try {
       const parsed = xmlParser.parse(xmlText);
-      const items = asArray(parsed?.rss?.channel?.item);
+      const items = parsed?.feed ? asArray(parsed.feed.entry).map(atomEntryAsItem) : asArray(parsed?.rss?.channel?.item);
 
       const newsItems: NewsItem[] = [];
       for (const item of items) {
@@ -238,7 +251,7 @@ export class RSSParser {
       const srcMatch = tag.match(/\bsrc=["']([^"']+)["']/i);
       if (!srcMatch) continue;
 
-      const url = srcMatch[1];
+      const url = srcMatch[1].replace(/&(?:amp|#0*38);/g, '&');
       const widthMatch = tag.match(/\bwidth=["']?(\d+)/i);
       const heightMatch = tag.match(/\bheight=["']?(\d+)/i);
       const width = widthMatch ? Number(widthMatch[1]) : undefined;

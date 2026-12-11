@@ -5,7 +5,7 @@
 // Self-assessed from publicly available information as of 2026-09 - verify
 // before relying on it for anything beyond an in-app transparency signal,
 // same caveat as §13's source list.
-export type OutletType = 'public-broadcaster' | 'newspaper' | 'digital-native' | 'link-aggregator';
+export type OutletType = 'public-broadcaster' | 'newspaper' | 'digital-native' | 'link-aggregator' | 'team-site' | 'fan-site';
 
 export interface SourceTrustInfo {
   outletType: OutletType;
@@ -77,6 +77,24 @@ export type Region =
   | 'milwaukee'
   | 'charlotte'
   | 'kansas-city'
+  | 'boston'
+  | 'atlanta'
+  | 'seattle'
+  | 'denver'
+  | 'pittsburgh'
+  | 'baltimore'
+  | 'cincinnati'
+  | 'tampa'
+  | 'orlando'
+  | 'buffalo'
+  | 'portland'
+  | 'sacramento'
+  | 'st-louis'
+  | 'salt-lake-city'
+  | 'memphis'
+  | 'oklahoma-city'
+  | 'jacksonville'
+  | 'raleigh'
   | 'northeast'
   | 'midwest'
   | 'south'
@@ -93,6 +111,8 @@ export const CITY_REGIONS: Region[] = [
   'phoenix', 'san-diego', 'houston', 'dallas', 'austin', 'san-antonio', 'detroit',
   'minneapolis', 'las-vegas', 'nashville', 'cleveland', 'new-orleans', 'indianapolis',
   'columbus', 'miami', 'milwaukee', 'charlotte', 'kansas-city',
+  'boston', 'atlanta', 'seattle', 'denver', 'pittsburgh', 'baltimore', 'cincinnati', 'tampa', 'orlando',
+  'buffalo', 'portland', 'sacramento', 'st-louis', 'salt-lake-city', 'memphis', 'oklahoma-city', 'jacksonville', 'raleigh',
 ];
 
 export const REGION_LABELS: Record<Region, string> = {
@@ -120,6 +140,24 @@ export const REGION_LABELS: Record<Region, string> = {
   milwaukee: 'Milwaukee',
   charlotte: 'Charlotte',
   'kansas-city': 'Kansas City',
+  boston: 'Boston',
+  atlanta: 'Atlanta',
+  seattle: 'Seattle',
+  denver: 'Denver',
+  pittsburgh: 'Pittsburgh',
+  baltimore: 'Baltimore',
+  cincinnati: 'Cincinnati',
+  tampa: 'Tampa Bay',
+  orlando: 'Orlando',
+  buffalo: 'Buffalo',
+  portland: 'Portland',
+  sacramento: 'Sacramento',
+  'st-louis': 'St. Louis',
+  'salt-lake-city': 'Salt Lake City',
+  memphis: 'Memphis',
+  'oklahoma-city': 'Oklahoma City',
+  jacksonville: 'Jacksonville',
+  raleigh: 'Raleigh–Durham',
   northeast: 'the Northeast',
   midwest: 'the Midwest',
   south: 'the South',
@@ -349,7 +387,7 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     fallbackImage: 'https://calmatters.org/favicon.ico',
     trust: { outletType: 'digital-native', hasCorrectionsPolicy: true, bylineTransparency: true },
     lean: 'center',
-    localRegions: ['los-angeles', 'bay-area', 'san-diego'],
+    localRegions: ['los-angeles', 'bay-area', 'san-diego', 'sacramento'],
   },
   {
     name: 'Texas Tribune',
@@ -486,6 +524,269 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     lean: 'center',
     localRegions: ['kansas-city'],
   },
+  // Added 2026-12-10, so that every US city with a big-league team has
+  // local news too. Each feed fetched that day and confirmed current.
+  {
+    name: 'GBH',
+    url: 'https://www.wgbh.org/news/local.rss',
+    icon: 'https://www.wgbh.org/favicon.ico',
+    fallbackImage: 'https://www.wgbh.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['boston'],
+  },
+  {
+    name: 'CommonWealth Beacon',
+    url: 'https://commonwealthbeacon.org/feed/',
+    icon: 'https://commonwealthbeacon.org/favicon.ico',
+    fallbackImage: 'https://commonwealthbeacon.org/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['boston'],
+  },
+  {
+    name: 'WBUR',
+    url: 'https://www.wbur.org/feed',
+    icon: 'https://www.wbur.org/favicon.ico',
+    fallbackImage: 'https://www.wbur.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['boston'],
+  },
+  {
+    name: 'Rough Draft Atlanta',
+    url: 'https://roughdraftatlanta.com/feed/',
+    icon: 'https://roughdraftatlanta.com/favicon.ico',
+    fallbackImage: 'https://roughdraftatlanta.com/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['atlanta'],
+  },
+  {
+    name: 'Capital B Atlanta',
+    url: 'https://atlanta.capitalbnews.org/feed/',
+    icon: 'https://atlanta.capitalbnews.org/favicon.ico',
+    fallbackImage: 'https://atlanta.capitalbnews.org/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['atlanta'],
+  },
+  {
+    name: 'Seattle Times',
+    url: 'https://www.seattletimes.com/seattle-news/feed/',
+    icon: 'https://www.seattletimes.com/favicon.ico',
+    fallbackImage: 'https://www.seattletimes.com/favicon.ico',
+    trust: { outletType: 'newspaper', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['seattle'],
+  },
+  {
+    name: 'KNKX',
+    url: 'https://www.knkx.org/news.rss',
+    icon: 'https://www.knkx.org/favicon.ico',
+    fallbackImage: 'https://www.knkx.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['seattle'],
+  },
+  {
+    name: 'Denverite',
+    url: 'https://denverite.com/feed/',
+    icon: 'https://denverite.com/favicon.ico',
+    fallbackImage: 'https://denverite.com/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['denver'],
+  },
+  {
+    name: 'CPR News',
+    url: 'https://www.cpr.org/feed/',
+    icon: 'https://www.cpr.org/favicon.ico',
+    fallbackImage: 'https://www.cpr.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['denver'],
+  },
+  {
+    name: 'PublicSource',
+    url: 'https://www.publicsource.org/feed/',
+    icon: 'https://www.publicsource.org/favicon.ico',
+    fallbackImage: 'https://www.publicsource.org/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['pittsburgh'],
+  },
+  {
+    name: 'WESA',
+    url: 'https://www.wesanews.org/politics-government.rss',
+    icon: 'https://www.wesanews.org/favicon.ico',
+    fallbackImage: 'https://www.wesanews.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['pittsburgh'],
+  },
+  {
+    name: 'The Baltimore Banner',
+    url: 'https://www.thebanner.com/arc/outboundfeeds/rss/',
+    icon: 'https://www.thebanner.com/favicon.ico',
+    fallbackImage: 'https://www.thebanner.com/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['baltimore'],
+  },
+  {
+    name: 'WYPR',
+    url: 'https://www.wypr.org/wypr-news.rss',
+    icon: 'https://www.wypr.org/favicon.ico',
+    fallbackImage: 'https://www.wypr.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['baltimore'],
+  },
+  {
+    name: 'WVXU',
+    url: 'https://www.wvxu.org/local-news.rss',
+    icon: 'https://www.wvxu.org/favicon.ico',
+    fallbackImage: 'https://www.wvxu.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['cincinnati'],
+  },
+  {
+    name: 'WUSF',
+    url: 'https://www.wusf.org/local-state.rss',
+    icon: 'https://www.wusf.org/favicon.ico',
+    fallbackImage: 'https://www.wusf.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['tampa'],
+  },
+  {
+    name: 'Central Florida Public Media',
+    url: 'https://www.cfpublic.org/politics.rss',
+    icon: 'https://www.cfpublic.org/favicon.ico',
+    fallbackImage: 'https://www.cfpublic.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['orlando'],
+  },
+  {
+    name: 'Orlando Weekly',
+    url: 'https://www.orlandoweekly.com/feed/',
+    icon: 'https://www.orlandoweekly.com/favicon.ico',
+    fallbackImage: 'https://www.orlandoweekly.com/favicon.ico',
+    trust: { outletType: 'newspaper', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['orlando'],
+  },
+  {
+    name: 'BTPM',
+    url: 'https://www.btpm.org/local.rss',
+    icon: 'https://www.btpm.org/favicon.ico',
+    fallbackImage: 'https://www.btpm.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['buffalo'],
+  },
+  {
+    name: 'OPB',
+    url: 'https://www.opb.org/arc/outboundfeeds/rss/?outputType=xml',
+    icon: 'https://www.opb.org/favicon.ico',
+    fallbackImage: 'https://www.opb.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['portland'],
+  },
+  {
+    name: 'Abridged',
+    url: 'https://abridged.org/feed/',
+    icon: 'https://abridged.org/favicon.ico',
+    fallbackImage: 'https://abridged.org/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['sacramento'],
+  },
+  {
+    name: 'St. Louis Public Radio',
+    url: 'https://www.stlpr.org/government-politics-issues.rss',
+    icon: 'https://www.stlpr.org/favicon.ico',
+    fallbackImage: 'https://www.stlpr.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['st-louis'],
+  },
+  {
+    name: 'KUER',
+    url: 'https://www.kuer.org/politics-government.rss',
+    icon: 'https://www.kuer.org/favicon.ico',
+    fallbackImage: 'https://www.kuer.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['salt-lake-city'],
+  },
+  {
+    name: 'MLK50',
+    url: 'https://mlk50.com/feed/',
+    icon: 'https://mlk50.com/favicon.ico',
+    fallbackImage: 'https://mlk50.com/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['memphis'],
+  },
+  {
+    name: 'Tennessee Lookout',
+    url: 'https://tennesseelookout.com/feed/',
+    icon: 'https://tennesseelookout.com/favicon.ico',
+    fallbackImage: 'https://tennesseelookout.com/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['memphis'],
+  },
+  {
+    name: 'OKC Free Press',
+    url: 'https://freepressokc.com/feed/',
+    icon: 'https://freepressokc.com/favicon.ico',
+    fallbackImage: 'https://freepressokc.com/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['oklahoma-city'],
+  },
+  {
+    name: 'KOSU',
+    url: 'https://www.kosu.org/local-news.rss',
+    icon: 'https://www.kosu.org/favicon.ico',
+    fallbackImage: 'https://www.kosu.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['oklahoma-city'],
+  },
+  {
+    name: 'Jacksonville Today',
+    url: 'https://jaxtoday.org/feed/',
+    icon: 'https://jaxtoday.org/favicon.ico',
+    fallbackImage: 'https://jaxtoday.org/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['jacksonville'],
+  },
+  {
+    name: 'WUNC',
+    url: 'https://www.wunc.org/news.rss',
+    icon: 'https://www.wunc.org/favicon.ico',
+    fallbackImage: 'https://www.wunc.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['raleigh'],
+  },
+  {
+    name: 'INDY Week',
+    url: 'https://indyweek.com/feed/',
+    icon: 'https://indyweek.com/favicon.ico',
+    fallbackImage: 'https://indyweek.com/favicon.ico',
+    trust: { outletType: 'newspaper', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['raleigh'],
+  },
 ];
 
 // Whether Reddit fetching is enabled is a server-driven feature flag now
@@ -546,6 +847,35 @@ export const TRUSTED_NEWS_DOMAINS = [
   'wuwm.com',
   'wfae.org',
   'kcur.org',
+  'wgbh.org',
+  'commonwealthbeacon.org',
+  'wbur.org',
+  'roughdraftatlanta.com',
+  'capitalbnews.org',
+  'seattletimes.com',
+  'knkx.org',
+  'denverite.com',
+  'cpr.org',
+  'publicsource.org',
+  'wesanews.org',
+  'thebanner.com',
+  'wypr.org',
+  'wvxu.org',
+  'wusf.org',
+  'cfpublic.org',
+  'orlandoweekly.com',
+  'btpm.org',
+  'opb.org',
+  'abridged.org',
+  'stlpr.org',
+  'kuer.org',
+  'mlk50.com',
+  'tennesseelookout.com',
+  'freepressokc.com',
+  'kosu.org',
+  'jaxtoday.org',
+  'wunc.org',
+  'indyweek.com',
 ] as const;
 
 export const CACHE_CONFIG = {

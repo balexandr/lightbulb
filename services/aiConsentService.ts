@@ -9,7 +9,7 @@ export type AiConsent = 'allowed' | 'denied';
 
 const STORAGE_KEY = '@lightbulb_ai_consent';
 
-const NOTHING_SHARED: PreferenceBucket = { age: 'unspecified', stance: 'unspecified', region: 'unspecified', gender: 'unspecified' };
+export const NOTHING_SHARED: PreferenceBucket = { age: 'unspecified', stance: 'unspecified', region: 'unspecified', gender: 'unspecified' };
 
 // Apple's guideline 5.1.2(i): personal data may go to a third-party AI only
 // after a clear yes. Until then every explanation is a general one.
