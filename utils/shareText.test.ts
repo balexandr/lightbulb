@@ -4,10 +4,12 @@ import { shareText } from '@/utils/shareText';
 
 describe('shareText', () => {
   const os = Platform.OS;
+  // Absent before Node 21.
+  const browser = (global as any).navigator;
   afterEach(() => {
     Platform.OS = os;
     jest.restoreAllMocks();
-    delete (global as any).navigator.clipboard;
+    Object.defineProperty(global, 'navigator', { value: browser, configurable: true, writable: true });
   });
 
   it('opens the share sheet, and says so if it fails', async () => {
@@ -24,7 +26,7 @@ describe('shareText', () => {
   it('copies in a browser with no share sheet', async () => {
     Platform.OS = 'web';
     const writeText = jest.fn().mockResolvedValue(undefined);
-    (global as any).navigator.clipboard = { writeText };
+    Object.defineProperty(global, 'navigator', { value: { clipboard: { writeText } }, configurable: true, writable: true });
     (global as any).window.alert = jest.fn();
     await shareText('News');
     expect(writeText).toHaveBeenCalledWith('News');
