@@ -1,4 +1,5 @@
 import { act, render } from '@testing-library/react-native';
+import { makeMutable } from 'react-native-reanimated';
 
 import { edgeAt, Hand, PageFlip, progressForEdge, sheetProgress, stripAngle } from './PageFlip';
 
@@ -22,6 +23,15 @@ it('turns even if the picture never loads', () => {
   jest.useRealTimers();
 });
 
+it('turns a loaded page at once, without waiting for it', () => {
+  jest.useFakeTimers();
+  const onStart = jest.fn();
+  const loaded = { width: 390, height: 800, release: jest.fn() } as never;
+  render(<PageFlip pictures={[loaded]} direction="forward" width={390} height={800} paper="#fff" onStart={onStart} onEnd={jest.fn()} />);
+  expect(onStart).toHaveBeenCalled();
+  jest.useRealTimers();
+});
+
 it('turns the sheets one after another, all done by the end', () => {
   expect(sheetProgress(0, 3, 0.3)).toBeGreaterThan(sheetProgress(1, 3, 0.3));
   expect(sheetProgress(2, 3, 0.3)).toBe(0);
@@ -38,12 +48,12 @@ describe('turned by thumb', () => {
 
   it.each(['turned', 'dropped'] as const)('waits for the thumb, then says it was %s', outcome => {
     jest.useFakeTimers();
-    const hand: Hand = { pulled: 0.4, outcome: null };
+    const hand: Hand = { pulled: makeMutable(0.4), outcome: makeMutable<Hand['outcome']['value']>(null) };
     const onEnd = jest.fn();
     render(<PageFlip pictures={[{ uri: 'x' }]} direction="forward" hand={hand} width={390} height={800} paper="#fff" onStart={jest.fn()} onEnd={onEnd} />);
     act(() => { jest.advanceTimersByTime(5000); });
     expect(onEnd).not.toHaveBeenCalled();
-    hand.outcome = outcome;
+    hand.outcome.value = outcome;
     act(() => { jest.advanceTimersByTime(2000); });
     expect(onEnd).toHaveBeenCalledWith(outcome === 'turned');
     jest.useRealTimers();

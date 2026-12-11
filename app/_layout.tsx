@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import 'react-native-reanimated';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Colors } from '@/constants/theme';
 import { ThemePreferenceProvider } from '@/hooks/theme-preference';
@@ -19,9 +20,11 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   return (
-    <ThemePreferenceProvider>
-      <AppShell />
-    </ThemePreferenceProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemePreferenceProvider>
+        <AppShell />
+      </ThemePreferenceProvider>
+    </GestureHandlerRootView>
   );
 }
 

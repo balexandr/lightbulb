@@ -1,3 +1,5 @@
+import { setUpTests } from 'react-native-reanimated';
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
@@ -21,3 +23,6 @@ jest.mock('react-native-purchases', () => {
   };
   return { __esModule: true, default: Purchases };
 });
+
+// Animations run on timers in tests, as they do where the screen is drawn.
+setUpTests();

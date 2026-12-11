@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'rea
 
 import { ArticleImage } from '@/components/ArticleImage';
 import { Bulb } from '@/components/Bulb';
+import { removeAction, SwipeToRemove, tapped } from '@/components/SwipeToRemove';
 import { ThemedText } from '@/components/themed-text';
 import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -20,6 +21,8 @@ interface TodayCardProps {
   state: TodayState;
   onPickCity: () => void;
   onOpenStory: (story: TodayStory) => void;
+  // The reader says this one doesn't affect them.
+  onRemove: (story: TodayStory) => void;
 }
 
 // One highlighter stroke per story, on the part that matters most.
@@ -44,7 +47,7 @@ function Highlighted({ text }: { text: string }) {
   );
 }
 
-export function TodayCard({ state, onPickCity, onOpenStory }: TodayCardProps) {
+export function TodayCard({ state, onPickCity, onOpenStory, onRemove }: TodayCardProps) {
   const colors = Colors[useColorScheme() ?? 'light'];
   if (state.status === 'hidden') return null;
 
@@ -76,19 +79,23 @@ export function TodayCard({ state, onPickCity, onOpenStory }: TodayCardProps) {
       )}
 
       {state.status === 'ready' && state.stories.map((story, i) => (
-        <TouchableOpacity
-          key={story.item.id}
-          style={[styles.row, styles.story, i > 0 && styles.divided]}
-          onPress={() => onOpenStory(story)}
-          accessibilityRole="button"
-          accessibilityHint="Explains this story"
-        >
-          <View style={styles.words}>
-            <Highlighted text={firstSentence(story.impact)} />
-            <ThemedText style={styles.source}>{story.item.source.name}</ThemedText>
-          </View>
-          {story.item.imageUrl && <ArticleImage uri={story.item.imageUrl} variant="thumb" />}
-        </TouchableOpacity>
+        <View key={story.item.id} style={i > 0 && styles.divided}>
+          <SwipeToRemove label={story.item.title} onRemove={() => onRemove(story)}>
+            <TouchableOpacity
+              style={[styles.row, styles.story]}
+              onPress={tapped(() => onOpenStory(story))}
+              accessibilityRole="button"
+              accessibilityHint="Explains this story"
+              {...removeAction(() => onRemove(story))}
+            >
+              <View style={styles.words}>
+                <Highlighted text={firstSentence(story.impact)} />
+                <ThemedText style={styles.source}>{story.item.source.name}</ThemedText>
+              </View>
+              {story.item.imageUrl && <ArticleImage uri={story.item.imageUrl} variant="thumb" />}
+            </TouchableOpacity>
+          </SwipeToRemove>
+        </View>
       ))}
 
       {state.status === 'ready' && state.stories.length > 0 && (

@@ -150,6 +150,22 @@ describe('HomeScreen', () => {
       await waitFor(() => expect(mockAiService.explainNews).toHaveBeenCalledWith(item, []));
     });
 
+    it("removes a story the reader says doesn't affect them, and remembers", async () => {
+      await preferencesService.savePreferences({ location: 'phoenix' });
+      const item = cityItem();
+      mockNewsService.fetchAllNews.mockResolvedValue([item]);
+      (todayService.getToday as jest.Mock).mockResolvedValue([{ item, impact: 'Your gas bill could rise 10.4%.' }]);
+      const first = render(<HomeScreen />);
+      fireEvent.press(await screen.findByLabelText(`Remove: ${item.title}`));
+      expect(await screen.findByText('Nothing big for you so far today.')).toBeTruthy();
+      await waitFor(async () => expect(await AsyncStorage.getItem('@lightbulb_today_removed')).toContain(item.id));
+      first.unmount();
+
+      render(<HomeScreen />);
+      expect(await screen.findByText('Nothing big for you so far today.')).toBeTruthy();
+      expect(screen.queryByText('Your gas bill could rise 10.4%.')).toBeNull();
+    });
+
     it('spins while it loads, without waiting for the whole feed', async () => {
       await preferencesService.savePreferences({ location: 'phoenix' });
       mockNewsService.fetchAllNews.mockImplementation((_config, onProgress) => {
@@ -713,8 +729,11 @@ describe('HomeScreen', () => {
       expect(screen.getByText('Injury')).toBeTruthy();
       expect(screen.queryByLabelText('Listen to your daily briefing')).toBeNull();
 
-      fireEvent.press(screen.getByLabelText('Front Page'));
-      await waitFor(() => expect(screen.getByLabelText('Listen to your daily briefing')).toBeTruthy());
+      // A tap while the page is still turning is let go, so tap till it takes.
+      await waitFor(() => {
+        fireEvent.press(screen.getByLabelText('Front Page'));
+        expect(screen.getByLabelText('Listen to your daily briefing')).toBeTruthy();
+      }, { timeout: 6000 });
     });
 
     it('explains a story for the team, without asking about or using preferences', async () => {

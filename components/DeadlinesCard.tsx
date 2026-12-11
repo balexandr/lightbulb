@@ -2,6 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
+import { removeAction, SwipeToRemove, tapped } from '@/components/SwipeToRemove';
 import { ThemedText } from '@/components/themed-text';
 import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -48,42 +49,39 @@ export function DeadlinesCard({ deadlines, canRemind, notice, onOpen, onToggleRe
       </View>
 
       {shown.map((deadline, i) => (
-        <View key={deadline.id} style={[styles.row, i > 0 && styles.divided]}>
-          <TouchableOpacity
-            style={styles.main}
-            onPress={() => onOpen(deadline)}
-            accessibilityRole="button"
-            accessibilityHint="Explains this story"
-          >
-            <CalendarPage date={deadline.date} />
-            <View style={styles.words}>
-              <ThemedText style={styles.action}>{deadline.action}</ThemedText>
-              <ThemedText style={styles.source} numberOfLines={1}>{formatDeadline(deadline.date)} · {deadline.item.source.name}</ThemedText>
+        <View key={deadline.id} style={i > 0 && styles.divided}>
+          <SwipeToRemove label={deadline.action} onRemove={() => onDismiss(deadline)}>
+            <View style={styles.row}>
+              <TouchableOpacity
+                style={styles.main}
+                onPress={tapped(() => onOpen(deadline))}
+                accessibilityRole="button"
+                accessibilityHint="Explains this story"
+                {...removeAction(() => onDismiss(deadline))}
+              >
+                <CalendarPage date={deadline.date} />
+                <View style={styles.words}>
+                  <ThemedText style={styles.action}>{deadline.action}</ThemedText>
+                  <ThemedText style={styles.source} numberOfLines={1}>{formatDeadline(deadline.date)} · {deadline.item.source.name}</ThemedText>
+                </View>
+              </TouchableOpacity>
+              {canRemind && (deadline.reminderId || reminderTime(deadline.date)) && (
+                <TouchableOpacity
+                  style={styles.icon}
+                  onPress={() => onToggleReminder(deadline)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: !!deadline.reminderId }}
+                  accessibilityLabel={`${deadline.reminderId ? 'Cancel reminder' : 'Remind me'}: ${deadline.action}`}
+                >
+                  <MaterialIcons
+                    name={deadline.reminderId ? 'notifications-active' : 'notification-add'}
+                    size={22}
+                    color={deadline.reminderId ? colors.accent : colors.icon}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
-          </TouchableOpacity>
-          {canRemind && (deadline.reminderId || reminderTime(deadline.date)) && (
-            <TouchableOpacity
-              style={styles.icon}
-              onPress={() => onToggleReminder(deadline)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: !!deadline.reminderId }}
-              accessibilityLabel={`${deadline.reminderId ? 'Cancel reminder' : 'Remind me'}: ${deadline.action}`}
-            >
-              <MaterialIcons
-                name={deadline.reminderId ? 'notifications-active' : 'notification-add'}
-                size={22}
-                color={deadline.reminderId ? colors.accent : colors.icon}
-              />
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity
-            style={styles.icon}
-            onPress={() => onDismiss(deadline)}
-            accessibilityRole="button"
-            accessibilityLabel={`Hide: ${deadline.action}`}
-          >
-            <MaterialIcons name="close" size={20} color={colors.icon} />
-          </TouchableOpacity>
+          </SwipeToRemove>
         </View>
       ))}
 

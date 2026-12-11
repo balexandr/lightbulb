@@ -2,7 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Image, Linking, NativeScrollEvent, NativeSyntheticEvent, PanResponder, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { FlatList, Image, Linking, NativeScrollEvent, NativeSyntheticEvent, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { makeMutable, runOnJS } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArticleImage } from '@/components/ArticleImage';
@@ -14,12 +16,13 @@ import { FilterMenu } from '@/components/FilterMenu';
 import { IlluminateButton } from '@/components/IlluminateButton';
 import { IlluminateModal } from '@/components/IlluminateModal';
 import { FlipHint } from '@/components/FlipHint';
-import { Hand, PageFlip } from '@/components/PageFlip';
+import { PageFlip } from '@/components/PageFlip';
 import { LiveScore } from '@/components/LiveScore';
 import { NationalGame } from '@/components/NationalGame';
 import { PaywallModal } from '@/components/PaywallModal';
 import { SectionTabs } from '@/components/SectionTabs';
 import { ShrinkingLogo } from '@/components/ShrinkingLogo';
+import { noteSwipe, PageSwipe, tapped } from '@/components/SwipeToRemove';
 import { TodayCard, TodayState } from '@/components/TodayCard';
 import { TeamHeader } from '@/components/TeamHeader';
 import { ThemedText } from '@/components/themed-text';
@@ -31,6 +34,7 @@ import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constant
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useFlipHint } from '@/hooks/use-flip-hint';
 import { usePageFlip } from '@/hooks/use-page-flip';
+import { useRemovedToday } from '@/hooks/use-removed-today';
 import { useProStatus } from '@/hooks/use-pro-status';
 import { useScores } from '@/hooks/use-scores';
 import { useSportsNews } from '@/hooks/use-sports-news';
@@ -203,7 +207,7 @@ export default function HomeScreen() {
   const readerRegion = readerBucket?.region ?? 'unspecified';
 
   const sections = useMemo(() => sectionsFor(readerRegion, hiddenTeams), [readerRegion, hiddenTeams]);
-  const { pageRef, section, flip, goTo, grab, pageFrom, onFlipStart, onFlipEnd } = usePageFlip(sections.map(({ id }) => id), colorScheme);
+  const { pageRef, section, flip, goTo, grab, thumb, turnable, onFlipStart, onFlipEnd } = usePageFlip(sections.map(({ id }) => id), colorScheme);
   const page = useWindowDimensions();
   const inSports = section === 'sports';
   const flipHint = useFlipHint(
@@ -239,48 +243,69 @@ export default function HomeScreen() {
       .forEach(row => row.type === 'article' && row.item.imageUrl && Image.prefetch(row.item.imageUrl).catch(() => {}));
   }, [sportsRows]);
 
-  // Dragging sideways turns the page, which follows the thumb.
-  const paper = useRef({ grab, pageFrom, width: page.width });
-  paper.current = { grab, pageFrom, width: page.width };
-  const drag = useRef<{ step: 1 | -1; hand: Hand | null }>({ step: 1, hand: null }).current;
-  const swipes = useRef(
-    PanResponder.create({
-      onMoveShouldSetPanResponder: (_event, { dx, dy, numberActiveTouches }) => {
-        if (numberActiveTouches > 1 || Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.7) return false;
-        drag.step = dx < 0 ? 1 : -1;
-        return paper.current.pageFrom(drag.step) !== undefined;
-      },
-      onPanResponderGrant: () => {
-        drag.hand = paper.current.grab(drag.step);
-      },
-      onPanResponderMove: (_event, { dx, x0 }) => {
-        if (!drag.hand) return;
-        const { width } = paper.current;
+  // Dragging sideways turns the page, which follows the thumb. Watched
+  // where the screen is drawn, so the page never waits on the app.
+  const latestGrab = useRef(grab);
+  latestGrab.current = grab;
+  const takeHold = useCallback((step: 1 | -1) => latestGrab.current(step), []);
+  const swipe = useMemo(() => {
+    const step = makeMutable<1 | -1>(1);
+    const x0 = makeMutable(0);
+    const holding = makeMutable(false);
+    const width = page.width;
+    return Gesture.Pan()
+      // Sideways starts a turn; up or down first is a scroll.
+      .activeOffsetX([-14, 14])
+      .failOffsetY([-12, 12])
+      .maxPointers(1)
+      .onBegin(({ absoluteX }) => {
+        x0.value = absoluteX;
+        holding.value = false;
+      })
+      .onStart(({ absoluteX }) => {
+        step.value = absoluteX < x0.value ? 1 : -1;
+        // No page that way, or one's already turning.
+        if (!(turnable.value & (step.value === 1 ? 2 : 1))) return;
+        holding.value = true;
+        thumb.outcome.value = null;
+        thumb.pulled.value = 0;
+        runOnJS(takeHold)(step.value);
+        runOnJS(noteSwipe)();
+      })
+      .onUpdate(({ absoluteX }) => {
+        if (!holding.value) return;
         // The page is all the way over when the thumb reaches the far side.
-        const reach = Math.max(drag.step === 1 ? x0 : width - x0, width / 2);
-        drag.hand.pulled = Math.min(1, Math.max(0, (-dx * drag.step) / reach));
-      },
-      onPanResponderRelease: (_event, { vx }) => {
-        if (!drag.hand) return;
+        const reach = Math.max(step.value === 1 ? x0.value : width - x0.value, width / 2);
+        thumb.pulled.value = Math.min(1, Math.max(0, ((x0.value - absoluteX) * step.value) / reach));
+      })
+      .onEnd(({ velocityX }, success) => {
+        if (!success || !holding.value) return;
         // A flick counts, either way; otherwise, it's whether it's half over.
-        const speed = -vx * drag.step;
-        drag.hand.outcome = speed > 0.3 || (speed > -0.3 && drag.hand.pulled > 0.5) ? 'turned' : 'dropped';
-      },
-      // Once the page is in hand, scrolling can't take it away.
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderTerminate: () => {
-        if (drag.hand) drag.hand.outcome = 'dropped';
-      },
-    })
-  ).current;
+        const speed = (-velocityX * step.value) / 1000;
+        thumb.outcome.value = speed > 0.3 || (speed > -0.3 && thumb.pulled.value > 0.5) ? 'turned' : 'dropped';
+      })
+      .onFinalize(() => {
+        if (holding.value) runOnJS(noteSwipe)();
+        if (holding.value && thumb.outcome.value === null) thumb.outcome.value = 'dropped';
+        holding.value = false;
+      });
+  }, [page.width, thumb, turnable, takeHold]);
 
-  // Made for the whole city, so leave out any source this reader turned off.
+  const removedToday = useRemovedToday();
+  // Made for the whole city, so leave out any source this reader turned off,
+  // and any story they said doesn't affect them.
   const visibleToday = useMemo<TodayState>(
     () =>
       today.status === 'ready'
-        ? { ...today, stories: today.stories.filter(({ item }) => !rssSources.includes(item.source.name) || selectedSources.size === 0 || selectedSources.has(item.source.name)) }
+        ? {
+            ...today,
+            stories: today.stories.filter(
+              ({ item }) =>
+                !(item.id in removedToday.removed) && (!rssSources.includes(item.source.name) || selectedSources.size === 0 || selectedSources.has(item.source.name))
+            ),
+          }
         : today,
-    [today, rssSources, selectedSources]
+    [today, rssSources, selectedSources, removedToday.removed]
   );
   const shownAbove = useMemo(() => (visibleToday.status === 'ready' ? visibleToday.stories.map(story => story.item.id) : []), [visibleToday]);
   const { local: localStories, rest: otherStories } = useMemo(
@@ -667,7 +692,7 @@ export default function HomeScreen() {
     }
 
     return (
-      <TouchableOpacity style={[styles.comparisonRow, styles.rowWithGap]} onPress={() => handleShowComparison(item)}>
+      <TouchableOpacity style={[styles.comparisonRow, styles.rowWithGap]} onPress={tapped(() => handleShowComparison(item))}>
         <MaterialIcons name="compare-arrows" size={14} color={Colors[colorScheme].text} style={styles.comparisonIcon} />
         <Text style={styles.comparisonText}>
           See how {related.length} other {related.length === 1 ? 'outlet' : 'outlets'} covered this
@@ -828,7 +853,7 @@ export default function HomeScreen() {
     return (
       <ThemedView style={[styles.card, isLead && styles.leadCard]}>
         {isLead && item.imageUrl && (
-          <TouchableOpacity onPress={() => handleOpenArticle(item)} style={styles.leadImage}>
+          <TouchableOpacity onPress={tapped(() => handleOpenArticle(item))} style={styles.leadImage}>
             <ArticleImage uri={item.imageUrl} variant="lead" />
           </TouchableOpacity>
         )}
@@ -837,7 +862,7 @@ export default function HomeScreen() {
           <Text style={styles.tagText}>{tag}</Text>
         </View>
       )}
-      <TouchableOpacity style={styles.headlineRow} onPress={() => handleOpenArticle(item)}>
+      <TouchableOpacity style={styles.headlineRow} onPress={tapped(() => handleOpenArticle(item))}>
           <ThemedText
             numberOfLines={4}
             style={[styles.titleLink, isLead && styles.leadTitle]}
@@ -855,7 +880,7 @@ export default function HomeScreen() {
             </ThemedText>
             {renderRelevanceTeaser(item)}
           </View>
-          {canIlluminate(item, relatedArticlesIndex.get(item.id)) && <IlluminateButton onPress={() => handleIlluminate(item)} />}
+          {canIlluminate(item, relatedArticlesIndex.get(item.id)) && <IlluminateButton onPress={tapped(() => handleIlluminate(item))} />}
         </ThemedView>
         {renderEngagementStats(item)}
         {renderComparisonPill(item)}
@@ -962,7 +987,9 @@ export default function HomeScreen() {
         </ThemedText>
       )}
 
-      <View style={styles.pages} {...swipes.panHandlers}>
+      <PageSwipe.Provider value={swipe}>
+      <GestureDetector gesture={swipe}>
+      <View style={styles.pages}>
       <View style={[styles.container, inSports && styles.underneath]} pointerEvents={inSports ? 'none' : 'auto'} accessibilityElementsHidden={inSports} importantForAccessibility={inSports ? 'no-hide-descendants' : 'auto'}>
       {switchingCity ? (
         <View style={styles.switchingCity} accessibilityLiveRegion="polite">
@@ -978,7 +1005,7 @@ export default function HomeScreen() {
         ListHeaderComponent={
           filteredNews.length > 0 ? (
             <>
-              <TodayCard state={visibleToday} onPickCity={() => setCityPicker('open')} onOpenStory={story => handleIlluminate(story.item)} />
+              <TodayCard state={visibleToday} onPickCity={() => setCityPicker('open')} onOpenStory={story => handleIlluminate(story.item)} onRemove={story => removedToday.remove(story.item.id)} />
               <DeadlinesCard
                 deadlines={deadlines}
                 canRemind={notificationService.isSupported()}
@@ -1051,6 +1078,8 @@ export default function HomeScreen() {
         </View>
       )}
       </View>
+      </GestureDetector>
+      </PageSwipe.Provider>
       </View>
 
       {flipHint.visible && (
