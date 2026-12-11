@@ -13,6 +13,7 @@ import { DeadlinesCard } from '@/components/DeadlinesCard';
 import { FilterMenu } from '@/components/FilterMenu';
 import { IlluminateButton } from '@/components/IlluminateButton';
 import { IlluminateModal } from '@/components/IlluminateModal';
+import { FlipHint } from '@/components/FlipHint';
 import { Hand, PageFlip } from '@/components/PageFlip';
 import { LiveScore } from '@/components/LiveScore';
 import { NationalGame } from '@/components/NationalGame';
@@ -28,6 +29,7 @@ import { sectionsFor, SectionId } from '@/constants/sections';
 import { Team, teamsFor } from '@/constants/sports';
 import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useFlipHint } from '@/hooks/use-flip-hint';
 import { usePageFlip } from '@/hooks/use-page-flip';
 import { useProStatus } from '@/hooks/use-pro-status';
 import { useScores } from '@/hooks/use-scores';
@@ -204,6 +206,10 @@ export default function HomeScreen() {
   const { pageRef, section, flip, goTo, grab, pageFrom, onFlipStart, onFlipEnd } = usePageFlip(sections.map(({ id }) => id), colorScheme);
   const page = useWindowDimensions();
   const inSports = section === 'sports';
+  const flipHint = useFlipHint(
+    sections.length > 1 && filteredNews.length > 0 && !loading && !switchingCity && cityPicker === 'closed' && !(modalVisible || comparisonVisible || paywallVisible || filterMenuVisible),
+    !!flip || section !== 'front'
+  );
   // Kept once opened, so turning back to it finds it as it was.
   const [sportsOpened, setSportsOpened] = useState(false);
   useEffect(() => {
@@ -870,7 +876,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <ThemedView style={styles.container}>
+    <ThemedView style={styles.container} onTouchStart={flipHint.hide}>
       <View ref={pageRef} collapsable={false} style={[styles.container, { backgroundColor: Colors[colorScheme].background }]}>
       <ThemedView
         style={[
@@ -1046,6 +1052,14 @@ export default function HomeScreen() {
       )}
       </View>
       </View>
+
+      {flipHint.visible && (
+        <FlipHint
+          paper={colorScheme === 'dark' ? '#3A3D40' : '#E4E0D3'}
+          under={Colors[colorScheme].background}
+          bottomInset={insets.bottom}
+        />
+      )}
 
       {flip && (
         <PageFlip
