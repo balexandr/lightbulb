@@ -48,3 +48,6 @@ app-example
 
 # local archives
 *.zip
+
+# fetched by scripts/fetch-voice-engine.sh
+modules/lightbulb-audio/ios/onnxruntime.xcframework

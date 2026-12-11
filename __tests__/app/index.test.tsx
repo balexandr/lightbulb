@@ -49,7 +49,7 @@ jest.mock('@/services/cacheService', () => ({
 
 jest.mock('@/services/briefingService', () => ({
   briefingService: {
-    getScript: jest.fn(),
+    getBriefing: jest.fn(),
   },
 }));
 
@@ -656,14 +656,14 @@ describe('HomeScreen', () => {
   describe('daily briefing', () => {
     it('generates a script for the top stories and speaks it', async () => {
       mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
-      mockBriefingService.getScript.mockResolvedValue('Good morning, here is your briefing.');
+      mockBriefingService.getBriefing.mockResolvedValue({ script: 'Good morning, here is your briefing.' });
 
       render(<HomeScreen />);
       await waitFor(() => screen.getByText('A big headline'));
 
       fireEvent.press(screen.getByLabelText('Listen to your daily briefing'));
 
-      await waitFor(() => expect(mockBriefingService.getScript).toHaveBeenCalled());
+      await waitFor(() => expect(mockBriefingService.getBriefing).toHaveBeenCalled());
       await waitFor(() => expect(mockSpeech.speak).toHaveBeenCalledWith(
         'Good morning, here is your briefing.',
         expect.objectContaining({ onDone: expect.any(Function) })
@@ -673,7 +673,7 @@ describe('HomeScreen', () => {
 
     it('stops speech and resets to idle when tapped again while speaking', async () => {
       mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
-      mockBriefingService.getScript.mockResolvedValue('A script.');
+      mockBriefingService.getBriefing.mockResolvedValue({ script: 'A script.' });
 
       render(<HomeScreen />);
       await waitFor(() => screen.getByText('A big headline'));
@@ -689,7 +689,7 @@ describe('HomeScreen', () => {
 
     it('returns to idle and never calls speak when the briefing request fails', async () => {
       mockNewsService.fetchAllNews.mockResolvedValue([makeItem()]);
-      mockBriefingService.getScript.mockRejectedValue(new Error('Too many requests.'));
+      mockBriefingService.getBriefing.mockRejectedValue(new Error('Too many requests.'));
 
       render(<HomeScreen />);
       await waitFor(() => screen.getByText('A big headline'));

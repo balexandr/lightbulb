@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import * as Speech from 'expo-speech';
 import { router, useFocusEffect } from 'expo-router';
 import { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, NativeScrollEvent, NativeSyntheticEvent, Platform, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -39,6 +38,7 @@ import { applyEngagementRanking } from '@/utils/engagementRanking';
 import { formatCount } from '@/utils/formatCount';
 import { logger } from '@/utils/logger';
 import { isPaywallError, PaywallReason } from '@/utils/paywallError';
+import { speakBriefing, stopBriefing } from '@/utils/briefingVoice';
 import { beginSpeechAudio, endSpeechAudio } from '@/utils/speechAudio';
 import { formatRelativeTime } from '@/utils/relativeTime';
 import { splitLocalStories } from '@/utils/localStories';
@@ -156,7 +156,7 @@ export default function HomeScreen() {
   // would keep playing after the user navigates away.
   useEffect(() => {
     return () => {
-      Speech.stop();
+      stopBriefing();
     };
   }, []);
 
@@ -651,7 +651,7 @@ export default function HomeScreen() {
 
   const handleToggleBriefing = async () => {
     if (briefingState === 'speaking') {
-      await Speech.stop();
+      await stopBriefing();
       endSpeechAudio();
       setBriefingState('idle');
       return;
@@ -670,22 +670,13 @@ export default function HomeScreen() {
       await aiConsentService.askIfNeeded(ownBucket);
       setBriefingState('loading');
       const briefingStories = [...localStories.slice(0, BRIEFING_LOCAL_COUNT), ...topStories, ...moreStories].slice(0, BRIEFING_STORY_COUNT);
-      const script = await briefingService.getScript(briefingStories, await aiConsentService.sharedBucket(ownBucket));
+      const briefing = await briefingService.getBriefing(briefingStories, await aiConsentService.sharedBucket(ownBucket));
 
       await beginSpeechAudio();
       setBriefingState('speaking');
-      Speech.speak(script, {
-        onDone: () => {
-          endSpeechAudio();
-          setBriefingState('idle');
-        },
-        onStopped: () => setBriefingState('idle'),
-        onError: (error) => {
-          logger.error('Error speaking briefing:', error);
-          endSpeechAudio();
-          setBriefingState('idle');
-        },
-      });
+      await speakBriefing(briefing);
+      endSpeechAudio();
+      setBriefingState('idle');
     } catch (error) {
       if (isPaywallError(error)) {
         setBriefingState('idle');

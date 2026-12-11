@@ -13,6 +13,7 @@ jest.mock('@anthropic-ai/sdk', () => {
   return { __esModule: true, default: MockAnthropic };
 });
 
+jest.mock('@/utils/voiceTokens', () => ({ getVoiceTokens: jest.fn(async () => [[50, 51]]) }));
 jest.mock('@upstash/redis', () => ({ Redis: jest.fn() }));
 
 const FREE_LIMIT = 2;

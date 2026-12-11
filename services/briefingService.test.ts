@@ -24,7 +24,7 @@ function makeItem(overrides: Partial<NewsItem> = {}): NewsItem {
 
 const bucket: PreferenceBucket = { age: 'unspecified', stance: 'unspecified', region: 'unspecified', gender: 'unspecified' };
 
-describe('BriefingService.getScript', () => {
+describe('BriefingService.getBriefing', () => {
   beforeEach(() => {
     global.fetch = jest.fn();
   });
@@ -43,7 +43,7 @@ describe('BriefingService.getScript', () => {
     });
 
     const items = [makeItem({ id: 'a', title: 'Story A' }), makeItem({ id: 'b', title: 'Story B' })];
-    await briefingService.getScript(items, bucket);
+    await briefingService.getBriefing(items, bucket);
 
     expect(global.fetch).toHaveBeenCalledWith(
       '/api/briefing',
@@ -65,11 +65,11 @@ describe('BriefingService.getScript', () => {
     mockCacheService.getFact.mockResolvedValue(null);
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
-      json: async () => ({ script: 'Good morning.' }),
+      json: async () => ({ script: 'Good morning.', voiceTokens: [[1]] }),
     });
 
-    const result = await briefingService.getScript([makeItem()], bucket);
-    expect(result).toBe('Good morning.');
+    const result = await briefingService.getBriefing([makeItem()], bucket);
+    expect(result).toEqual({ script: 'Good morning.', voiceTokens: [[1]] });
   });
 
   it('throws with the server error message on a non-ok response', async () => {
@@ -80,7 +80,7 @@ describe('BriefingService.getScript', () => {
       json: async () => ({ error: 'Too many requests. Please try again shortly.' }),
     });
 
-    await expect(briefingService.getScript([makeItem()], bucket)).rejects.toThrow(
+    await expect(briefingService.getBriefing([makeItem()], bucket)).rejects.toThrow(
       'Too many requests. Please try again shortly.'
     );
   });
@@ -93,11 +93,11 @@ describe('BriefingService.getScript', () => {
       json: async () => { throw new Error('no body'); },
     });
 
-    await expect(briefingService.getScript([makeItem()], bucket)).rejects.toThrow('Briefing request failed (503)');
+    await expect(briefingService.getBriefing([makeItem()], bucket)).rejects.toThrow('Briefing request failed (503)');
   });
 });
 
-describe('BriefingService.getScript paywall handling', () => {
+describe('BriefingService.getBriefing paywall handling', () => {
   afterEach(() => {
     jest.clearAllMocks();
   });
@@ -108,7 +108,7 @@ describe('BriefingService.getScript paywall handling', () => {
       new Response(JSON.stringify({ code: 'paywall', reason: 'pro_feature', freeDailyLimit: 3, error: 'pro' }), { status: 402 })
     );
 
-    await expect(briefingService.getScript([makeItem()], bucket)).rejects.toMatchObject({
+    await expect(briefingService.getBriefing([makeItem()], bucket)).rejects.toMatchObject({
       name: 'PaywallError',
       reason: 'pro_feature',
     });

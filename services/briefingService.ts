@@ -6,15 +6,17 @@ import { paywallErrorFrom } from '@/utils/paywallError';
 
 import { purchasesService } from './purchasesService';
 
-interface BriefingResponseBody {
+export interface Briefing {
   script: string;
+  // The script as sounds for the Kokoro voice (utils/voiceTokens.ts).
+  voiceTokens?: number[][];
 }
 
 class BriefingService {
   // Reuses whatever fact summaries are already cached client-side (from
   // prior Illuminate taps) so the server doesn't re-derive facts for
   // stories the user has already looked at (§17.3).
-  async getScript(items: NewsItem[], bucket: PreferenceBucket): Promise<string> {
+  async getBriefing(items: NewsItem[], bucket: PreferenceBucket): Promise<Briefing> {
     const requestItems = await Promise.all(
       items.map(async item => {
         const fact = await cacheService.getFact(item);
@@ -43,8 +45,7 @@ class BriefingService {
       throw new Error(errorBody.error ?? `Briefing request failed (${response.status})`);
     }
 
-    const result: BriefingResponseBody = await response.json();
-    return result.script;
+    return response.json();
   }
 }
 

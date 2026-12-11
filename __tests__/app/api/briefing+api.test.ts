@@ -13,6 +13,7 @@ jest.mock('@anthropic-ai/sdk', () => {
   return { __esModule: true, default: MockAnthropic };
 });
 
+jest.mock('@/utils/voiceTokens', () => ({ getVoiceTokens: jest.fn(async () => [[50, 51]]) }));
 jest.mock('@upstash/redis', () => ({ Redis: jest.fn() }));
 
 let titleCounter = 0;
@@ -85,7 +86,7 @@ describe('POST /api/briefing', () => {
     const response = await POST(makeRequest({ items: [makeItem(), makeItem({ cachedSummary: 'A cached fact.' })] }));
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ script: 'Good morning. Here is your briefing.' });
+    expect(await response.json()).toEqual({ script: 'Good morning. Here is your briefing.', voiceTokens: [[50, 51]] });
 
     const [[callArgs]] = mockParse.mock.calls;
     expect(callArgs.messages[0].content).toContain('A cached fact.');
@@ -100,8 +101,8 @@ describe('POST /api/briefing', () => {
     const first = await POST(makeRequest({ items, bucket }));
     const second = await POST(makeRequest({ items, bucket }));
 
-    expect(await first.json()).toEqual({ script: 'Cached briefing script.' });
-    expect(await second.json()).toEqual({ script: 'Cached briefing script.' });
+    expect(await first.json()).toEqual({ script: 'Cached briefing script.', voiceTokens: [[50, 51]] });
+    expect(await second.json()).toEqual({ script: 'Cached briefing script.', voiceTokens: [[50, 51]] });
     expect(mockParse).toHaveBeenCalledTimes(1);
   });
 
