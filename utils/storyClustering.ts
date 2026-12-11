@@ -50,6 +50,34 @@ function significantWords(text: string): Set<string> {
   return new Set((words ?? []).map(stem).filter(word => word.length > 2 && !STOPWORDS.has(word)));
 }
 
+const REPEAT_TITLE_WORDS = 4;
+const REPEAT_MAX_HOURS = 24;
+
+// One outlet covering one story twice, going by the headlines.
+export function isOwnRepeat(a: NewsItem, b: NewsItem): boolean {
+  if (a.source.name !== b.source.name || hoursApart(a.publishedAt, b.publishedAt) > REPEAT_MAX_HOURS) return false;
+  const words = significantWords(b.title);
+  return [...significantWords(a.title)].filter(word => words.has(word)).length >= REPEAT_TITLE_WORDS;
+}
+
+const isLiveBlog = ({ url, title }: NewsItem) => /\/live(?:blog)?\//i.test(url) || /\blive(?: updates| blog)?\s*$/i.test(title);
+
+// Where an outlet has a live blog and an article on the same story, keeps
+// the newer, which has the latest facts. Only for live blogs: two ordinary
+// headlines can be alike and be two stories ("Phillies sign...").
+export function dropLiveBlogRepeats(items: NewsItem[]): NewsItem[] {
+  return items.filter(
+    item =>
+      !items.some(
+        other =>
+          other !== item &&
+          (isLiveBlog(item) || isLiveBlog(other)) &&
+          (other.publishedAt > item.publishedAt || (+other.publishedAt === +item.publishedAt && isLiveBlog(item) && !isLiveBlog(other))) &&
+          isOwnRepeat(item, other)
+      )
+  );
+}
+
 interface Vector {
   item: NewsItem;
   titleWords: Set<string>;

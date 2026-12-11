@@ -81,7 +81,7 @@ export class RSSParser {
     const description = textOf(item.description);
     const contentEncoded = textOf(item['content:encoded']);
 
-    if (!title || !link) {
+    if (!title || !link || feedConfig.skip?.test(title) || feedConfig.skip?.test(link)) {
       return null;
     }
 
@@ -90,7 +90,8 @@ export class RSSParser {
     // Only <description>: content:encoded is the full article, which is
     // for explaining the story, where that's allowed, and never shown.
     // Dropped when it's empty or just repeats the headline.
-    const snippet = toPlainSnippet(description, DESCRIPTION_MAX_LENGTH);
+    // So is an outlet's own name at the start, as in "(The Center Square) –".
+    const snippet = toPlainSnippet(description.replace(`(${feedConfig.name})`, '').replace(/^\s*[–-]\s*/, ''), DESCRIPTION_MAX_LENGTH);
     const summary = snippet && snippet !== cleanTitle ? snippet : undefined;
 
     const story = feedConfig.fullStory ? toPlainSnippet(contentEncoded.replace(/<\/(?:p|li|h\d)>|<br\s*\/?>/gi, '$& '), STORY_MAX_LENGTH) : '';
@@ -216,7 +217,8 @@ export class RSSParser {
     const enclosureUrl = attrOf(item.enclosure, 'url');
     if (enclosureUrl && this.isValidImage(enclosureUrl)) {
       logger.debug(`Found image from enclosure for ${feedConfig.name}`, enclosureUrl);
-      return enclosureUrl;
+      // The Center Square's are shrunk by its image server unless asked not to.
+      return enclosureUrl.replace(/\?resize=300%2C169$/, '?resize=1200%2C675');
     }
 
     // 4. For NPR and others, extract from content:encoded

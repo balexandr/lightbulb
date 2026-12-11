@@ -40,8 +40,7 @@ export interface FilterConfig {
 // instead of asked of the model.
 // What the summary was written from. Set by the server, not the model.
 // Missing (older cache entries) means 'summary'.
-// 'blurb' isn't AI at all: the outlet's own line, shown as it is.
-export type FactBasis = 'article' | 'summary' | 'headline' | 'blurb';
+export type FactBasis = 'article' | 'summary' | 'headline';
 
 // Something an ordinary reader can do by a certain day. `date` is
 // YYYY-MM-DD.
@@ -56,6 +55,10 @@ export interface FactLayer {
   // How many outlets' headlines/summaries it was built from, when more
   // than one (and no full article).
   outlets?: number;
+  // It can't touch any ordinary reader's life, so nobody's asked about it.
+  noEffect?: true;
+  // It isn't a public question anyone disagrees on, so it has no sides.
+  noSides?: true;
   // Only when the story has one (utils/deadlines.ts checks it).
   deadline?: Deadline;
 }

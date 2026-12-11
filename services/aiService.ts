@@ -3,7 +3,6 @@ import { isFullTextHost } from '@/utils/fullTextHosts';
 import { logger } from '@/utils/logger';
 import { getApiBaseUrl } from '@/utils/networkUtils';
 import { paywallErrorFrom } from '@/utils/paywallError';
-import { isThinStory } from '@/utils/thinStory';
 
 import { aiConsentService, NOTHING_SHARED } from './aiConsentService';
 import { cacheService } from './cacheService';
@@ -65,7 +64,6 @@ class AIService {
   }
 
   async explainNews(item: NewsItem, related: NewsItem[] = []): Promise<AIExplanation> {
-    if (isThinStory(item, related)) return { summary: item.description ?? '', impact: '', basis: 'blurb' };
     // A sports story is explained for its team, with nothing about the
     // reader.
     const ownBucket = item.team ? NOTHING_SHARED : preferencesService.getPreferenceBucket(await preferencesService.getPreferences());

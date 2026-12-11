@@ -22,16 +22,11 @@ const OUTLET_TYPE_LABELS: Record<OutletType, string> = {
   'public-broadcaster': 'Public broadcaster',
   'newspaper': 'Newspaper',
   'digital-native': 'Digital-native outlet',
-  'link-aggregator': 'Link aggregator',
   'team-site': "The team's own site",
   'fan-site': 'Fan site',
 };
 
 export function describeSourceTrust(trust: SourceTrustInfo): string {
-  if (trust.outletType === 'link-aggregator') {
-    return `${OUTLET_TYPE_LABELS[trust.outletType]} · aggregates links, no editorial process of its own`;
-  }
-
   if (trust.outletType === 'team-site') {
     return `${OUTLET_TYPE_LABELS[trust.outletType]} · not independent of the team`;
   }

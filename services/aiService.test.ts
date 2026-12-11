@@ -79,11 +79,6 @@ describe('AIService.explainNews', () => {
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
-  it("doesn't ask AI about a sports story with one short line", async () => {
-    expect(await aiService.explainNews(makeItem({ team: 'Sixers', description: 'A dud.' }))).toEqual({ summary: 'A dud.', impact: '', basis: 'blurb' });
-    expect(global.fetch).not.toHaveBeenCalled();
-  });
-
   it('requests both layers on a full cache miss, and caches both independently', async () => {
     mockCacheService.getExplanation.mockResolvedValue({ fact: null, relevance: null });
     mockPreferencesService.getPreferenceBucket.mockReturnValue({ ...unspecifiedBucket, stance: 'moderate' as any });

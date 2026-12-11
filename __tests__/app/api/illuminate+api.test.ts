@@ -626,11 +626,35 @@ describe('POST /api/illuminate leaning backstop (§14.5)', () => {
   it('rewrites a cut-off or robotic answer once, and returns the level', async () => {
     mockParse
       .mockResolvedValueOnce({ parsed_output: { summary: 'Rates rose.' } })
-      .mockResolvedValueOnce({ parsed_output: { level: 'none', impact: "This doesn't especially touch your stated region, and the vague" } })
-      .mockResolvedValueOnce({ parsed_output: { level: 'none', impact: 'This mostly matters to anglers. It matters to people who fish the' } });
+      .mockResolvedValueOnce({ parsed_output: { level: 'some', impact: "This doesn't especially touch your stated region, and the vague" } })
+      .mockResolvedValueOnce({ parsed_output: { level: 'some', impact: 'If you fish, it costs more. It matters to people who fish the' } });
     const response = await POST(makeRequest({ item: makeItem(), needFact: false, needRelevance: true }));
     expect(mockParse).toHaveBeenCalledTimes(3);
-    expect(await response.json()).toEqual({ relevance: { impact: 'Probably no direct effect on you. This mostly matters to anglers.', level: 'none' } });
+    expect(await response.json()).toEqual({ relevance: { impact: 'If you fish, it costs more.', level: 'some' } });
+  });
+
+  it("doesn't ask what a story that can't touch anyone means for the reader", async () => {
+    mockParse.mockResolvedValueOnce({ parsed_output: { summary: 'A king died.', affects: false, deadline: null } });
+    const item = makeItem();
+    const none = { impact: 'Probably no direct effect on you.', level: 'none' };
+    expect(await (await POST(makeRequest({ item }))).json()).toEqual({ fact: { summary: 'A king died.', basis: 'headline', noEffect: true }, relevance: none });
+    expect(await (await POST(makeRequest({ item, needFact: false }))).json()).toEqual({ relevance: none });
+    expect(mockParse).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't look for sides in a story that has none", async () => {
+    mockParse.mockResolvedValueOnce({ parsed_output: { summary: 'A singer died.', affects: false, contested: false, deadline: null } });
+    const item = makeItem();
+    expect((await (await POST(makeRequest({ item }))).json()).fact.noSides).toBe(true);
+    expect((await (await POST(makeRequest({ item, needFact: false, needRelevance: false, needSides: true }))).json()).sides).toEqual([]);
+    expect(mockParse).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't rewrite an answer that it's nothing", async () => {
+    mockParse.mockResolvedValueOnce({ parsed_output: fact }).mockResolvedValueOnce({ parsed_output: { level: 'none', impact: 'None' } });
+    const { relevance } = await (await POST(makeRequest({ item: makeItem() }))).json();
+    expect(relevance).toEqual({ impact: 'Probably no direct effect on you.', level: 'none' });
+    expect(mockParse).toHaveBeenCalledTimes(2);
   });
 
   it('includes today\'s date so the model does not guess the year', async () => {

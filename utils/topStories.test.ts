@@ -13,14 +13,15 @@ const indexOf = (...clusters: NewsItem[][]) =>
   new Map(clusters.flatMap(cluster => cluster.map(item => [item.id, cluster.filter(o => o !== item)] as const)));
 const ids = (items: NewsItem[]) => items.map(item => item.id);
 
-const hn = makeItem('hn', 'Hacker News', 0.1);
+const reddit = makeItem('reddit', 'r/news', 0.1);
+reddit.source.type = 'reddit';
 const fresh = makeItem('fresh', 'CBC', 0.5);
 const pairA = makeItem('pairA', 'BBC', 1);
 const pairB = makeItem('pairB', 'NPR', 2);
 const trioA = makeItem('trioA', 'BBC', 5);
 const trioB = makeItem('trioB', 'NPR', 6);
 const trioC = makeItem('trioC', 'NYTimes', 7);
-const feed = [hn, fresh, pairA, pairB, trioA, trioB, trioC];
+const feed = [reddit, fresh, pairA, pairB, trioA, trioB, trioC];
 const related = indexOf([pairA, pairB], [trioA, trioB, trioC]);
 
 describe('pickTopStories', () => {
@@ -38,8 +39,8 @@ describe('pickTopStories', () => {
     expect(ids(pickTopStories([fresh, oldA, oldB], indexOf([oldA, oldB]), 1, [], NOW))).toEqual(['fresh']);
   });
 
-  it('uses a link aggregator only when there is nothing else', () => {
-    expect(ids(pickTopStories([hn, fresh], new Map(), 1, [], NOW))).toEqual(['fresh']);
-    expect(ids(pickTopStories([hn], new Map(), 3, [], NOW))).toEqual(['hn']);
+  it('uses Reddit only when there is nothing else', () => {
+    expect(ids(pickTopStories([reddit, fresh], new Map(), 1, [], NOW))).toEqual(['fresh']);
+    expect(ids(pickTopStories([reddit], new Map(), 3, [], NOW))).toEqual(['reddit']);
   });
 });

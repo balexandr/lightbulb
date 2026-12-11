@@ -2,7 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { ComponentProps, useEffect, useRef } from 'react';
 import { ActivityIndicator, Animated, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { AccentColor, Colors, FactColor, HeadlineFont, OnAccent, SidesColor, SuccessColor, TransparencyColor, TrustColor } from '@/constants/theme';
+import { AccentColor, Colors, FactColor, HeadlineFont, OnAccent, SidesColor, TransparencyColor, TrustColor } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { FlagReason } from '@/services/flagService';
 import { PreferenceBucket } from '@/services/preferencesService';
@@ -31,7 +31,6 @@ interface IlluminateModalProps {
   // is selected).
   url?: string;
   loading?: boolean;
-  fromCache?: boolean;
   explanation?: AIExplanation;
   bucket?: PreferenceBucket;
   // A sports story's team: the explanation is for its fans.
@@ -108,7 +107,7 @@ function renderSourceTrust(sourceName: string | undefined) {
   );
 }
 
-export function IlluminateModal({ visible, onClose, title, sourceName, url, loading, fromCache, explanation, bucket, team, onFlag, onPeekLens, onUpgrade, onRetry, onOpenArticle }: IlluminateModalProps) {
+export function IlluminateModal({ visible, onClose, title, sourceName, url, loading, explanation, bucket, team, onFlag, onPeekLens, onUpgrade, onRetry, onOpenArticle }: IlluminateModalProps) {
   const colorScheme = useColorScheme() ?? 'light';
   // Forces LensCompareSection/FlagExplanationPanel to remount - and so
   // reset their own internal state - every time a different article opens,
@@ -150,13 +149,12 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
     await shareText(message);
   };
 
-  // The outlet's own line, with no AI: there's nothing to explain, so
-  // the button to the story is the point.
-  const isBlurb = explanation?.basis === 'blurb';
+  // A story that doesn't touch them just isn't said to.
+  const hasEffect = !!explanation && (team ? !!explanation.impact.trim() : explanation.level !== 'none');
 
   const readStory = onOpenArticle && (
-    <TouchableOpacity onPress={onOpenArticle} style={[styles.button, isBlurb ? { backgroundColor: AccentColor, borderColor: AccentColor } : { borderColor: Colors[colorScheme].text }]} accessibilityRole="link">
-      <ThemedText style={[styles.buttonText, isBlurb && { color: OnAccent }]}>Read the full story{sourceName ? ` at ${sourceName}` : ''}</ThemedText>
+    <TouchableOpacity onPress={onOpenArticle} style={[styles.button, { borderColor: Colors[colorScheme].text }]} accessibilityRole="link">
+      <ThemedText style={styles.buttonText}>Read the full story{sourceName ? ` at ${sourceName}` : ''}</ThemedText>
     </TouchableOpacity>
   );
 
@@ -177,7 +175,7 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
             </Animated.View>
             <View>
               <ThemedText type="title" style={styles.headerTitle}>Illuminate</ThemedText>
-              <ThemedText style={styles.headerSubtitle}>{team ? 'The story, in short' : 'Fact, then personal context'}</ThemedText>
+              <ThemedText style={styles.headerSubtitle}>{team ? 'The story, in short' : explanation && !hasEffect ? 'The story, in short' : 'Fact, then personal context'}</ThemedText>
             </View>
           </View>
           <View style={styles.headerActions}>
@@ -199,13 +197,6 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
             {title}
           </ThemedText>
 
-          {fromCache && !loading && (
-            <View style={[styles.cacheBadge, styles.rowWithGap]}>
-              <MaterialIcons name="cached" size={14} color={SuccessColor} />
-              <ThemedText style={styles.cacheText}>Cached explanation</ThemedText>
-            </View>
-          )}
-
           {loading ? (
             <View style={styles.loadingContainer}>
               <Animated.View style={{ opacity: pulseAnim }}>
@@ -222,12 +213,12 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                   <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>{team ? 'The Story' : "What's This About?"}</ThemedText>
                 </View>
                 <ThemedText style={styles.sectionContent}>
-                  {explanation.summary.trim() || (isBlurb ? title : 'No summary available for this story.')}
+                  {explanation.summary.trim() || 'No summary available for this story.'}
                 </ThemedText>
-                <ThemedText style={styles.basisNote}>{isBlurb ? `That's all ${sourceName ?? 'this outlet'} shares with apps like this one.` : describeBasis(explanation.basis, explanation.outlets)}</ThemedText>
+                <ThemedText style={styles.basisNote}>{describeBasis(explanation.basis, explanation.outlets)}</ThemedText>
               </View>
 
-              {!!explanation.impact.trim() || !team ? <View style={[styles.card, { backgroundColor: Colors[colorScheme].accentSoft }]}>
+              {hasEffect ? <View style={[styles.card, { backgroundColor: Colors[colorScheme].accentSoft }]}>
                 <View style={[styles.sectionHeader, styles.rowWithGap]}>
                   <IconBadge name="gps-fixed" tint={OnAccent} fill={AccentColor} />
                   <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>{team ? `What It Means for the ${team}` : 'How Does This Affect You?'}</ThemedText>
@@ -267,25 +258,25 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                 </TouchableOpacity>
               )}
 
-              {!isBlurb && <ThemedText style={styles.disclaimer}>
+              <ThemedText style={styles.disclaimer}>
                 AI explanations can be wrong and aren&apos;t financial, legal, or medical advice. Check the original story
                 before acting on it.
-              </ThemedText>}
+              </ThemedText>
 
               {readStory}
 
-              {onPeekLens && (
+              {onPeekLens && hasEffect && (
                 <LensCompareSection key={instanceKey} explanation={explanation} bucket={bucket} onPeekLens={onPeekLens} />
               )}
 
               {renderSourceTrust(sourceName)}
 
-              {!isBlurb && <View style={[styles.transparencyBox, { backgroundColor: `${TransparencyColor}14` }]}>
+              <View style={[styles.transparencyBox, { backgroundColor: `${TransparencyColor}14` }]}>
                 <View style={styles.rowWithGap}>
                   <IconBadge name="visibility" tint={TransparencyColor} size={14} />
                   <ThemedText style={styles.transparencyTitle}>Show your work</ThemedText>
                 </View>
-                {bucket && (
+                {bucket && hasEffect && (
                   <ThemedText style={styles.transparencyText}>{describeBucket(bucket)}</ThemedText>
                 )}
                 <ThemedText style={styles.transparencyText}>
@@ -295,9 +286,9 @@ export function IlluminateModal({ visible, onClose, title, sourceName, url, load
                     ? ', and the team it\'s about. Nothing about you.'
                     : ', and — only if you\'ve set them and allowed it — your general age range, region, political leaning, and gender. Never your exact age, name, or location.'}
                 </ThemedText>
-              </View>}
+              </View>
 
-              {!isBlurb && onFlag && <FlagExplanationPanel key={instanceKey} onFlag={onFlag} />}
+              {onFlag && <FlagExplanationPanel key={instanceKey} onFlag={onFlag} />}
             </>
           ) : (
             <View style={styles.errorContainer}>
@@ -410,18 +401,6 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
     marginBottom: 12,
     lineHeight: 28,
-  },
-  cacheBadge: {
-    backgroundColor: `${SuccessColor}1A`,
-    borderRadius: 8,
-    padding: 8,
-    marginBottom: 16,
-    alignSelf: 'flex-start',
-  },
-  cacheText: {
-    fontSize: 12,
-    color: SuccessColor,
-    fontWeight: '600',
   },
   card: {
     marginBottom: 24,

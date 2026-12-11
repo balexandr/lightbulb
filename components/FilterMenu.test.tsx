@@ -67,11 +67,6 @@ describe('FilterMenu', () => {
       expect(screen.getByText(/Public broadcaster.*corrections policy.*bylined/)).toBeTruthy();
     });
 
-    it('describes a link aggregator differently from a newsroom', () => {
-      renderMenu({ rssSources: ['Hacker News'] });
-      expect(screen.getByText(/Link aggregator.*no editorial process of its own/)).toBeTruthy();
-    });
-
     it('renders gracefully for a source with no matching trust data', () => {
       expect(() => renderMenu({ rssSources: ['Some Unlisted Source'] })).not.toThrow();
       expect(screen.getByText('Some Unlisted Source')).toBeTruthy();

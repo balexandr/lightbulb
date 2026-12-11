@@ -151,8 +151,9 @@ advertising or analytics.
 ## News sources
 
 Lightbulb aggregates headlines from public RSS feeds, currently: BBC,
-NPR, Ars Technica, TechCrunch, The Guardian, Al Jazeera, CBC, The New
-York Times, Wired, Engadget, and Hacker News, plus these hyperlocal
+NPR, PBS NewsHour, Ars Technica, TechCrunch, The Guardian, Al Jazeera,
+CBC, The New York Times, Wired, Engadget, KFF Health News, and The Center
+Square, plus these hyperlocal
 sources, each fetched and shown only for readers who set the matching city
 in Preferences: WHYY and Billy Penn (Philadelphia), Gothamist (New York
 City), LA Public Press and CalMatters (Los Angeles), Block Club Chicago
@@ -164,8 +165,8 @@ Vegas), WPLN (Nashville), Signal Cleveland (Cleveland), The Lens and WWNO
 (New Orleans), WFYI (Indianapolis), WOSU (Columbus), WLRN (Miami), WUWM
 (Milwaukee), WFAE (Charlotte), KCUR (Kansas City), GBH, CommonWealth
 Beacon, and WBUR (Boston), Rough Draft Atlanta and Capital B Atlanta
-(Atlanta), The Seattle Times and KNKX (Seattle), Denverite and CPR News
-(Denver), PublicSource and WESA (Pittsburgh), The Baltimore Banner and
+(Atlanta), The Seattle Times and KNKX (Seattle), Denverite, CPR News,
+and Colorado Newsline (Denver), PublicSource and WESA (Pittsburgh), The Baltimore Banner and
 WYPR (Baltimore), WVXU (Cincinnati), WUSF (Tampa Bay), Central Florida
 Public Media and Orlando Weekly (Orlando), BTPM (Buffalo), OPB
 (Portland), Abridged and CalMatters (Sacramento), St. Louis Public Radio

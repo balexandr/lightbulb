@@ -22,15 +22,11 @@ describe('IlluminateModal', () => {
     expect(screen.getByText('The impact.')).toBeTruthy();
   });
 
-  it("shows the outlet's own line as just that", () => {
-    const onOpenArticle = jest.fn();
-    render(<IlluminateModal visible title="A headline" sourceName="The Sixer Sense" team="Sixers" explanation={{ summary: 'A dud.', impact: '', basis: 'blurb' }} onOpenArticle={onOpenArticle} onClose={jest.fn()} />);
-    expect(screen.getByText('A dud.')).toBeTruthy();
-    expect(screen.getByText("That's all The Sixer Sense shares with apps like this one.")).toBeTruthy();
-    expect(screen.queryByText(/can be wrong/)).toBeNull();
-    expect(screen.queryByText(/What It Means/)).toBeNull();
-    fireEvent.press(screen.getByText('Read the full story at The Sixer Sense'));
-    expect(onOpenArticle).toHaveBeenCalled();
+  it("says nothing about a reader the story doesn't touch", () => {
+    render(<IlluminateModal visible title="A headline" explanation={{ summary: 'A king died.', impact: 'Probably no direct effect on you.', level: 'none' }} onPeekLens={jest.fn()} onClose={jest.fn()} />);
+    expect(screen.getByText('A king died.')).toBeTruthy();
+    expect(screen.queryByText('How Does This Affect You?')).toBeNull();
+    expect(screen.queryByText(/no direct effect/)).toBeNull();
   });
 
   it('warns that explanations can be wrong', () => {
@@ -126,15 +122,6 @@ describe('IlluminateModal', () => {
     });
   });
 
-  it('shows the cache badge only when fromCache is true and not loading', () => {
-    render(<IlluminateModal visible title="A headline" explanation={explanation} fromCache onClose={jest.fn()} />);
-    expect(screen.getByText('Cached explanation')).toBeTruthy();
-  });
-
-  it('hides the cache badge while still loading', () => {
-    render(<IlluminateModal visible title="A headline" loading fromCache onClose={jest.fn()} />);
-    expect(screen.queryByText('Cached explanation')).toBeNull();
-  });
 
   it('shows an error state when there is no explanation and it is not loading', () => {
     const onRetry = jest.fn();

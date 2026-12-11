@@ -1,11 +1,11 @@
 import { NewsItem } from '@/types/news';
-import { findFeedConfig } from '@/utils/sourceTrust';
+import { isOwnRepeat } from '@/utils/storyClustering';
 
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 // Picks the "Top Stories": the stories the most outlets are covering,
-// newest first on a tie, one card per story. Anything left to fill is the
-// latest from a news outlet (never a link aggregator like Hacker News).
+// newest first on a tie, one card per story, even from one outlet. Anything left to fill is the
+// latest from a news outlet.
 // `items` is the feed in order; `related` is buildRelatedArticlesIndex's;
 // `alreadyShown` (the local section) is never repeated here.
 export function pickTopStories(
@@ -23,7 +23,7 @@ export function pickTopStories(
   const take = (candidates: NewsItem[], picked: NewsItem[]) => {
     for (const item of candidates) {
       if (picked.length >= count) break;
-      if (covered.has(item.id)) continue;
+      if (covered.has(item.id) || [...alreadyShown, ...picked].some(other => isOwnRepeat(item, other))) continue;
       cover(item);
       picked.push(item);
     }
@@ -35,9 +35,7 @@ export function pickTopStories(
   const widelyCovered = items
     .filter(item => outletCount(item) > 0 && now - item.publishedAt.getTime() <= MAX_AGE_MS)
     .sort((a, b) => outletCount(b) - outletCount(a));
-  const fromNewsOutlets = items.filter(
-    item => item.source.type === 'rss' && findFeedConfig(item.source.name)?.trust.outletType !== 'link-aggregator'
-  );
+  const fromNewsOutlets = items.filter(item => item.source.type === 'rss');
 
   const picked = take(widelyCovered, []);
   take(fromNewsOutlets, picked);

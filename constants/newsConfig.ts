@@ -5,7 +5,7 @@
 // Self-assessed from publicly available information as of 2026-09 - verify
 // before relying on it for anything beyond an in-app transparency signal,
 // same caveat as §13's source list.
-export type OutletType = 'public-broadcaster' | 'newspaper' | 'digital-native' | 'link-aggregator' | 'team-site' | 'fan-site';
+export type OutletType = 'public-broadcaster' | 'newspaper' | 'digital-native' | 'team-site' | 'fan-site';
 
 export interface SourceTrustInfo {
   outletType: OutletType;
@@ -26,7 +26,7 @@ export interface SourceTrustInfo {
 // source unlike their own stated political stance) and §16.3's per-card
 // lean badge (LEAN_LABELS below) - both purely descriptive, never scored
 // or ranked. 'not-applicable' is for sources that aren't general-interest
-// political-news editorial outlets (tech trade press, link aggregators) -
+// political-news editorial outlets (tech trade press) -
 // they never count toward §17.7's tally and never show a badge. Same
 // self-assessed caveat as §17.2/§13's source list - verify/revisit before
 // leaning on this for anything beyond in-app transparency framing.
@@ -180,6 +180,8 @@ export interface RSSFeedConfig {
   // Its feed carries whole stories, and its robots.txt allows AI, so
   // Illuminate may work from them.
   fullStory?: boolean;
+  // Items to leave out, by headline or address.
+  skip?: RegExp;
 }
 
 export function isLocalFeed(feed: RSSFeedConfig): boolean {
@@ -232,6 +234,14 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     lean: 'left-leaning',
   },
   {
+    name: 'PBS NewsHour',
+    url: 'https://www.pbs.org/newshour/feeds/rss/headlines',
+    icon: 'https://www.pbs.org/favicon.ico',
+    fallbackImage: 'https://www.pbs.org/favicon.ico',
+    trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+  },
+  {
     name: 'Al Jazeera',
     url: 'https://www.aljazeera.com/xml/rss/all.xml',
     icon: 'https://www.aljazeera.com/favicon.ico',
@@ -272,14 +282,23 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     lean: 'not-applicable',
   },
   {
-    name: 'Hacker News',
-    url: 'https://hnrss.org/frontpage',
-    icon: 'https://news.ycombinator.com/favicon.ico',
-    fallbackImage: 'https://news.ycombinator.com/y18.svg',
-    // Not a newsroom - a user-submitted link aggregator, so "corrections
-    // policy" and "byline" don't map the way they do for the other sources.
-    trust: { outletType: 'link-aggregator', hasCorrectionsPolicy: false, bylineTransparency: false },
-    lean: 'not-applicable',
+    name: 'KFF Health News',
+    url: 'https://kffhealthnews.org/feed/',
+    icon: 'https://kffhealthnews.org/favicon.ico',
+    fallbackImage: 'https://kffhealthnews.org/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    // Its radio segments.
+    skip: /^Listen\b/,
+  },
+  {
+    name: 'The Center Square',
+    url: 'https://www.thecentersquare.com/search/?f=rss&t=article&c=national&l=25&s=start_time&sd=desc',
+    icon: 'https://www.thecentersquare.com/favicon.ico',
+    fallbackImage: 'https://www.thecentersquare.com/favicon.ico',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'right-leaning',
+    skip: /\/opinion\//,
   },
   // §17.4 hyperlocal layer. Fetched and confirmed live RSS 2.0 with real
   // items as of 2026-09-21 (§11's own instruction - a search-engine result
@@ -611,6 +630,17 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     localRegions: ['denver'],
   },
   {
+    name: 'Colorado Newsline',
+    url: 'https://coloradonewsline.com/feed/',
+    icon: 'https://coloradonewsline.com/wp-content/uploads/2020/06/cropped-ColoradoNewslineSq2-32x32.jpg',
+    fallbackImage: 'https://coloradonewsline.com/wp-content/uploads/2020/06/cropped-ColoradoNewslineSq2-32x32.jpg',
+    trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
+    lean: 'center',
+    localRegions: ['denver'],
+    // Opinion, and Washington stories from its parent company.
+    skip: /^Commentary:|\/repub\//,
+  },
+  {
     name: 'PublicSource',
     url: 'https://www.publicsource.org/feed/',
     icon: 'https://www.publicsource.org/favicon.ico',
@@ -744,6 +774,8 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     trust: { outletType: 'digital-native', hasCorrectionsPolicy: null, bylineTransparency: true },
     lean: 'center',
     localRegions: ['memphis'],
+    // Washington stories from its parent company.
+    skip: /\/repub\//,
   },
   {
     name: 'OKC Free Press',
@@ -818,10 +850,12 @@ export const TRUSTED_NEWS_DOMAINS = [
   'washingtonpost.com',
   'arstechnica.com',
   'techcrunch.com',
-  'news.ycombinator.com',
   'cbc.ca',
   'huffpost.com',
   'aljazeera.com',
+  'pbs.org',
+  'kffhealthnews.org',
+  'thecentersquare.com',
   'theguardian.com',
   'wired.com',
   'engadget.com',
@@ -859,6 +893,7 @@ export const TRUSTED_NEWS_DOMAINS = [
   'knkx.org',
   'denverite.com',
   'cpr.org',
+  'coloradonewsline.com',
   'publicsource.org',
   'wesanews.org',
   'thebanner.com',

@@ -45,6 +45,7 @@ import { notificationService } from '@/services/notificationService';
 import { PreferenceBucket, preferencesService } from '@/services/preferencesService';
 import { todayService } from '@/services/todayService';
 import { AIExplanation, Deadline, NewsItem } from '@/types/news';
+import { canIlluminate } from '@/utils/canIlluminate';
 import { applyEngagementRanking } from '@/utils/engagementRanking';
 import { formatCount } from '@/utils/formatCount';
 import { logger } from '@/utils/logger';
@@ -126,7 +127,6 @@ export default function HomeScreen() {
   const [illuminateLoading, setIlluminateLoading] = useState(false);
   const [explanation, setExplanation] = useState<AIExplanation | null>(null);
   const [explanationBucket, setExplanationBucket] = useState<PreferenceBucket | null>(null);
-  const [fromCache, setFromCache] = useState(false);
   const [readerBucket, setReaderBucket] = useState<PreferenceBucket | null>(null);
   const [hiddenTeams, setHiddenTeams] = useState<string[]>([]);
 
@@ -683,18 +683,12 @@ export default function HomeScreen() {
     setModalVisible(true);
     setIlluminateLoading(true);
     setExplanation(null);
-    setFromCache(false);
 
     try {
       setExplanationBucket(bucket);
-      const cached = await cacheService.getExplanation(item, bucket);
-      if (isOnPhone || (cached.fact && cached.relevance)) {
-        setFromCache(true);
-      }
-
       const result = await aiService.explainNews(item, relatedArticlesIndex.get(item.id) ?? []);
       setExplanation(result);
-      if (!result.sides && !item.team) {
+      if (!result.sides && !result.noSides && !item.team) {
         aiService.getSides(item, relatedArticlesIndex.get(item.id) ?? []).then(extra => {
           // Unless the reader has moved on to something else.
           setExplanation(current => (current === result ? { ...result, ...extra } : current));
@@ -743,7 +737,6 @@ export default function HomeScreen() {
     setSelectedItem(null);
     setExplanation(null);
     setExplanationBucket(null);
-    setFromCache(false);
   };
 
   const handleFlag = async (flaggedField: FlagReason, freeText?: string) => {
@@ -856,7 +849,7 @@ export default function HomeScreen() {
             </ThemedText>
             {renderRelevanceTeaser(item)}
           </View>
-          <IlluminateButton onPress={() => handleIlluminate(item)} />
+          {canIlluminate(item, relatedArticlesIndex.get(item.id)) && <IlluminateButton onPress={() => handleIlluminate(item)} />}
         </ThemedView>
         {renderEngagementStats(item)}
         {renderComparisonPill(item)}
@@ -1075,7 +1068,6 @@ export default function HomeScreen() {
         sourceName={selectedItem?.source.name}
         url={selectedItem?.url}
         loading={illuminateLoading}
-        fromCache={fromCache}
         explanation={explanation ?? undefined}
         bucket={selectedItem?.team ? undefined : explanationBucket ?? undefined}
         team={selectedItem?.team}

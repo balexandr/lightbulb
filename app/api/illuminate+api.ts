@@ -15,6 +15,7 @@ import {
   generateSportsStory,
   IlluminateRequestItem,
   isResponse,
+  noEffect,
   normalizeBucket,
   normalizeItem,
   normalizeTeam,
@@ -125,17 +126,20 @@ export async function POST(request: Request): Promise<Response> {
     // Whatever's saved, else made from our own summary. Never from one the
     // app sends: this answer is shared with every similar reader, so a
     // stranger could plant text in it.
-    const explain = (summary?: string) =>
-      team && !relevanceLookupOnly
+    const explain = (source?: FactLayer) => {
+      const summary = source?.summary;
+      if (source?.noEffect && !team && !relevanceLookupOnly) return Promise.resolve(noEffect());
+      return team && !relevanceLookupOnly
         ? generateFanView(anthropic, item, summary, team)
         : generateRelevance(anthropic, item, summary, bucket, { lookupOnly: relevanceLookupOnly || !summary });
-    let result = await explain(fact?.summary);
+    };
+    let result = await explain(fact);
     if (result === null && !relevanceLookupOnly) {
       const source = await generateFact(anthropic, item, loadText);
       if (isResponse(source)) {
         return source;
       }
-      result = await explain(source.summary);
+      result = await explain(source);
     }
     if (isResponse(result)) {
       return result;

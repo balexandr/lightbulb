@@ -99,6 +99,8 @@ function makeItem(overrides: Partial<NewsItem> = {}): NewsItem {
     url: 'https://example.com/story',
     source: { name: 'BBC', type: 'rss' },
     publishedAt: new Date('2024-01-01'),
+    // Long enough to be worth illuminating.
+    description: 'x'.repeat(250),
     ...overrides,
   };
 }
@@ -259,6 +261,15 @@ describe('HomeScreen', () => {
     fireEvent.press(screen.getByText('A big headline'));
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('https://example.com/story'));
+  });
+
+  it('has no Illuminate button on a story with too little to explain', async () => {
+    mockNewsService.fetchAllNews.mockResolvedValue([makeItem({ description: 'Short.' })]);
+
+    render(<HomeScreen />);
+    await waitFor(() => screen.getByText('A big headline'));
+
+    expect(screen.queryByText('Illuminate')).toBeNull();
   });
 
   it('opens the Illuminate modal and shows the AI explanation for the tapped article', async () => {

@@ -9,6 +9,7 @@ import { FilterConfig, NewsItem } from '@/types/news';
 import { isLikelySpanish } from '@/utils/language';
 import { logger } from '@/utils/logger';
 import { getFeedProxyUrl, getRequestHeaders } from '@/utils/networkUtils';
+import { dropLiveBlogRepeats } from '@/utils/storyClustering';
 
 export function deduplicatePosts(posts: NewsItem[]): NewsItem[] {
   const seen = new Map<string, NewsItem>();
@@ -34,7 +35,7 @@ export function deduplicatePosts(posts: NewsItem[]): NewsItem[] {
     }
   }
 
-  const uniquePosts = Array.from(seen.values());
+  const uniquePosts = dropLiveBlogRepeats(Array.from(seen.values()));
   const duplicateCount = posts.length - uniquePosts.length;
 
   if (duplicateCount > 0) {

@@ -12,6 +12,7 @@ import {
   IlluminateRequestItem,
   isResponse,
   MAX_TOKENS,
+  noEffect,
   todayLine,
 } from '@/utils/storyExplainer';
 
@@ -80,7 +81,7 @@ export async function findAffecting(
     picks.map(async (index): Promise<TodayStory | Response> => {
       const fact = await generateFact(anthropic, items[index], articleTextLoader(items[index]));
       if (isResponse(fact)) return fact;
-      const relevance = await generateRelevance(anthropic, items[index], fact.summary, bucket);
+      const relevance = fact.noEffect ? noEffect() : await generateRelevance(anthropic, items[index], fact.summary, bucket);
       // null only happens for a lookup, which this isn't.
       if (relevance === null) return Response.json({ error: 'No answer.' }, { status: 502 });
       return isResponse(relevance) ? relevance : { index, fact, relevance };

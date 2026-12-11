@@ -15,9 +15,8 @@ export function isUnfinished(text: string): boolean {
   return !FINISHED.test(text.trim());
 }
 
-export function findImpactProblems(impact: string, level?: 'direct' | 'some' | 'none'): string[] {
+export function findImpactProblems(impact: string): string[] {
   const problems: string[] = [];
-  if (level === 'none' && !impact.startsWith('This mostly matters to')) problems.push('begin with "This mostly matters to" and only name who');
   if (isUnfinished(impact)) problems.push('finish every sentence, and use no quotation marks');
   const robotic = impact.match(ROBOTIC);
   if (robotic) problems.push(`drop "${robotic[0].trim()}": speak to the reader as "you" without describing them or mentioning a summary`);

@@ -28,6 +28,12 @@ describe('RSSParser.parseFeed', () => {
     expect(rssParser.parseFeed(xml, { ...feedConfig, fullStory: true })[0]).toMatchObject({ description: 'Short.', story: 'One. Two & three.' });
   });
 
+  it('leaves out what the feed says to skip, and the outlet naming itself', () => {
+    const xml = `<rss><channel>${['Commentary: A view|https://x.com/a', 'From DC|https://x.com/repub/b', 'Local|https://x.com/c'].map(i => `<item><title>${i.split('|')[0]}</title><link>${i.split('|')[1]}</link><description>(Test Feed) – It happened.</description></item>`).join('')}</channel></rss>`;
+    const items = rssParser.parseFeed(xml, { ...feedConfig, skip: /^Commentary:|\/repub\// });
+    expect(items.map(({ title, description }) => [title, description])).toEqual([['Local', 'It happened.']]);
+  });
+
   it('parses a basic item', () => {
     const xml = wrapFeed(`
       <item>
