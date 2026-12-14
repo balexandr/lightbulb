@@ -28,6 +28,28 @@ const ALLOWED_URLS = new Set<string>([
 ]);
 
 const UPSTREAM_TIMEOUT_MS = 10000;
+// Feeds and article pages run well under this; anything bigger isn't news.
+const MAX_BODY_BYTES = 5 * 1024 * 1024;
+// What it fetched is someone else's page: never run as one of ours.
+const SAFE_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Content-Security-Policy': "sandbox; default-src 'none'",
+};
+
+// Only the web version reads feeds through here, and the web version is
+// hidden in production (see server.js), so there it's switched off.
+function proxyEnabled(): boolean {
+  return process.env.NODE_ENV !== 'production' || process.env.SHOW_WEB_APP === 'true';
+}
+
+function isAllowed(url: string): boolean {
+  if (ALLOWED_URLS.has(url)) return true;
+  try {
+    return isAllowedTrustedDomain(new URL(url));
+  } catch {
+    return false;
+  }
+}
 
 function isAllowedTrustedDomain(url: URL): boolean {
   if (url.protocol !== 'https:') return false;
@@ -35,7 +57,35 @@ function isAllowedTrustedDomain(url: URL): boolean {
   return TRUSTED_NEWS_DOMAINS.some(domain => hostname === domain || hostname.endsWith(`.${domain}`));
 }
 
+// Stops reading once past the cap, rather than holding all of it first.
+async function readCapped(response: Response): Promise<Uint8Array | null> {
+  if (!response.body) return new Uint8Array(await response.arrayBuffer());
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) {
+    all.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return all;
+}
+
 export async function GET(request: Request): Promise<Response> {
+  if (!proxyEnabled()) {
+    return Response.json({ error: 'Not found.' }, { status: 404 });
+  }
   const rateLimit = rateLimiter.check(getClientIp(request));
   if (rateLimit.limited) {
     return Response.json(
@@ -49,14 +99,7 @@ export async function GET(request: Request): Promise<Response> {
     return Response.json({ error: 'URL not allowed.' }, { status: 403 });
   }
 
-  let targetUrl: URL;
-  try {
-    targetUrl = new URL(targetUrlParam);
-  } catch {
-    return Response.json({ error: 'URL not allowed.' }, { status: 403 });
-  }
-
-  if (!ALLOWED_URLS.has(targetUrlParam) && !isAllowedTrustedDomain(targetUrl)) {
+  if (!isAllowed(targetUrlParam)) {
     return Response.json({ error: 'URL not allowed.' }, { status: 403 });
   }
 
@@ -66,9 +109,19 @@ export async function GET(request: Request): Promise<Response> {
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
 
-    const body = await upstream.text();
+    // A redirect must land somewhere allowed too.
+    if (upstream.url && upstream.url !== targetUrlParam && !isAllowed(upstream.url)) {
+      return Response.json({ error: 'URL not allowed.' }, { status: 403 });
+    }
+    if (Number(upstream.headers.get('content-length')) > MAX_BODY_BYTES) {
+      return Response.json({ error: 'Too large.' }, { status: 413 });
+    }
+    const bytes = await readCapped(upstream);
+    if (!bytes) {
+      return Response.json({ error: 'Too large.' }, { status: 413 });
+    }
     const contentType = upstream.headers.get('content-type') ?? 'application/octet-stream';
-    return new Response(body, { status: upstream.status, headers: { 'Content-Type': contentType } });
+    return new Response(bytes as BodyInit, { status: upstream.status, headers: { 'Content-Type': contentType, ...SAFE_HEADERS } });
   } catch {
     return Response.json({ error: 'Upstream feed fetch failed.' }, { status: 502 });
   }

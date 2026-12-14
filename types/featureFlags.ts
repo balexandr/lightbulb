@@ -10,6 +10,9 @@ export interface FeatureFlags {
   // the real limits; the client only uses these to show the right UI.
   paywallEnabled: boolean;
   freeDailyIlluminations: number;
+  // The server can send morning alerts (it has somewhere to keep them and
+  // the secret that sends them). Off, the app doesn't offer them.
+  alertsEnabled: boolean;
 }
 
 // Used both as the server's per-flag default (when its env var is unset)
@@ -18,4 +21,5 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   redditEnabled: false,
   paywallEnabled: false,
   freeDailyIlluminations: 3,
+  alertsEnabled: false,
 };

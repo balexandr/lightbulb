@@ -1,5 +1,7 @@
 import { GET } from '@/app/api/flags+api';
 
+jest.mock('@upstash/redis', () => ({ Redis: jest.fn() }));
+
 describe('GET /api/flags', () => {
   const originalRedditEnabled = process.env.FEATURE_REDDIT_ENABLED;
   const originalOAuthCompliant = process.env.REDDIT_OAUTH_COMPLIANT;
@@ -7,6 +9,18 @@ describe('GET /api/flags', () => {
   afterEach(() => {
     process.env.FEATURE_REDDIT_ENABLED = originalRedditEnabled;
     process.env.REDDIT_OAUTH_COMPLIANT = originalOAuthCompliant;
+  });
+
+  it('offers morning alerts only once the server can send them', async () => {
+    const env = process.env;
+    try {
+      process.env = { ...env, UPSTASH_REDIS_REST_URL: 'https://x', UPSTASH_REDIS_REST_TOKEN: 't', ALERT_CRON_SECRET: undefined };
+      expect(await (await GET()).json()).toMatchObject({ alertsEnabled: false });
+      process.env = { ...process.env, ALERT_CRON_SECRET: 's' };
+      expect(await (await GET()).json()).toMatchObject({ alertsEnabled: true });
+    } finally {
+      process.env = env;
+    }
   });
 
   it('defaults redditEnabled to false when both env vars are unset', async () => {

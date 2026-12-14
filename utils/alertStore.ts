@@ -88,3 +88,8 @@ export function isAlertToken(value: unknown): value is string {
 export function alertSecret(): string | null {
   return process.env.ALERT_CRON_SECRET || null;
 }
+
+// Somewhere to keep sign-ups, and the secret that sends: both, or no alerts.
+export function alertsAvailable(): boolean {
+  return !!process.env.UPSTASH_REDIS_REST_URL && !!process.env.UPSTASH_REDIS_REST_TOKEN && !!alertSecret();
+}

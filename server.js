@@ -12,6 +12,24 @@ const CLIENT_BUILD_DIR = path.join(__dirname, 'dist/client');
 const SERVER_BUILD_DIR = path.join(__dirname, 'dist/server');
 
 const app = express();
+app.disable('x-powered-by');
+
+// Standard browser protections for every response.
+app.use((req, res, next) => {
+  res.set({
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+  });
+  next();
+});
+
+// The app's requests are a few stories at most; anything this big is not one.
+const MAX_API_BODY_BYTES = 256 * 1024;
+app.use('/api', (req, res, next) =>
+  Number(req.headers['content-length']) > MAX_API_BODY_BYTES ? res.status(413).json({ error: 'Request too large.' }) : next()
+);
 
 // Lightbulb is a phone app: this server is here for its API and legal
 // pages. The web version exists for development, so any other page goes to

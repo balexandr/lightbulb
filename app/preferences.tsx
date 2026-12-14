@@ -16,6 +16,7 @@ import { useThemePreference } from '@/hooks/theme-preference';
 import { useProStatus } from '@/hooks/use-pro-status';
 import { aiConsentService } from '@/services/aiConsentService';
 import { crossLeanService } from '@/services/crossLeanService';
+import { featureFlagsService } from '@/services/featureFlagsService';
 import { notificationService } from '@/services/notificationService';
 import { purchasesService } from '@/services/purchasesService';
 import { ThemePreference } from '@/services/themePreferenceService';
@@ -96,6 +97,8 @@ export default function PreferencesScreen() {
   const [crossLeanCount, setCrossLeanCount] = useState(0);
   const [dailyDigestEnabled, setDailyDigestEnabled] = useState(false);
   const [digestPermissionDenied, setDigestPermissionDenied] = useState(false);
+  // Only offered once the server can send them; one already on can always be turned off.
+  const [alertsOffered, setAlertsOffered] = useState(false);
   const colorScheme = useColorScheme() ?? 'light';
   const proStatus = useProStatus();
   const { preference: themePreference, setPreference: setThemePreference } = useThemePreference();
@@ -107,6 +110,7 @@ export default function PreferencesScreen() {
   useEffect(() => {
     crossLeanService.getMonthlyCount().then(setCrossLeanCount);
     notificationService.isDailyDigestEnabled().then(setDailyDigestEnabled);
+    featureFlagsService.getFlags().then(flags => setAlertsOffered(flags.alertsEnabled));
   }, []);
 
   // On every visit, since the city can also be picked on the front page.
@@ -213,7 +217,11 @@ export default function PreferencesScreen() {
             <ThemedText style={styles.cityName}>{preferences.location ? cityName(preferences.location) : 'Choose your city'}</ThemedText>
             <MaterialIcons name="chevron-right" size={26} color={Colors[colorScheme].icon} />
           </TouchableOpacity>
-          {notificationService.isSupported() ? (
+          {!notificationService.isSupported() ? (
+            <ThemedText style={styles.note}>
+              Morning alert: Not available on web - open the app on iOS or Android to enable this.
+            </ThemedText>
+          ) : alertsOffered || dailyDigestEnabled ? (
             <View style={styles.toggleRow}>
               <View style={styles.toggleText}>
                 <ThemedText style={styles.toggleLabel}>Morning alert</ThemedText>
@@ -229,11 +237,7 @@ export default function PreferencesScreen() {
                 accessibilityLabel="Morning alert"
               />
             </View>
-          ) : (
-            <ThemedText style={styles.note}>
-              Morning alert: Not available on web - open the app on iOS or Android to enable this.
-            </ThemedText>
-          )}
+          ) : null}
           {digestPermissionDenied && (
             <ThemedText style={styles.note}>
               Notifications are turned off for Lightbulb in your device settings. Enable them there, then try again

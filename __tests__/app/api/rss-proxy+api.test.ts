@@ -32,11 +32,7 @@ describe('GET /api/rss-proxy', () => {
 
   it('fetches and passes through an allowlisted RSS feed URL', async () => {
     const feedUrl = RSS_FEEDS[0].url;
-    (global.fetch as jest.Mock).mockResolvedValue({
-      status: 200,
-      headers: new Headers({ 'content-type': 'application/rss+xml' }),
-      text: async () => '<rss>ok</rss>',
-    });
+    (global.fetch as jest.Mock).mockImplementation(async () => new Response('<rss>ok</rss>', { status: 200, headers: { 'content-type': 'application/rss+xml' } }));
 
     const response = await GET(makeRequest(feedUrl));
 
@@ -48,11 +44,7 @@ describe('GET /api/rss-proxy', () => {
 
   it('fetches and passes through an allowlisted Reddit URL', async () => {
     const redditUrl = 'https://www.reddit.com/r/worldnews/hot.json?limit=25';
-    (global.fetch as jest.Mock).mockResolvedValue({
-      status: 200,
-      headers: new Headers({ 'content-type': 'application/json' }),
-      text: async () => '{"data":{"children":[]}}',
-    });
+    (global.fetch as jest.Mock).mockImplementation(async () => new Response('{"data":{"children":[]}}', { status: 200, headers: { 'content-type': 'application/json' } }));
 
     const response = await GET(makeRequest(redditUrl));
 
@@ -68,11 +60,7 @@ describe('GET /api/rss-proxy', () => {
   });
 
   it('rate-limits after the per-IP threshold is exceeded', async () => {
-    (global.fetch as jest.Mock).mockResolvedValue({
-      status: 200,
-      headers: new Headers({ 'content-type': 'application/rss+xml' }),
-      text: async () => 'ok',
-    });
+    (global.fetch as jest.Mock).mockImplementation(async () => new Response('ok', { status: 200, headers: { 'content-type': 'application/rss+xml' } }));
 
     const ip = `10.0.3.${++ipCounter}`;
     for (let i = 0; i < 300; i++) {
@@ -84,13 +72,54 @@ describe('GET /api/rss-proxy', () => {
     expect(limited.status).toBe(429);
   });
 
+  it("serves what it fetched so it can't run as a page of ours", async () => {
+    (global.fetch as jest.Mock).mockImplementation(async () => new Response('<html></html>', { status: 200, headers: { 'content-type': 'text/html' } }));
+    const response = await GET(makeRequest('https://www.bbc.com/news/some-article'));
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(response.headers.get('content-security-policy')).toContain('sandbox');
+  });
+
+  it('refuses a redirect to a site that is not allowed', async () => {
+    (global.fetch as jest.Mock).mockImplementation(async () => {
+      const response = new Response('<html></html>', { status: 200 });
+      Object.defineProperty(response, 'url', { value: 'http://169.254.169.254/latest/meta-data' });
+      return response;
+    });
+    const response = await GET(makeRequest('https://www.bbc.com/news/some-article'));
+    expect(response.status).toBe(403);
+  });
+
+  it('refuses a page too big to be news, without reading all of it', async () => {
+    const chunk = new Uint8Array(1024 * 1024);
+    let sent = 0;
+    const body = new ReadableStream({
+      pull(controller) {
+        sent += 1;
+        if (sent > 50) controller.close();
+        else controller.enqueue(chunk);
+      },
+    });
+    (global.fetch as jest.Mock).mockImplementation(async () => new Response(body, { status: 200 }));
+    const response = await GET(makeRequest('https://www.bbc.com/news/some-article'));
+    expect(response.status).toBe(413);
+    expect(sent).toBeLessThan(10);
+  });
+
+  it('is switched off in production while the web app is hidden', async () => {
+    const env = process.env;
+    process.env = { ...env, NODE_ENV: 'production', SHOW_WEB_APP: undefined };
+    try {
+      const response = await GET(makeRequest(RSS_FEEDS[0].url));
+      expect(response.status).toBe(404);
+      expect(global.fetch).not.toHaveBeenCalled();
+    } finally {
+      process.env = env;
+    }
+  });
+
   describe('trusted-domain article pages (for OG-image scraping)', () => {
     it('allows an https article URL on a TRUSTED_NEWS_DOMAINS host, even though the exact URL is unknown ahead of time', async () => {
-      (global.fetch as jest.Mock).mockResolvedValue({
-        status: 200,
-        headers: new Headers({ 'content-type': 'text/html' }),
-        text: async () => '<html><head><meta property="og:image" content="https://techcrunch.com/photo.jpg"/></head></html>',
-      });
+      (global.fetch as jest.Mock).mockImplementation(async () => new Response('<html><head><meta property="og:image" content="https://techcrunch.com/photo.jpg"/></head></html>', { status: 200, headers: { 'content-type': 'text/html' } }));
 
       const response = await GET(makeRequest('https://techcrunch.com/2026/09/22/some-article/'));
 
@@ -99,11 +128,7 @@ describe('GET /api/rss-proxy', () => {
     });
 
     it('allows a subdomain of a trusted domain', async () => {
-      (global.fetch as jest.Mock).mockResolvedValue({
-        status: 200,
-        headers: new Headers({ 'content-type': 'text/html' }),
-        text: async () => '<html></html>',
-      });
+      (global.fetch as jest.Mock).mockImplementation(async () => new Response('<html></html>', { status: 200, headers: { 'content-type': 'text/html' } }));
 
       const response = await GET(makeRequest('https://www.bbc.com/news/some-article'));
       expect(response.status).toBe(200);

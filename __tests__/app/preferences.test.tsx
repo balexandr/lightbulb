@@ -2,7 +2,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 
 import { aiConsentService } from '@/services/aiConsentService';
 import { crossLeanService } from '@/services/crossLeanService';
+import { featureFlagsService } from '@/services/featureFlagsService';
 import { notificationService } from '@/services/notificationService';
+import { DEFAULT_FEATURE_FLAGS } from '@/types/featureFlags';
 import { preferencesService } from '@/services/preferencesService';
 
 import PreferencesScreen from '@/app/preferences';
@@ -21,6 +23,10 @@ jest.mock('@/services/preferencesService', () => ({
 
 jest.mock('@/services/crossLeanService', () => ({
   crossLeanService: { getMonthlyCount: jest.fn() },
+}));
+
+jest.mock('@/services/featureFlagsService', () => ({
+  featureFlagsService: { getFlags: jest.fn() },
 }));
 
 jest.mock('@/services/notificationService', () => ({
@@ -43,6 +49,7 @@ describe('PreferencesScreen', () => {
     mockNotificationService.isSupported.mockReturnValue(true);
     mockNotificationService.isDailyDigestEnabled.mockResolvedValue(false);
     mockNotificationService.setDailyDigestEnabled.mockResolvedValue('ok');
+    (featureFlagsService.getFlags as jest.Mock).mockResolvedValue(DEFAULT_FEATURE_FLAGS);
   });
 
   afterEach(() => {
@@ -162,6 +169,25 @@ describe('PreferencesScreen', () => {
   });
 
   describe('daily digest notification (§16.3 #2)', () => {
+    beforeEach(() => {
+      (featureFlagsService.getFlags as jest.Mock).mockResolvedValue({ ...DEFAULT_FEATURE_FLAGS, alertsEnabled: true });
+    });
+
+    it("isn't offered until the server can send alerts", async () => {
+      (featureFlagsService.getFlags as jest.Mock).mockResolvedValue(DEFAULT_FEATURE_FLAGS);
+      mockNotificationService.isDailyDigestEnabled.mockResolvedValue(false);
+      render(<PreferencesScreen />);
+      await waitFor(() => expect(featureFlagsService.getFlags).toHaveBeenCalled());
+      expect(screen.queryByRole('switch', { name: 'Morning alert' })).toBeNull();
+    });
+
+    it('can still be turned off when the server stops offering it', async () => {
+      (featureFlagsService.getFlags as jest.Mock).mockResolvedValue(DEFAULT_FEATURE_FLAGS);
+      mockNotificationService.isDailyDigestEnabled.mockResolvedValue(true);
+      render(<PreferencesScreen />);
+      expect(await screen.findByRole('switch', { name: 'Morning alert' })).toBeTruthy();
+    });
+
     it('reflects the currently saved enabled state on load', async () => {
       mockNotificationService.isDailyDigestEnabled.mockResolvedValue(true);
       render(<PreferencesScreen />);

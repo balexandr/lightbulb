@@ -1,5 +1,6 @@
 import { DEFAULT_FEATURE_FLAGS, FeatureFlags } from '@/types/featureFlags';
 import { parseBoolEnv } from '@/utils/env';
+import { alertsAvailable } from '@/utils/alertStore';
 import { getPaywallConfig } from '@/utils/paywallConfig';
 
 // Lets flags flip via a Render env var + restart, instead of an app-store
@@ -30,6 +31,7 @@ export async function GET(): Promise<Response> {
     redditEnabled: redditRequested && isRedditOAuthCompliant(),
     paywallEnabled: paywall.enabled,
     freeDailyIlluminations: paywall.freeDailyIlluminations,
+    alertsEnabled: alertsAvailable(),
   };
 
   return Response.json(flags);
