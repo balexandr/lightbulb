@@ -20,7 +20,6 @@ export const ALERT_COLORS: Record<WeatherAlert['severity'], { light: string; dar
 
 interface WeatherPageProps {
   state: WeatherState;
-  cityName: string;
   listRef?: RefObject<ScrollView | null>;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   bottomInset?: number;
@@ -72,7 +71,7 @@ function Alert({ alert }: { alert: WeatherAlert }) {
   );
 }
 
-export function WeatherPage({ state, cityName, listRef, onScroll, bottomInset = 0 }: WeatherPageProps) {
+export function WeatherPage({ state, listRef, onScroll, bottomInset = 0 }: WeatherPageProps) {
   const scheme = useColorScheme() ?? 'light';
   const colors = Colors[scheme];
 
@@ -99,13 +98,6 @@ export function WeatherPage({ state, cityName, listRef, onScroll, bottomInset = 
 
       {today && (
         <>
-          <View style={[styles.heading, { borderTopColor: colors.text }]}>
-            <ThemedText style={styles.headingTitle} accessibilityRole="header">
-              {cityName}
-            </ThemedText>
-            {now && <ThemedText style={styles.headingNote}>Now {now.summary.toLowerCase()}</ThemedText>}
-          </View>
-
           <View
             style={styles.today}
             accessible
@@ -115,8 +107,7 @@ export function WeatherPage({ state, cityName, listRef, onScroll, bottomInset = 
             <View style={styles.words}>
               <ThemedText style={styles.todayTemps}>{now ? `${now.temperature}°` : temps(today)}</ThemedText>
               <ThemedText style={styles.todaySummary}>
-                {now ? `${today.name} ${temps(today)} · ` : `${today.name} · `}
-                {today.summary}
+                {now ? `${now.summary} · ${today.name} ${temps(today)}` : `${today.name} · ${today.summary}`}
                 {today.rain ? ` · ${today.rain}%` : ''}
               </ThemedText>
             </View>
@@ -154,7 +145,7 @@ export function WeatherPage({ state, cityName, listRef, onScroll, bottomInset = 
 const styles = StyleSheet.create({
   alerts: {
     marginHorizontal: 16,
-    marginTop: 16,
+    marginTop: 12,
     gap: 10,
   },
   alert: {
@@ -178,32 +169,12 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginTop: 8,
   },
-  heading: {
-    borderTopWidth: 3,
-    marginHorizontal: 16,
-    marginTop: 22,
-    paddingTop: 10,
-    paddingBottom: 4,
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-  },
-  headingTitle: {
-    fontFamily: HeadlineFont,
-    fontSize: 21,
-    lineHeight: 28,
-    letterSpacing: -0.5,
-  },
-  headingNote: {
-    fontSize: 13,
-    opacity: 0.6,
-  },
   today: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
     marginHorizontal: 16,
-    marginTop: 10,
+    marginTop: 12,
   },
   words: {
     flex: 1,

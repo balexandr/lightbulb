@@ -78,7 +78,7 @@ function AppShell() {
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="preferences" options={{ title: 'Preferences' }} />
-        <Stack.Screen name="weather" options={{ title: 'Weather', presentation: 'modal' }} />
+        <Stack.Screen name="weather" options={{ title: 'Weather' }} />
       </Stack>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
     </ThemeProvider>

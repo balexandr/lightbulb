@@ -4,7 +4,7 @@ import { createRef } from 'react';
 import { WeatherPage } from './WeatherPage';
 
 const page = (town: object) =>
-  render(<WeatherPage state={{ status: 'ready', forecast: { days: [], alerts: [], ...town } }} cityName="Philadelphia" listRef={createRef()} onScroll={jest.fn()} bottomInset={0} />);
+  render(<WeatherPage state={{ status: 'ready', forecast: { days: [], alerts: [], ...town } }} listRef={createRef()} onScroll={jest.fn()} bottomInset={0} />);
 
 const today = { date: '2026-12-15', name: 'Today', high: 66, low: 41, summary: 'Light Rain Likely', rain: 63, icon: 'weather-rainy', detail: 'Rain likely.', night: { summary: 'Rain', icon: 'weather-rainy', detail: 'Rain tonight.' } };
 const wednesday = { date: '2026-12-16', name: 'Wednesday', high: 43, low: 30, summary: 'Sunny', icon: 'weather-sunny' };
@@ -29,6 +29,6 @@ it('puts warnings first and opens their details on a tap', () => {
 });
 
 it('says so when the weather will not load', () => {
-  render(<WeatherPage state={{ status: 'failed' }} cityName="Philadelphia" listRef={createRef()} onScroll={jest.fn()} bottomInset={0} />);
+  render(<WeatherPage state={{ status: 'failed' }} listRef={createRef()} onScroll={jest.fn()} bottomInset={0} />);
   expect(screen.getByText(/Couldn.t load the weather/)).toBeTruthy();
 });
