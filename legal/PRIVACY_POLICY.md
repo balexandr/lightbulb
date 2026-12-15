@@ -6,7 +6,7 @@ actual attorney review it — especially the political-preference handling
 below — before publishing or submitting to an app store. Fill in the
 bracketed placeholders before publishing.
 
-Last updated: 2026-12-10 · Effective date: 2026-12-08
+Last updated: 2026-12-14 · Effective date: 2026-12-08
 
 ## Who we are
 
@@ -184,6 +184,15 @@ and nothing about you. Scores come from BALLDONTLIE and Highlightly, through
 our server: the app asks it for today's games by sport (such as hockey), and
 neither service learns anything about you. We link to the original publisher
 for every article; we don't republish full article text.
+
+The Going Out page lists concerts and shows from **SeatGeek** or
+**Ticketmaster**, comedy clubs' own listings from their websites, local
+papers' events stories from their public RSS feeds, and, in Philadelphia,
+quizzo nights from a public Google Sheet kept by local quizzo fans. Our
+server fetches these by city (the city's center and a radius) and keeps
+them a short while; none of these services learns anything about you.
+Tapping an event opens the seller's or club's own page, where its privacy
+policy applies.
 
 On the web version of the app, RSS and article-image fetches are routed
 through our own server (`/api/rss-proxy`), not a third party, to work

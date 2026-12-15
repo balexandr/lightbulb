@@ -22,6 +22,7 @@ import { NationalGame } from '@/components/NationalGame';
 import { PaywallModal } from '@/components/PaywallModal';
 import { SectionTabs } from '@/components/SectionTabs';
 import { ShrinkingLogo } from '@/components/ShrinkingLogo';
+import { GoingOutPage } from '@/components/GoingOutPage';
 import { noteSwipe, PageSwipe, tapped } from '@/components/SwipeToRemove';
 import { TodayCard, TodayState } from '@/components/TodayCard';
 import { TeamHeader } from '@/components/TeamHeader';
@@ -33,6 +34,7 @@ import { Team, teamsFor } from '@/constants/sports';
 import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useFlipHint } from '@/hooks/use-flip-hint';
+import { useGoingOut } from '@/hooks/use-going-out';
 import { usePageFlip } from '@/hooks/use-page-flip';
 import { useRemovedToday } from '@/hooks/use-removed-today';
 import { useProStatus } from '@/hooks/use-pro-status';
@@ -59,7 +61,8 @@ import { isPaywallError, PaywallReason } from '@/utils/paywallError';
 import { speakBriefing, stopBriefing } from '@/utils/briefingVoice';
 import { beginSpeechAudio, endSpeechAudio } from '@/utils/speechAudio';
 import { formatRelativeTime } from '@/utils/relativeTime';
-import { splitLocalStories } from '@/utils/localStories';
+import { isRoundup } from '@/utils/goingOut';
+import { isCityStory, splitLocalStories } from '@/utils/localStories';
 import { moveToFront, pickLead } from '@/utils/leadStory';
 import { computeRelevanceTeaser } from '@/utils/relevanceTeaser';
 import { arrangeSports, SportsTag, sportsTag } from '@/utils/sportsNews';
@@ -210,6 +213,8 @@ export default function HomeScreen() {
   const { pageRef, section, flip, goTo, grab, thumb, turnable, onFlipStart, onFlipEnd } = usePageFlip(sections.map(({ id }) => id), colorScheme);
   const page = useWindowDimensions();
   const inSports = section === 'sports';
+  const onFront = section === 'front';
+  const inGoingOut = section === 'going-out';
   const flipHint = useFlipHint(
     sections.length > 1 && filteredNews.length > 0 && !loading && !switchingCity && cityPicker === 'closed' && !(modalVisible || comparisonVisible || paywallVisible || filterMenuVisible),
     !!flip || section !== 'front'
@@ -221,6 +226,12 @@ export default function HomeScreen() {
   }, [inSports]);
   // Ready before it's opened, so the page doesn't turn to a blank one.
   const sportsWanted = inSports || (feedComplete && sections.length > 1);
+  const [goingOutOpened, setGoingOutOpened] = useState(false);
+  useEffect(() => {
+    if (inGoingOut) setGoingOutOpened(true);
+  }, [inGoingOut]);
+  const hasGoingOut = sections.some(({ id }) => id === 'going-out');
+  const goingOut = useGoingOut(inGoingOut || (feedComplete && hasGoingOut), readerRegion);
   const sportsNews = useSportsNews(sportsWanted, readerRegion, hiddenTeams);
   const games = useScores(sportsWanted, readerRegion, hiddenTeams);
   const liveGames = useMemo(() => liveScores(teamsFor(readerRegion, hiddenTeams), games), [readerRegion, hiddenTeams, games]);
@@ -308,6 +319,8 @@ export default function HomeScreen() {
     [today, rssSources, selectedSources, removedToday.removed]
   );
   const shownAbove = useMemo(() => (visibleToday.status === 'ready' ? visibleToday.stories.map(story => story.item.id) : []), [visibleToday]);
+  // The local papers' own what's-on stories, for Going Out.
+  const roundups = useMemo(() => filteredNews.filter(item => isRoundup(item.title) && isCityStory(item, readerRegion)), [filteredNews, readerRegion]);
   const { local: localStories, rest: otherStories } = useMemo(
     () => splitLocalStories(rankedNews, readerRegion, Date.now(), stories => pickLead(stories, frontPage, relatedArticlesIndex, shownAbove)),
     [rankedNews, readerRegion, frontPage, relatedArticlesIndex, shownAbove]
@@ -555,6 +568,7 @@ export default function HomeScreen() {
 
   const listRef = useRef<FlatList<FeedRow>>(null);
   const sportsListRef = useRef<FlatList<FeedRow>>(null);
+  const goingOutListRef = useRef<FlatList<any>>(null);
   // The team whose score was tapped, until the sports page is scrolled to it.
   const seeking = useRef<string | null>(null);
   // Goes there a few times over, because rows only take their real heights
@@ -900,6 +914,21 @@ export default function HomeScreen() {
     );
   }
 
+  // Pinned beside the tabs, which scroll under it: the live score, or the
+  // date (and the city, when there's room).
+  const datelineEnd =
+    liveGames.length > 0 ? (
+      <LiveScore games={liveGames} onPress={handlePressScore} />
+    ) : (
+      <ThemedText style={styles.datelineText} numberOfLines={1}>
+        {sections.length > 2
+          ? new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+          : sections.length > 1
+          ? `${cityName(readerRegion as Region)} · ${new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`
+          : new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+      </ThemedText>
+    );
+
   return (
     <ThemedView style={styles.container} onTouchStart={flipHint.hide}>
       <View ref={pageRef} collapsable={false} style={[styles.container, { backgroundColor: Colors[colorScheme].background }]}>
@@ -912,11 +941,11 @@ export default function HomeScreen() {
         <ShrinkingLogo
           compact={scrolled}
           title={sections.find(({ id }) => id === section)?.masthead}
-          onPressBulb={() => (inSports ? sportsListRef : listRef).current?.scrollToOffset({ offset: 0, animated: true })}
+          onPressBulb={() => (inSports ? sportsListRef : inGoingOut ? goingOutListRef : listRef).current?.scrollToOffset({ offset: 0, animated: true })}
         />
 
         <View style={styles.headerButtons}>
-          {filteredNews.length > 0 && !inSports && (
+          {filteredNews.length > 0 && onFront && (
             <TouchableOpacity
               style={[styles.headerButton, briefingState === 'speaking' && styles.hamburgerActive]}
               onPress={handleToggleBriefing}
@@ -931,7 +960,7 @@ export default function HomeScreen() {
               />
             </TouchableOpacity>
           )}
-          {!inSports && <TouchableOpacity
+          {onFront && <TouchableOpacity
             style={[styles.headerButton, isFiltered && styles.hamburgerActive]}
             onPress={handleToggleFilterMenu}
             accessibilityLabel={
@@ -962,18 +991,8 @@ export default function HomeScreen() {
         ) : (
           <ThemedText style={styles.datelineText}>{editionName(readerRegion)}</ThemedText>
         )}
-        {/* Three or more sections need the room. */}
-        {sections.length < 3 && (liveGames.length > 0 ? (
-          <LiveScore games={liveGames} onPress={handlePressScore} />
-        ) : (
-          <ThemedText style={styles.datelineText} numberOfLines={1}>
-            {sections.length > 1
-              ? `${cityName(readerRegion as Region)} · ${new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`
-              : new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
-          </ThemedText>
-        ))}
+        <View style={sections.length > 1 && styles.datelinePinned}>{datelineEnd}</View>
       </View>
-
       {/* The button is only an icon, so say what it's doing. */}
       {briefingState !== 'idle' && (
         <ThemedText style={styles.briefingStatus} accessibilityLiveRegion="polite">
@@ -981,7 +1000,7 @@ export default function HomeScreen() {
         </ThemedText>
       )}
 
-      {savedAt && !inSports && (
+      {savedAt && onFront && (
         <ThemedText style={styles.briefingStatus} accessibilityLiveRegion="polite">
           Couldn&apos;t refresh. Showing news saved {formatRelativeTime(savedAt)}.
         </ThemedText>
@@ -990,7 +1009,7 @@ export default function HomeScreen() {
       <PageSwipe.Provider value={swipe}>
       <GestureDetector gesture={swipe}>
       <View style={styles.pages}>
-      <View style={[styles.container, inSports && styles.underneath]} pointerEvents={inSports ? 'none' : 'auto'} accessibilityElementsHidden={inSports} importantForAccessibility={inSports ? 'no-hide-descendants' : 'auto'}>
+      <View style={[styles.container, !onFront && styles.underneath]} pointerEvents={onFront ? 'auto' : 'none'} accessibilityElementsHidden={!onFront} importantForAccessibility={onFront ? 'auto' : 'no-hide-descendants'}>
       {switchingCity ? (
         <View style={styles.switchingCity} accessibilityLiveRegion="polite">
           <BulbLoader />
@@ -1074,6 +1093,19 @@ export default function HomeScreen() {
                 )}
               </View>
             }
+          />
+        </View>
+      )}
+      {goingOutOpened && (
+        <View style={[StyleSheet.absoluteFill, !inGoingOut && styles.underneath]} pointerEvents={inGoingOut ? 'auto' : 'none'} accessibilityElementsHidden={!inGoingOut} importantForAccessibility={inGoingOut ? 'auto' : 'no-hide-descendants'}>
+          <GoingOutPage
+            state={goingOut}
+            cityName={cityName(readerRegion as Region)}
+            roundups={roundups}
+            onOpenArticle={handleOpenArticle}
+            listRef={goingOutListRef}
+            onScroll={handleScroll('going-out')}
+            bottomInset={insets.bottom}
           />
         </View>
       )}
@@ -1229,6 +1261,13 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     borderTopWidth: 1,
     borderBottomWidth: 1,
+  },
+  datelinePinned: {
+    flexShrink: 0,
+    paddingLeft: 10,
+    marginLeft: 4,
+    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderLeftColor: Divider,
   },
   datelineText: {
     fontSize: 13,

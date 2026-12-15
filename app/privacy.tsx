@@ -16,7 +16,7 @@ export default function PrivacyPolicyScreen() {
       <PageTitle title="Privacy Policy" path="/privacy" />
       <ScrollView contentContainerStyle={styles.content}>
         <ThemedText type="title" style={styles.title}>Privacy Policy</ThemedText>
-        <ThemedText style={styles.meta}>Last updated: 2026-12-10</ThemedText>
+        <ThemedText style={styles.meta}>Last updated: 2026-12-14</ThemedText>
 
         <ThemedText style={styles.paragraph}>
           Lightbulb doesn&apos;t require you to create an account, sign in, or provide your name,
@@ -99,6 +99,13 @@ export default function PrivacyPolicyScreen() {
           for every article — we don&apos;t republish full article text. On web, RSS and
           article-image fetches are routed through our own server, not a third party — no outside
           service sees which feeds or articles you&apos;re loading.
+        </ThemedText>
+        <ThemedText style={styles.paragraph}>
+          The Going Out page lists concerts and shows from SeatGeek or Ticketmaster, comedy clubs&apos;
+          own listings, local papers&apos; events stories, and, in Philadelphia, quizzo nights from a public
+          Google Sheet kept by local fans. Our server fetches these by city, so none of them learns
+          anything about you. Tapping an event opens the seller&apos;s or club&apos;s own page, where its
+          privacy policy applies.
         </ThemedText>
 
         <ThemedText type="subtitle" style={styles.heading}>What we don&apos;t do</ThemedText>

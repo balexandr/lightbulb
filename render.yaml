@@ -31,6 +31,13 @@ services:
       # RevenueCat secret API key (sk_...) - server only, never in the app.
       - key: REVENUECAT_SECRET_KEY
         sync: false
+      # Going Out page's concerts and shows: SeatGeek's client_id if set
+      # (developer.seatgeek.com), else a Ticketmaster Discovery API key.
+      # Without either the page shows clubs, the papers' picks and quizzo.
+      - key: SEATGEEK_CLIENT_ID
+        sync: false
+      - key: TICKETMASTER_API_KEY
+        sync: false
 
   # Marketing/landing page for getlightbulb.app (plain static files in
   # site/). The web app itself serves app.getlightbulb.app from the
