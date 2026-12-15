@@ -16,7 +16,7 @@ export default function PrivacyPolicyScreen() {
       <PageTitle title="Privacy Policy" path="/privacy" />
       <ScrollView contentContainerStyle={styles.content}>
         <ThemedText type="title" style={styles.title}>Privacy Policy</ThemedText>
-        <ThemedText style={styles.meta}>Last updated: 2026-12-14</ThemedText>
+        <ThemedText style={styles.meta}>Last updated: 2026-12-15</ThemedText>
 
         <ThemedText style={styles.paragraph}>
           Lightbulb doesn&apos;t require you to create an account, sign in, or provide your name,
@@ -99,6 +99,10 @@ export default function PrivacyPolicyScreen() {
           for every article — we don&apos;t republish full article text. On web, RSS and
           article-image fetches are routed through our own server, not a third party — no outside
           service sees which feeds or articles you&apos;re loading.
+        </ThemedText>
+        <ThemedText style={styles.paragraph}>
+          The Weather page shows the forecast and weather warnings from the National Weather
+          Service. Our server asks for them by city, so the Weather Service learns nothing about you.
         </ThemedText>
         <ThemedText style={styles.paragraph}>
           The Going Out page lists concerts and shows from SeatGeek or Ticketmaster, comedy clubs&apos;

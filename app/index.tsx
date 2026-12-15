@@ -22,18 +22,20 @@ import { NationalGame } from '@/components/NationalGame';
 import { PaywallModal } from '@/components/PaywallModal';
 import { SectionTabs } from '@/components/SectionTabs';
 import { ShrinkingLogo } from '@/components/ShrinkingLogo';
+import { WeatherNow, WeatherWarning } from '@/components/WeatherNow';
 import { GoingOutPage } from '@/components/GoingOutPage';
 import { noteSwipe, PageSwipe, tapped } from '@/components/SwipeToRemove';
 import { TodayCard, TodayState } from '@/components/TodayCard';
 import { TeamHeader } from '@/components/TeamHeader';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { DISABLED_BY_DEFAULT_SOURCES, feedServesRegion, isLocalFeed, LEAN_LABELS, Region, REGION_LABELS, RSS_FEEDS } from '@/constants/newsConfig';
+import { CITY_REGIONS, DISABLED_BY_DEFAULT_SOURCES, feedServesRegion, isLocalFeed, LEAN_LABELS, Region, REGION_LABELS, RSS_FEEDS } from '@/constants/newsConfig';
 import { sectionsFor, SectionId } from '@/constants/sections';
 import { Team, teamsFor } from '@/constants/sports';
 import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useFlipHint } from '@/hooks/use-flip-hint';
+import { useWeather } from '@/hooks/use-weather';
 import { useGoingOut } from '@/hooks/use-going-out';
 import { usePageFlip } from '@/hooks/use-page-flip';
 import { useRemovedToday } from '@/hooks/use-removed-today';
@@ -231,6 +233,10 @@ export default function HomeScreen() {
     if (inGoingOut) setGoingOutOpened(true);
   }, [inGoingOut]);
   const hasGoingOut = sections.some(({ id }) => id === 'going-out');
+  // Weather is for cities: the Weather Service needs a point to forecast.
+  const hasWeather = CITY_REGIONS.includes(readerRegion as Region);
+  // Wanted at once: the front page shows the temperature and any warning.
+  const weather = useWeather(hasWeather, readerRegion);
   const goingOut = useGoingOut(inGoingOut || (feedComplete && hasGoingOut), readerRegion);
   const sportsNews = useSportsNews(sportsWanted, readerRegion, hiddenTeams);
   const games = useScores(sportsWanted, readerRegion, hiddenTeams);
@@ -914,19 +920,24 @@ export default function HomeScreen() {
     );
   }
 
+  const openWeather = () => router.push({ pathname: '/weather', params: { region: readerRegion } });
+
   // Pinned beside the tabs, which scroll under it: the live score, or the
   // date (and the city, when there's room).
   const datelineEnd =
     liveGames.length > 0 ? (
       <LiveScore games={liveGames} onPress={handlePressScore} />
     ) : (
-      <ThemedText style={styles.datelineText} numberOfLines={1}>
+      <View style={styles.datelineRow}>
+        {hasWeather && <WeatherNow state={weather} onPress={openWeather} />}
+        <ThemedText style={styles.datelineText} numberOfLines={1}>
         {sections.length > 2
           ? new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
           : sections.length > 1
           ? `${cityName(readerRegion as Region)} · ${new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`
           : new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
-      </ThemedText>
+        </ThemedText>
+      </View>
     );
 
   return (
@@ -1024,6 +1035,7 @@ export default function HomeScreen() {
         ListHeaderComponent={
           filteredNews.length > 0 ? (
             <>
+              {hasWeather && <WeatherWarning state={weather} onPress={openWeather} />}
               <TodayCard state={visibleToday} onPickCity={() => setCityPicker('open')} onOpenStory={story => handleIlluminate(story.item)} onRemove={story => removedToday.remove(story.item.id)} />
               <DeadlinesCard
                 deadlines={deadlines}
@@ -1261,6 +1273,11 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     borderTopWidth: 1,
     borderBottomWidth: 1,
+  },
+  datelineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   datelinePinned: {
     flexShrink: 0,

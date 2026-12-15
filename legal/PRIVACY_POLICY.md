@@ -6,7 +6,7 @@ actual attorney review it — especially the political-preference handling
 below — before publishing or submitting to an app store. Fill in the
 bracketed placeholders before publishing.
 
-Last updated: 2026-12-14 · Effective date: 2026-12-08
+Last updated: 2026-12-15 · Effective date: 2026-12-08
 
 ## Who we are
 
@@ -184,6 +184,10 @@ and nothing about you. Scores come from BALLDONTLIE and Highlightly, through
 our server: the app asks it for today's games by sport (such as hockey), and
 neither service learns anything about you. We link to the original publisher
 for every article; we don't republish full article text.
+
+The Weather page shows the forecast and weather warnings from the
+**National Weather Service**. Our server asks for them by city (the
+city's center); the Weather Service learns nothing about you.
 
 The Going Out page lists concerts and shows from **SeatGeek** or
 **Ticketmaster**, comedy clubs' own listings from their websites, local
