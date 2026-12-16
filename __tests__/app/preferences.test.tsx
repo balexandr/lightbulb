@@ -217,11 +217,12 @@ describe('PreferencesScreen', () => {
       expect(screen.getByRole('switch', { name: 'Morning alert' }).props.value).toBe(false);
     });
 
-    it('shows an unavailable message instead of a toggle when not supported (web)', async () => {
+    it('leaves the morning alert out where alerts cannot be sent', async () => {
       mockNotificationService.isSupported.mockReturnValue(false);
       render(<PreferencesScreen />);
 
-      await waitFor(() => expect(screen.getByText(/Not available on web/)).toBeTruthy());
+      await waitFor(() => expect(screen.getByText('Your city')).toBeTruthy());
+      expect(screen.queryByText(/Morning alert/)).toBeNull();
       expect(screen.queryByRole('switch', { name: 'Morning alert' })).toBeNull();
     });
   });

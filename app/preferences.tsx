@@ -276,11 +276,8 @@ export default function PreferencesScreen() {
               </ThemedText>
             </View>
           )}
-          {!notificationService.isSupported() ? (
-            <ThemedText style={styles.note}>
-              Morning alert: Not available on web - open the app on iOS or Android to enable this.
-            </ThemedText>
-          ) : alertsOffered || dailyDigestEnabled ? (
+          {/* Alerts need the phone: nothing shows where they can't be sent. */}
+          {!notificationService.isSupported() ? null : alertsOffered || dailyDigestEnabled ? (
             <View style={styles.toggleRow}>
               <View style={styles.toggleText}>
                 <ThemedText style={styles.toggleLabel}>Morning alert</ThemedText>
