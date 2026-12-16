@@ -609,8 +609,8 @@ footer a:hover{text-decoration:underline}
     });
   }, { threshold: 0.15 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-  // The headline's "news" turns through what else the app has, once, and
-  // comes back to rest on "news". Still for reduced motion.
+  // The headline's "news" keeps turning through what else the app has,
+  // lingering on "news" each time round. Still for reduced motion.
   const rot = document.querySelector('.hero h1 .rot');
   if (rot && !reduce) {
     const words = ['sports', 'shows', 'food', 'news'];
@@ -618,12 +618,14 @@ footer a:hover{text-decoration:underline}
     const turn = () => {
       rot.classList.add('out');
       setTimeout(() => {
-        rot.textContent = words[i++];
+        const word = words[i];
+        i = (i + 1) % words.length;
+        rot.textContent = word;
         rot.classList.remove('out');
         rot.classList.add('in');
         void rot.offsetWidth;
         rot.classList.remove('in');
-        if (i < words.length) setTimeout(turn, 1600);
+        setTimeout(turn, word === 'news' ? 3000 : 1600);
       }, 250);
     };
     setTimeout(turn, 2200);
