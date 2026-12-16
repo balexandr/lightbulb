@@ -25,6 +25,7 @@ import { ShrinkingLogo } from '@/components/ShrinkingLogo';
 import { WeatherNow, WeatherWarning } from '@/components/WeatherNow';
 import { FoodPage } from '@/components/FoodPage';
 import { NeighborhoodPage } from '@/components/NeighborhoodPage';
+import { GamesPage } from '@/components/GamesPage';
 import { GoingOutPage } from '@/components/GoingOutPage';
 import { noteSwipe, PageSwipe, tapped } from '@/components/SwipeToRemove';
 import { TodayCard, TodayState } from '@/components/TodayCard';
@@ -228,6 +229,11 @@ export default function HomeScreen() {
   const inGoingOut = section === 'going-out';
   const inFood = section === 'food';
   const inNeighborhood = section === 'neighborhood';
+  const inGames = section === 'games';
+  const [gamesOpened, setGamesOpened] = useState(false);
+  useEffect(() => {
+    if (inGames) setGamesOpened(true);
+  }, [inGames]);
   const [neighborhoodOpened, setNeighborhoodOpened] = useState(false);
   useEffect(() => {
     if (inNeighborhood) setNeighborhoodOpened(true);
@@ -617,6 +623,7 @@ export default function HomeScreen() {
   const goingOutListRef = useRef<FlatList<any>>(null);
   const foodListRef = useRef<FlatList<any>>(null);
   const neighborhoodListRef = useRef<FlatList<any>>(null);
+  const gamesListRef = useRef<FlatList<any>>(null);
   // The team whose score was tapped, until the sports page is scrolled to it.
   const seeking = useRef<string | null>(null);
   // Goes there a few times over, because rows only take their real heights
@@ -994,7 +1001,7 @@ export default function HomeScreen() {
         <ShrinkingLogo
           compact={scrolled}
           title={sections.find(({ id }) => id === section)?.masthead}
-          onPressBulb={() => (inSports ? sportsListRef : inGoingOut ? goingOutListRef : inFood ? foodListRef : inNeighborhood ? neighborhoodListRef : listRef).current?.scrollToOffset({ offset: 0, animated: true })}
+          onPressBulb={() => (inSports ? sportsListRef : inGoingOut ? goingOutListRef : inFood ? foodListRef : inNeighborhood ? neighborhoodListRef : inGames ? gamesListRef : listRef).current?.scrollToOffset({ offset: 0, animated: true })}
         />
 
         <View style={styles.headerButtons}>
@@ -1176,6 +1183,11 @@ export default function HomeScreen() {
             onScroll={handleScroll('neighborhood')}
             bottomInset={insets.bottom}
           />
+        </View>
+      )}
+      {gamesOpened && (
+        <View style={[StyleSheet.absoluteFill, !inGames && styles.underneath]} pointerEvents={inGames ? 'auto' : 'none'} accessibilityElementsHidden={!inGames} importantForAccessibility={inGames ? 'auto' : 'no-hide-descendants'}>
+          <GamesPage listRef={gamesListRef} onScroll={handleScroll('games')} bottomInset={insets.bottom} />
         </View>
       )}
       {foodOpened && (

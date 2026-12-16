@@ -3,14 +3,14 @@ import { sectionsFor } from './sections';
 const ids = (...args: Parameters<typeof sectionsFor>) => sectionsFor(...args).map(({ id }) => id);
 
 it('has sports only where there are teams, and only if any are picked', () => {
-  expect(ids('philadelphia')).toEqual(['front', 'sports', 'going-out', 'food']);
-  expect(ids('philadelphia', ['Eagles', 'Sixers', 'Phillies', 'Flyers', 'Union'])).toEqual(['front', 'going-out', 'food']);
-  expect(ids('seattle')).toEqual(['front', 'sports', 'going-out', 'food']);
+  expect(ids('philadelphia')).toEqual(['front', 'sports', 'going-out', 'food', 'games']);
+  expect(ids('philadelphia', ['Eagles', 'Sixers', 'Phillies', 'Flyers', 'Union'])).toEqual(['front', 'going-out', 'food', 'games']);
+  expect(ids('seattle')).toEqual(['front', 'sports', 'going-out', 'food', 'games']);
 });
 
 it('has Going Out only for a city, not a broad region', () => {
-  expect(ids('midwest')).toEqual(['front']);
-  expect(ids('unspecified')).toEqual(['front']);
+  expect(ids('midwest')).toEqual(['front', 'games']);
+  expect(ids('unspecified')).toEqual(['front', 'games']);
 });
 
 it('has Food & Drink only where there is food news or the Guide', () => {

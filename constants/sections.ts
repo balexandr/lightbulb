@@ -5,7 +5,7 @@ import { teamsFor } from '@/constants/sports';
 
 // The paper's sections, in page order. To add one: give it an entry here
 // and a page in app/index.tsx.
-export type SectionId = 'front' | 'neighborhood' | 'sports' | 'going-out' | 'food';
+export type SectionId = 'front' | 'neighborhood' | 'sports' | 'going-out' | 'food' | 'games';
 
 export interface PaperSection {
   id: SectionId;
@@ -21,6 +21,8 @@ const SECTIONS: PaperSection[] = [
   { id: 'sports', label: 'Sports', masthead: 'Sports' },
   { id: 'going-out', label: 'Going Out', masthead: 'Going Out' },
   { id: 'food', label: 'Food & Drink', masthead: 'Food & Drink' },
+  // The puzzle page, in every city: last, as in the paper.
+  { id: 'games', label: 'Games', masthead: 'Games' },
 ];
 
 // The sections this reader gets: no sports without a team to follow, and
