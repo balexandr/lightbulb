@@ -13,7 +13,8 @@ const STAND_IN_PAGE = {
   light: require('@/assets/images/newsprint/page1-light.png'),
   dark: require('@/assets/images/newsprint/page1-dark.png'),
 };
-const CAPTURE_TIMEOUT_MS = 1500;
+// A page turns this soon after the tap: a slower picture gives way to the stand-in.
+const CAPTURE_TIMEOUT_MS = 400;
 
 export interface Flip {
   pictures: PageSource[];
@@ -46,6 +47,11 @@ export function usePageFlip(order: SectionId[], colorScheme: 'light' | 'dark') {
     const listener = AccessibilityInfo.addEventListener('reduceMotionChanged', on => { reduceMotion.current = on; });
     return () => listener?.remove();
   }, []);
+
+  // Ready before the first turn, in case the picture is slow.
+  useEffect(() => {
+    loadPage(STAND_IN_PAGE[colorScheme]).catch(() => {});
+  }, [colorScheme]);
 
   // A light page mustn't turn up in dark mode.
   useEffect(() => {

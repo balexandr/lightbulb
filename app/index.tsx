@@ -39,6 +39,7 @@ import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constant
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useFlipHint } from '@/hooks/use-flip-hint';
 import { useWeather } from '@/hooks/use-weather';
+import { useSettled } from '@/hooks/use-settled';
 import { patioWeather } from '@/utils/weather';
 import { useFood } from '@/hooks/use-food';
 import { useNearby } from '@/hooks/use-nearby';
@@ -233,8 +234,14 @@ export default function HomeScreen() {
   useEffect(() => {
     if (inSports) setSportsOpened(true);
   }, [inSports]);
-  // Ready before it's opened, so the page doesn't turn to a blank one.
-  const sportsWanted = inSports || (feedComplete && sections.length > 1);
+  // The other pages are ready before they're opened, so a page doesn't turn
+  // to a blank one. They load after the front, one after another, so taps
+  // aren't stuck behind them; a page opened sooner loads at once.
+  const othersSoon = useSettled(feedComplete, 1500);
+  const othersLater = useSettled(feedComplete, 3500);
+  // Scores show on the front, so they come at once.
+  const scoresWanted = inSports || (feedComplete && sections.length > 1);
+  const sportsNewsWanted = inSports || (othersLater && sections.length > 1);
   const [goingOutOpened, setGoingOutOpened] = useState(false);
   useEffect(() => {
     if (inGoingOut) setGoingOutOpened(true);
@@ -244,16 +251,16 @@ export default function HomeScreen() {
   const hasWeather = CITY_REGIONS.includes(readerRegion as Region);
   // Wanted at once: the front page shows the temperature and any warning.
   const weather = useWeather(hasWeather, readerRegion);
-  const goingOut = useGoingOut(inGoingOut || (feedComplete && hasGoingOut), readerRegion);
+  const goingOut = useGoingOut(inGoingOut || (othersSoon && hasGoingOut), readerRegion);
   const [foodOpened, setFoodOpened] = useState(false);
   useEffect(() => {
     if (inFood) setFoodOpened(true);
   }, [inFood]);
   const hasFood = sections.some(({ id }) => id === 'food');
-  const food = useFood(inFood || (feedComplete && hasFood), readerRegion);
+  const food = useFood(inFood || (othersSoon && hasFood), readerRegion);
   const nearby = useNearby(readerRegion);
-  const sportsNews = useSportsNews(sportsWanted, readerRegion, hiddenTeams);
-  const games = useScores(sportsWanted, readerRegion, hiddenTeams);
+  const sportsNews = useSportsNews(sportsNewsWanted, readerRegion, hiddenTeams);
+  const games = useScores(scoresWanted, readerRegion, hiddenTeams);
   const liveGames = useMemo(() => liveScores(teamsFor(readerRegion, hiddenTeams), games), [readerRegion, hiddenTeams, games]);
   const sportsRelated = useMemo(() => buildRelatedArticlesIndex(sportsNews.items), [sportsNews.items]);
   const relatedArticlesIndex = useMemo(() => new Map([...newsRelated, ...sportsRelated]), [newsRelated, sportsRelated]);
