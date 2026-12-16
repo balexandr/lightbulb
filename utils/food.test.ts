@@ -1,4 +1,4 @@
-import { awardLabel, bookingFor, directionsTo, kindOf } from './food';
+import { awardLabel, bookingFor, directionsTo, kindOf, matchesFilter, pickTags, planAhead } from './food';
 
 describe('food headlines', () => {
   it.each([
@@ -39,5 +39,21 @@ describe('the Guide', () => {
 
   it('gives directions by name and address', () => {
     expect(directionsTo(pick)).toBe('https://maps.apple.com/?q=Fiorella&address=817%20Christian%20St.%2C%20Philadelphia%2C%20PA');
+  });
+});
+
+describe('what a pick is like', () => {
+  const pick = (features: string[], award = '1 Star') => ({ name: 'X', award, address: '', guide: '', features }) as never;
+  it('names the feel first, then what it has, leaving out what goes elsewhere', () => {
+    expect(pickTags(pick(['lively', 'tasting', 'patio', 'cash', 'wine']))).toEqual(['Lively', 'Patio', 'Wine list']);
+  });
+  it('notes what to know before going', () => {
+    expect(planAhead(pick(['byob']))).toBe('BYOB: bring a bottle');
+    expect(planAhead(pick(['patio']))).toBeUndefined();
+  });
+  it('counts a Bib Gourmand as good value', () => {
+    expect(matchesFilter(pick([], 'Bib Gourmand'), 'value')).toBe(true);
+    expect(matchesFilter(pick(['patio']), 'value')).toBe(false);
+    expect(matchesFilter(pick(['patio']), 'patio')).toBe(true);
   });
 });

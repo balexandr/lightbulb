@@ -204,3 +204,14 @@ export function fromAlerts(features: AlertFeature[], now = new Date()): WeatherA
     .sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
     .filter(alert => !seen.has(alert.event) && !!seen.add(alert.event));
 }
+
+// Patio weather: the next few hours dry and between 60 and 88 degrees. The
+// temperature now, or null when it isn't.
+const PATIO_HOURS = 4;
+export function patioWeather(forecast: Forecast, now: Date = new Date()): number | null {
+  const ahead = (forecast.hours ?? []).filter(hour => new Date(hour.start).getTime() > now.getTime() - 60 * 60 * 1000).slice(0, PATIO_HOURS);
+  if (ahead.length < PATIO_HOURS) return null;
+  const wet = /rain|shower|drizzle|thunder|t-storm|snow|sleet|hail|flurr/i;
+  const nice = ahead.every(hour => hour.temperature >= 60 && hour.temperature <= 88 && !wet.test(hour.summary));
+  return nice ? ahead[0].temperature : null;
+}

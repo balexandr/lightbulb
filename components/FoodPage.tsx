@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { RefObject, useMemo, useState } from 'react';
-import { FlatList, Linking, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Linking, ScrollView, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { ArticleImage } from '@/components/ArticleImage';
 import { BulbLoader } from '@/components/BulbLoader';
@@ -11,8 +11,8 @@ import { FoodState } from '@/hooks/use-food';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Nearby } from '@/hooks/use-nearby';
 import { NewsItem } from '@/types/news';
-import { awardLabel, bookingFor, directionsTo, FoodKind, FoodStory, foodStoryItem, MichelinPick } from '@/utils/food';
-import { byDistance, formatMiles, milesBetween } from '@/utils/distance';
+import { awardLabel, bookingFor, directionsTo, FoodKind, FoodStory, foodStoryItem, matchesFilter, MichelinPick, PICK_FILTERS, PickFilter, pickTags, planAhead } from '@/utils/food';
+import { byDistance, milesBetween, walkOrMiles } from '@/utils/distance';
 import { formatRelativeTime } from '@/utils/relativeTime';
 import { logger } from '@/utils/logger';
 
@@ -30,6 +30,7 @@ const SECTIONS: { kind: FoodKind; title: string; max: number }[] = [
 type Row =
   | { type: 'heading'; key: string; title: string; nearest?: boolean }
   | { type: 'story'; key: string; story: FoodStory }
+  | { type: 'filters'; key: string; filters: PickFilter[] }
   | { type: 'pick'; key: string; pick: MichelinPick }
   | { type: 'more'; key: string; count: number }
   | { type: 'credit'; key: string; text: string };
@@ -38,6 +39,8 @@ interface FoodPageProps {
   state: FoodState;
   cityName: string;
   nearby: Nearby;
+  // It's patio weather: the temperature now. Null when it isn't.
+  patio: number | null;
   onOpenArticle: (item: NewsItem) => void;
   listRef: RefObject<FlatList<any> | null>;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
@@ -46,9 +49,10 @@ interface FoodPageProps {
 
 const open = (url: string) => Linking.openURL(url).catch(error => logger.error('Cannot open URL:', url, error));
 
-export function FoodPage({ state, cityName, nearby, onOpenArticle, listRef, onScroll, bottomInset }: FoodPageProps) {
+export function FoodPage({ state, cityName, nearby, patio, onOpenArticle, listRef, onScroll, bottomInset }: FoodPageProps) {
   const colors = Colors[useColorScheme() ?? 'light'];
   const [allPicks, setAllPicks] = useState(false);
+  const [filter, setFilter] = useState<PickFilter | null>(null);
 
   const rows = useMemo<Row[]>(() => {
     if (state.status !== 'ready') return [];
@@ -64,11 +68,15 @@ export function FoodPage({ state, cityName, nearby, onOpenArticle, listRef, onSc
 
     section('opened');
     if (picks.length) {
-      const ordered = nearby.here ? byDistance(picks, nearby.here) : picks;
+      // Only the filters this city has any of.
+      const filters = PICK_FILTERS.map(({ id }) => id).filter(id => picks.some(pick => matchesFilter(pick, id)));
+      const chosen = filter && filters.includes(filter) ? picks.filter(pick => matchesFilter(pick, filter)) : picks;
+      const ordered = nearby.here ? byDistance(chosen, nearby.here) : chosen;
       const shown = allPicks ? ordered : ordered.slice(0, PICKS_SHORT);
       out.push({ type: 'heading', key: 'picks', title: "Critics' Picks", nearest: true });
+      if (filters.length) out.push({ type: 'filters', key: 'picks-filters', filters });
       shown.forEach(pick => out.push({ type: 'pick', key: `pick-${pick.guide}`, pick }));
-      if (picks.length > shown.length) out.push({ type: 'more', key: 'picks-more', count: picks.length - shown.length });
+      if (ordered.length > shown.length) out.push({ type: 'more', key: 'picks-more', count: ordered.length - shown.length });
       out.push({ type: 'credit', key: 'picks-credit', text: 'Stars and Bib Gourmands from the MICHELIN Guide. Bib Gourmand means good cooking at a good price.' });
     }
     section('opening');
@@ -76,7 +84,7 @@ export function FoodPage({ state, cityName, nearby, onOpenArticle, listRef, onSc
     section('guide');
     section('news');
     return out;
-  }, [state, allPicks, nearby.here]);
+  }, [state, allPicks, filter, nearby.here]);
 
   const renderRow = ({ item: row }: { item: Row }) => {
     switch (row.type) {
@@ -118,11 +126,35 @@ export function FoodPage({ state, cityName, nearby, onOpenArticle, listRef, onSc
           </TouchableOpacity>
         );
       }
+      case 'filters':
+        return (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+            {row.filters.map(id => {
+              const on = filter === id;
+              const label = PICK_FILTERS.find(entry => entry.id === id)!.label;
+              const sunny = id === 'patio' && patio != null;
+              return (
+                <TouchableOpacity
+                  key={id}
+                  style={[styles.toggle, on ? styles.primary : { borderColor: colors.text }]}
+                  onPress={() => setFilter(on ? null : id)}
+                  accessibilityRole="togglebutton"
+                  accessibilityState={{ checked: on }}
+                  accessibilityLabel={sunny ? `${label}, it's ${patio} degrees and dry` : label}>
+                  {sunny && <MaterialCommunityIcons name="weather-sunny" size={14} color={on ? OnAccent : colors.text} />}
+                  <Text style={[styles.buttonText, { color: on ? OnAccent : colors.text }]}>{sunny ? `${label} · ${patio}°` : label}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        );
       case 'pick': {
         const { pick } = row;
         const booking = bookingFor(pick, cityName);
-        const away = nearby.here && pick.lat != null && pick.lng != null ? formatMiles(milesBetween(nearby.here, { lat: pick.lat, lng: pick.lng })) : undefined;
+        const away = nearby.here && pick.lat != null && pick.lng != null ? walkOrMiles(milesBetween(nearby.here, { lat: pick.lat, lng: pick.lng })) : undefined;
         const about = [away, pick.cuisine, pick.price].filter(Boolean).join(' · ');
+        const tags = pickTags(pick).join(' · ');
+        const plan = planAhead(pick);
         return (
           <View style={styles.pick}>
             <TouchableOpacity onPress={tapped(() => open(pick.guide))} accessibilityRole="link" accessibilityHint="Opens it in the MICHELIN Guide">
@@ -133,9 +165,15 @@ export function FoodPage({ state, cityName, nearby, onOpenArticle, listRef, onSc
                 </View>
               </View>
               {about ? <ThemedText style={styles.meta}>{about}</ThemedText> : null}
+              {tags ? <ThemedText style={styles.tags}>{tags}</ThemedText> : null}
               <ThemedText style={styles.meta} numberOfLines={1}>
                 {pick.address}
               </ThemedText>
+              {plan && (
+                <Text style={[styles.plan, { color: colors.accent, backgroundColor: colors.accentSoft }]} numberOfLines={2}>
+                  {plan}
+                </Text>
+              )}
             </TouchableOpacity>
             <View style={styles.buttons}>
               {booking && (
@@ -173,7 +211,7 @@ export function FoodPage({ state, cityName, nearby, onOpenArticle, listRef, onSc
       data={rows}
       keyExtractor={row => row.key}
       renderItem={renderRow}
-      extraData={nearby}
+      extraData={{ nearby, patio, filter }}
       onScroll={onScroll}
       scrollEventThrottle={16}
       contentContainerStyle={{ paddingBottom: bottomInset + 24 }}
@@ -221,6 +259,28 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     paddingHorizontal: 10,
     paddingVertical: 4,
+  },
+  filters: {
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 6,
+    paddingBottom: 4,
+  },
+  tags: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '600',
+    marginTop: 3,
+  },
+  plan: {
+    alignSelf: 'flex-start',
+    fontSize: 12,
+    fontWeight: '600',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 3,
+    marginTop: 6,
+    overflow: 'hidden',
   },
   row: {
     marginHorizontal: 16,

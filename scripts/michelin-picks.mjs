@@ -11,6 +11,9 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
+import { parseCsv } from './michelin-csv.mjs';
+import { featuresOf } from './michelin-features.mjs';
+
 const DATASET = 'https://raw.githubusercontent.com/ngshiheng/michelin-my-maps/main/data/michelin_my_maps.csv';
 const AWARDS = ['3 Stars', '2 Stars', '1 Star', 'Bib Gourmand'];
 const BOOKING =
@@ -21,39 +24,6 @@ const BROWSER = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWeb
 const centers = [...readFileSync(new URL('../constants/cityCenters.ts', import.meta.url), 'utf8').matchAll(/^\s+'?([a-z-]+)'?: \{ lat: ([-\d.]+), lng: ([-\d.]+), miles: (\d+) \}/gm)].map(
   ([, region, lat, lng, miles]) => ({ region, lat: Number(lat), lng: Number(lng), miles: Number(miles) })
 );
-
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let field = '';
-  let quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c === '"' && text[i + 1] === '"') {
-        field += '"';
-        i++;
-      } else if (c === '"') quoted = false;
-      else field += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ',') {
-      row.push(field);
-      field = '';
-    } else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++;
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = '';
-    } else field += c;
-  }
-  if (field || row.length) {
-    row.push(field);
-    rows.push(row);
-  }
-  const [heading, ...body] = rows;
-  return body.filter(cells => cells.length === heading.length).map(cells => Object.fromEntries(heading.map((name, i) => [name, cells[i]])));
-}
 
 const miles = (a, b) => {
   const rad = Math.PI / 180;
@@ -117,6 +87,9 @@ for (const row of picks) {
     lat: Math.round(at.lat * 1e5) / 1e5,
     lng: Math.round(at.lng * 1e5) / 1e5,
   };
+  // What it's like: patio, counter seats, a lively room... (see michelin-features.mjs).
+  const features = featuresOf(row);
+  if (features.length) pick.features = features;
   wanted.push(pick);
   for (const region of regions) (byRegion[region] ??= []).push(pick);
 }

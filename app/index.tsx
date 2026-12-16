@@ -39,6 +39,7 @@ import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constant
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useFlipHint } from '@/hooks/use-flip-hint';
 import { useWeather } from '@/hooks/use-weather';
+import { patioWeather } from '@/utils/weather';
 import { useFood } from '@/hooks/use-food';
 import { useNearby } from '@/hooks/use-nearby';
 import { useGoingOut } from '@/hooks/use-going-out';
@@ -1152,6 +1153,7 @@ export default function HomeScreen() {
         <View style={[StyleSheet.absoluteFill, !inFood && styles.underneath]} pointerEvents={inFood ? 'auto' : 'none'} accessibilityElementsHidden={!inFood} importantForAccessibility={inFood ? 'auto' : 'no-hide-descendants'}>
           <FoodPage
             nearby={nearby}
+            patio={weather.status === 'ready' ? patioWeather(weather.forecast) : null}
             state={food}
             cityName={cityName(readerRegion as Region)}
             onOpenArticle={handleOpenArticle}

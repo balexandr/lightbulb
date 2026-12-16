@@ -14,6 +14,14 @@ export function milesBetween(a: Spot, b: Spot): number {
 }
 
 // "0.3 mi", "4.2 mi", "18 mi".
+// Streets wind: a walk is about a quarter longer than the straight line,
+// at 20 minutes a mile. Close enough to walk: the minutes; else the miles.
+const WALK_MAX_MILES = 1.5;
+export function walkOrMiles(miles: number): string {
+  if (miles > WALK_MAX_MILES) return formatMiles(miles);
+  return `${Math.max(1, Math.round(miles * 1.25 * 20))} min walk`;
+}
+
 export function formatMiles(miles: number): string {
   if (miles < 0.1) return '0.1 mi';
   return miles < 10 ? `${miles.toFixed(1)} mi` : `${Math.round(miles)} mi`;

@@ -4,6 +4,9 @@
 
 import { NewsItem } from '@/types/news';
 
+// The room's feel (one at most), then what it has.
+export type PickFeature = 'lively' | 'cozy' | 'intimate' | 'elegant' | 'casual' | 'tasting' | 'patio' | 'counter' | 'brunch' | 'byob' | 'cash' | 'wine';
+
 export type MichelinAward = '3 Stars' | '2 Stars' | '1 Star' | 'Bib Gourmand';
 
 // Facts from the Guide (never its write-ups): see scripts/michelin-picks.mjs.
@@ -20,6 +23,8 @@ export interface MichelinPick {
   book?: string;
   lat?: number;
   lng?: number;
+  // What it's like, from the Guide's facts: see scripts/michelin-features.mjs.
+  features?: PickFeature[];
 }
 
 export type FoodKind = 'opened' | 'opening' | 'closing' | 'guide' | 'news';
@@ -89,3 +94,39 @@ export function bookingFor(pick: MichelinPick, city: string): { label: string; u
 export function directionsTo(pick: MichelinPick): string {
   return `https://maps.apple.com/?q=${encodeURIComponent(pick.name)}&address=${encodeURIComponent(pick.address)}`;
 }
+
+const FEATURE_LABELS: Partial<Record<PickFeature, string>> = {
+  lively: 'Lively',
+  cozy: 'Cozy',
+  intimate: 'Intimate',
+  elegant: 'Elegant',
+  casual: 'Casual',
+  patio: 'Patio',
+  counter: 'Counter seats',
+  brunch: 'Brunch',
+  wine: 'Wine list',
+};
+
+// "Lively · Patio · Counter seats": what it's like, in a glance.
+export function pickTags(pick: MichelinPick): string[] {
+  return (pick.features ?? []).flatMap(feature => FEATURE_LABELS[feature] ?? []).slice(0, 4);
+}
+
+// What to know before going, most useful first.
+export function planAhead(pick: MichelinPick): string | undefined {
+  const has = (feature: PickFeature) => pick.features?.includes(feature);
+  const notes = [has('tasting') && 'Tasting menu: plan on 2 to 3 hours', has('cash') && 'Cash only', has('byob') && 'BYOB: bring a bottle'].filter(Boolean);
+  return notes.length ? notes.join(' · ') : undefined;
+}
+
+export type PickFilter = 'patio' | 'brunch' | 'counter' | 'byob' | 'value';
+
+export const PICK_FILTERS: { id: PickFilter; label: string }[] = [
+  { id: 'patio', label: 'Patio' },
+  { id: 'value', label: 'Good value' },
+  { id: 'brunch', label: 'Brunch' },
+  { id: 'counter', label: 'Counter seats' },
+  { id: 'byob', label: 'BYOB' },
+];
+
+export const matchesFilter = (pick: MichelinPick, filter: PickFilter): boolean => (filter === 'value' ? pick.award === 'Bib Gourmand' : !!pick.features?.includes(filter));

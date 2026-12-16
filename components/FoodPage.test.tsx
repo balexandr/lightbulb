@@ -7,9 +7,9 @@ import { FoodPage } from './FoodPage';
 const pick = (name: string, extra: object = {}) => ({ name, award: '1 Star', cuisine: 'Contemporary', price: '$$$$', address: '261 S. 21st St., Philadelphia, PA', guide: `https://guide.michelin.com/${name}`, ...extra });
 const story = (title: string, kind: string) => ({ title, url: `https://philly.eater.com/${title.length}`, outlet: 'Eater Philly', publishedAt: new Date().toISOString(), kind });
 const off = { on: false, here: null, neighborhood: null, denied: false, toggle: jest.fn() };
-const page = (listings: object, nearby: object = off) => {
+const page = (listings: object, nearby: object = off, patio: number | null = null) => {
   const onOpenArticle = jest.fn();
-  render(<FoodPage state={{ status: 'ready', listings: { picks: [], stories: [], ...listings } } as never} cityName="Philadelphia" nearby={{ ...off, ...nearby }} onOpenArticle={onOpenArticle} listRef={createRef()} onScroll={jest.fn()} bottomInset={0} />);
+  render(<FoodPage state={{ status: 'ready', listings: { picks: [], stories: [], ...listings } } as never} cityName="Philadelphia" nearby={{ ...off, ...nearby }} patio={patio} onOpenArticle={onOpenArticle} listRef={createRef()} onScroll={jest.fn()} bottomInset={0} />);
   return onOpenArticle;
 };
 
@@ -45,7 +45,7 @@ it('puts the nearest picks first, with how far, once the reader turns it on', ()
   screen.unmount();
   page({ picks }, { on: true, here: { lat: 39.9524, lng: -75.1636 } });
   expect(screen.getAllByText(/Far Away|Next Door/).map(node => node.props.children)).toEqual(['Next Door', 'Far Away']);
-  expect(screen.getByText('0.1 mi · Contemporary · $$$$')).toBeTruthy();
+  expect(screen.getByText('1 min walk · Contemporary · $$$$')).toBeTruthy();
 });
 
 it('asks for the location only when the switch is tapped', () => {
@@ -59,4 +59,28 @@ it('asks for the location only when the switch is tapped', () => {
 it("names the reader's neighborhood on the switch when sorting by it", () => {
   page({ picks: [pick('Vetri', { lat: 39.95, lng: -75.16 })] }, { on: true, here: { lat: 39.97, lng: -75.13 }, neighborhood: 'Fishtown' });
   expect(screen.getByText('Near Fishtown')).toBeTruthy();
+});
+
+it('says what a place is like, and what to know before going', () => {
+  page({ picks: [pick('Provenance', { features: ['intimate', 'tasting', 'counter', 'cash'] })] });
+  expect(screen.getByText('Intimate · Counter seats')).toBeTruthy();
+  expect(screen.getByText('Tasting menu: plan on 2 to 3 hours · Cash only')).toBeTruthy();
+});
+
+it('filters the picks by what they have, offering only what the city has', () => {
+  page({ picks: [pick('Garden Spot', { features: ['patio'] }), pick('Indoors'), pick('Cheap Eats', { award: 'Bib Gourmand' })] });
+  expect(screen.queryByRole('togglebutton', { name: 'Brunch' })).toBeNull();
+  fireEvent.press(screen.getByRole('togglebutton', { name: 'Patio' }));
+  expect(screen.getByText('Garden Spot')).toBeTruthy();
+  expect(screen.queryByText('Indoors')).toBeNull();
+  fireEvent.press(screen.getByRole('togglebutton', { name: 'Good value' }));
+  expect(screen.getByText('Cheap Eats')).toBeTruthy();
+  expect(screen.queryByText('Garden Spot')).toBeNull();
+  fireEvent.press(screen.getByRole('togglebutton', { name: 'Good value' }));
+  expect(screen.getByText('Indoors')).toBeTruthy();
+});
+
+it('says when it is patio weather', () => {
+  page({ picks: [pick('Garden Spot', { features: ['patio'] })] }, off, 72);
+  expect(screen.getByText('Patio · 72°')).toBeTruthy();
 });

@@ -9,7 +9,11 @@
    "website": "https://atlasrestaurant.com/",
    "guide": "https://guide.michelin.com/en/georgia/atlanta_2884144/restaurant/atlas",
    "lat": 33.84045,
-   "lng": -84.38367
+   "lng": -84.38367,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Bacchanalia",
@@ -20,7 +24,10 @@
    "website": "https://www.starprovisions.com/bacchanalia",
    "guide": "https://guide.michelin.com/en/georgia/atlanta_2884144/restaurant/bacchanalia-1196004",
    "lat": 33.7948,
-   "lng": -84.42739
+   "lng": -84.42739,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "Hayakawa",
@@ -32,7 +39,10 @@
    "guide": "https://guide.michelin.com/en/georgia/atlanta_2884144/restaurant/hayakawa",
    "book": "https://resy.com/cities/atlanta-ga/venues/hayakawa",
    "lat": 33.78379,
-   "lng": -84.41105
+   "lng": -84.41105,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Lazy Betty",
@@ -43,7 +53,13 @@
    "website": "https://www.lazybettyatl.com/",
    "guide": "https://guide.michelin.com/en/georgia/atlanta_2884144/restaurant/lazy-betty",
    "lat": 33.78152,
-   "lng": -84.3838
+   "lng": -84.3838,
+   "features": [
+    "tasting",
+    "counter",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Mujō",
@@ -54,7 +70,11 @@
    "website": "https://www.mujoatl.com/",
    "guide": "https://guide.michelin.com/en/georgia/atlanta_2884144/restaurant/mujo",
    "lat": 33.78583,
-   "lng": -84.41154
+   "lng": -84.41154,
+   "features": [
+    "intimate",
+    "counter"
+   ]
   },
   {
    "name": "O by Brush",
@@ -88,7 +108,10 @@
    "guide": "https://guide.michelin.com/en/georgia/atlanta_2884144/restaurant/so-fox",
    "book": "https://resy.com/cities/atlanta-ga/venues/so-fox",
    "lat": 33.78206,
-   "lng": -84.35386
+   "lng": -84.35386,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Spring",
@@ -121,7 +144,10 @@
    "website": "https://www.arepamiaatlanta.com/",
    "guide": "https://guide.michelin.com/en/georgia/avondale-estates_2884153/restaurant/arepa-mia",
    "lat": 33.77693,
-   "lng": -84.26729
+   "lng": -84.26729,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Bomb Biscuit Co.",
@@ -132,7 +158,10 @@
    "website": "https://www.bombbiscuitatl.com/",
    "guide": "https://guide.michelin.com/en/georgia/atlanta_2884144/restaurant/bomb-biscuit-co",
    "lat": 33.74609,
-   "lng": -84.37081
+   "lng": -84.37081,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "Estrellita",
@@ -143,7 +172,10 @@
    "website": "https://www.estrellitafilipino.com/",
    "guide": "https://guide.michelin.com/en/georgia/atlanta_2884144/restaurant/estrellita",
    "lat": 33.74554,
-   "lng": -84.36853
+   "lng": -84.36853,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Fishmonger",
@@ -155,7 +187,12 @@
    "guide": "https://guide.michelin.com/en/georgia/atlanta_2884144/restaurant/fishmonger",
    "book": "https://resy.com/cities/nashville-tn/venues/fishmonger-germantown",
    "lat": 33.77305,
-   "lng": -84.35256
+   "lng": -84.35256,
+   "features": [
+    "casual",
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Fred's Meat & Bread",
@@ -177,7 +214,10 @@
    "website": "https://heirloommarketbbq.com/",
    "guide": "https://guide.michelin.com/en/georgia/atlanta_2884144/restaurant/heirloom-market-bbq",
    "lat": 33.89865,
-   "lng": -84.44714
+   "lng": -84.44714,
+   "features": [
+    "lively"
+   ]
   },
   {
    "name": "Little Bear",
@@ -188,7 +228,11 @@
    "website": "https://littlebearatl.com/",
    "guide": "https://guide.michelin.com/en/georgia/atlanta_2884144/restaurant/little-bear",
    "lat": 33.73673,
-   "lng": -84.38544
+   "lng": -84.38544,
+   "features": [
+    "lively",
+    "counter"
+   ]
   },
   {
    "name": "Summerland",
@@ -200,7 +244,10 @@
    "guide": "https://guide.michelin.com/en/georgia/atlanta_2884144/restaurant/summerland",
    "book": "https://resy.com/cities/atlanta-ga/venues/summerland",
    "lat": 33.81035,
-   "lng": -84.43388
+   "lng": -84.43388,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "The Busy Bee",
@@ -211,7 +258,10 @@
    "website": "https://www.thebusybee.com",
    "guide": "https://guide.michelin.com/en/georgia/atlanta_2884144/restaurant/the-busy-bee",
    "lat": 33.75466,
-   "lng": -84.41409
+   "lng": -84.41409,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Tipsy Thaiger",
@@ -223,7 +273,10 @@
    "guide": "https://guide.michelin.com/en/georgia/roswell_2884202/restaurant/tipsy-thaiger",
    "book": "https://resy.com/cities/roswell-ga/venues/tipsy-thaiger&quot;,",
    "lat": 34.01522,
-   "lng": -84.36256
+   "lng": -84.36256,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Whoopsie's",
@@ -248,7 +301,12 @@
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/barley-swine",
    "book": "https://www.exploretock.com/barleyswine",
    "lat": 30.34151,
-   "lng": -97.7387
+   "lng": -97.7387,
+   "features": [
+    "tasting",
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Craft Omakase",
@@ -260,7 +318,10 @@
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/craft-omakase",
    "book": "https://www.exploretock.com/craft-omakase-austin",
    "lat": 30.31255,
-   "lng": -97.7387
+   "lng": -97.7387,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Fabrik",
@@ -271,7 +332,10 @@
    "website": "https://www.fabrikatx.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/fabrik",
    "lat": 30.29664,
-   "lng": -97.7677
+   "lng": -97.7677,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "Hestia",
@@ -283,7 +347,12 @@
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/hestia",
    "book": "https://www.opentable.com/r/hestia-reservations-austin-2",
    "lat": 30.26692,
-   "lng": -97.74997
+   "lng": -97.74997,
+   "features": [
+    "tasting",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "InterStellar BBQ",
@@ -294,7 +363,10 @@
    "website": "https://www.theinterstellarbbq.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/interstellar-bbq",
    "lat": 30.46205,
-   "lng": -97.81555
+   "lng": -97.81555,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Kappo Kappo",
@@ -305,7 +377,11 @@
    "website": "https://www.kappokappo.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/kappo-kappo",
    "lat": 30.2661,
-   "lng": -97.75004
+   "lng": -97.75004,
+   "features": [
+    "lively",
+    "counter"
+   ]
   },
   {
    "name": "LeRoy and Lewis Barbecue",
@@ -316,7 +392,10 @@
    "website": "https://leroyandlewisbbq.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/leroy-and-lewis-barbecue",
    "lat": 30.2105,
-   "lng": -97.78725
+   "lng": -97.78725,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Briscuits",
@@ -327,7 +406,10 @@
    "website": "https://briscuits.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/briscuits",
    "lat": 30.2315,
-   "lng": -97.78774
+   "lng": -97.78774,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Cuantos Tacos",
@@ -338,7 +420,10 @@
    "website": "https://www.cuantostacosaustin.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/cuantos-tacos",
    "lat": 30.27288,
-   "lng": -97.72837
+   "lng": -97.72837,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Dai Due",
@@ -349,7 +434,10 @@
    "website": "https://www.daidue.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/dai-due",
    "lat": 30.28475,
-   "lng": -97.71671
+   "lng": -97.71671,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Distant Relatives",
@@ -360,7 +448,10 @@
    "website": "https://www.distantrelativesatx.com.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/distant-relatives",
    "lat": 30.2087,
-   "lng": -97.72983
+   "lng": -97.72983,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Emmer & Rye",
@@ -371,7 +462,10 @@
    "website": "https://emmerandrye.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/emmer-rye",
    "lat": 30.25646,
-   "lng": -97.73982
+   "lng": -97.73982,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Franklin Barbecue",
@@ -382,7 +476,10 @@
    "website": "https://franklinbbq.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/franklin-barbecue",
    "lat": 30.27003,
-   "lng": -97.7315
+   "lng": -97.7315,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Kemuri Tatsu-ya",
@@ -394,7 +491,11 @@
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/kemuri-tatsu-ya",
    "book": "https://www.opentable.com/r/kemuri-tatsu-ya-reservations-austin",
    "lat": 30.25405,
-   "lng": -97.71309
+   "lng": -97.71309,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "KG BBQ",
@@ -405,7 +506,10 @@
    "website": "https://www.kgbbq.com",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/kg-bbq",
    "lat": 30.28644,
-   "lng": -97.70531
+   "lng": -97.70531,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "La Santa Barbacha",
@@ -416,7 +520,10 @@
    "website": "https://www.lasantabarbacha.com",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/la-santa-barbacha",
    "lat": 30.2859,
-   "lng": -97.71177
+   "lng": -97.71177,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Mercado Sin Nombre",
@@ -427,7 +534,10 @@
    "website": "https://mercadosinnombre.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/mercado-sin-nombre",
    "lat": 30.25608,
-   "lng": -97.71166
+   "lng": -97.71166,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Micklethwait Craft Meats",
@@ -449,7 +559,11 @@
    "website": "https://www.nixtataqueria.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/nixta-taqueria",
    "lat": 30.27493,
-   "lng": -97.71311
+   "lng": -97.71311,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Odd Duck",
@@ -461,7 +575,10 @@
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/odd-duck",
    "book": "https://resy.com/cities/austin-tx/venues/odd-duck",
    "lat": 30.25501,
-   "lng": -97.76221
+   "lng": -97.76221,
+   "features": [
+    "lively"
+   ]
   },
   {
    "name": "Parish Barbecue",
@@ -472,7 +589,10 @@
    "website": "https://parishbarbecue.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/parish-barbecue",
    "lat": 30.34442,
-   "lng": -97.64714
+   "lng": -97.64714,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Veracruz Fonda & Bar",
@@ -483,7 +603,10 @@
    "website": "https://veracruzfonda.com/",
    "guide": "https://guide.michelin.com/en/texas/austin_2958315/restaurant/veracruz-fonda-bar",
    "lat": 30.29822,
-   "lng": -97.70522
+   "lng": -97.70522,
+   "features": [
+    "patio"
+   ]
   }
  ],
  "bay-area": [
@@ -497,7 +620,10 @@
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/atelier-crenn",
    "book": "https://www.opentable.com/r/atelier-crenn",
    "lat": 37.79835,
-   "lng": -122.43586
+   "lng": -122.43586,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Benu",
@@ -520,7 +646,11 @@
    "website": "https://www.californiossf.com",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/californios",
    "lat": 37.77124,
-   "lng": -122.41314
+   "lng": -122.41314,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Enclos",
@@ -532,7 +662,11 @@
    "guide": "https://guide.michelin.com/en/california/sonoma/restaurant/enclos",
    "book": "https://www.exploretock.com/enclos",
    "lat": 38.29159,
-   "lng": -122.45584
+   "lng": -122.45584,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Quince",
@@ -544,7 +678,10 @@
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/quince",
    "book": "https://www.sevenrooms.com/explore/quince/reservations/create/search/",
    "lat": 37.79751,
-   "lng": -122.40326
+   "lng": -122.40326,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Acquerello",
@@ -555,7 +692,10 @@
    "website": "https://www.acquerellosf.com",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/acquerello",
    "lat": 37.79167,
-   "lng": -122.42131
+   "lng": -122.42131,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Birdsong",
@@ -567,7 +707,11 @@
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/birdsong",
    "book": "https://www.opentable.com/r/birdsong-reservations-san-francisco",
    "lat": 37.77951,
-   "lng": -122.41033
+   "lng": -122.41033,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Commis",
@@ -578,7 +722,11 @@
    "website": "https://www.commisrestaurant.com/",
    "guide": "https://guide.michelin.com/en/california/oakland/restaurant/commis",
    "lat": 37.82468,
-   "lng": -122.25485
+   "lng": -122.25485,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Kiln",
@@ -590,7 +738,11 @@
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/kiln-1210355",
    "book": "https://www.exploretock.com/kiln",
    "lat": 37.7762,
-   "lng": -122.42029
+   "lng": -122.42029,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Lazy Bear",
@@ -601,7 +753,12 @@
    "website": "https://www.lazybearsf.com",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/lazy-bear",
    "lat": 37.76024,
-   "lng": -122.41967
+   "lng": -122.41967,
+   "features": [
+    "tasting",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Saison",
@@ -612,7 +769,10 @@
    "website": "https://www.saisonsf.com/",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/saison",
    "lat": 37.77969,
-   "lng": -122.39222
+   "lng": -122.39222,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Sons & Daughters",
@@ -635,7 +795,11 @@
    "website": "https://www.7adamsrestaurant.com/",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/7-adams",
    "lat": 37.78614,
-   "lng": -122.43263
+   "lng": -122.43263,
+   "features": [
+    "intimate",
+    "tasting"
+   ]
   },
   {
    "name": "Angler SF",
@@ -647,7 +811,11 @@
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/angler-sf",
    "book": "https://www.opentable.com/r/angler-san-francisco",
    "lat": 37.79317,
-   "lng": -122.39213
+   "lng": -122.39213,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Hilda and Jesse",
@@ -658,7 +826,10 @@
    "website": "https://www.hildaandjessesf.com",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/hilda-and-jesse",
    "lat": 37.80009,
-   "lng": -122.41101
+   "lng": -122.41101,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "Kin Khao",
@@ -681,7 +852,10 @@
    "website": "https://www.madcapmarin.com/",
    "guide": "https://guide.michelin.com/en/california/san-anselmo/restaurant/madcap",
    "lat": 37.97471,
-   "lng": -122.56168
+   "lng": -122.56168,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Mister Jiu’s",
@@ -692,7 +866,10 @@
    "website": "https://misterjius.com/",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/mister-jiu%E2%80%99s",
    "lat": 37.79371,
-   "lng": -122.40665
+   "lng": -122.40665,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Nari",
@@ -703,7 +880,11 @@
    "website": "https://www.narisf.com/",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/nari",
    "lat": 37.78554,
-   "lng": -122.42883
+   "lng": -122.42883,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Niku Steakhouse",
@@ -715,7 +896,11 @@
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/niku-steakhouse",
    "book": "https://www.opentable.com/r/niku-steakhouse-reservations-san-francisco",
    "lat": 37.76975,
-   "lng": -122.40362
+   "lng": -122.40362,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Nisei",
@@ -727,7 +912,11 @@
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/nisei",
    "book": "https://www.opentable.com/r/nisei-san-francisco",
    "lat": 37.79816,
-   "lng": -122.42208
+   "lng": -122.42208,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Protégé",
@@ -738,7 +927,12 @@
    "website": "https://www.protegepaloalto.com/",
    "guide": "https://guide.michelin.com/en/california/palo-alto/restaurant/protege",
    "lat": 37.42785,
-   "lng": -122.14362
+   "lng": -122.14362,
+   "features": [
+    "tasting",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Restaurant Naides",
@@ -750,7 +944,10 @@
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/naides",
    "book": "https://www.exploretock.com/restaurant-naides-san-francisco",
    "lat": 37.79025,
-   "lng": -122.40915
+   "lng": -122.40915,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "San Ho Won",
@@ -772,7 +969,10 @@
    "website": "https://www.selbysrestaurant.com/",
    "guide": "https://guide.michelin.com/en/california/atherton/restaurant/selby-s",
    "lat": 37.46856,
-   "lng": -122.21046
+   "lng": -122.21046,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Sorrel",
@@ -784,7 +984,10 @@
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/sorrel",
    "book": "https://www.sevenrooms.com/explore/sorrelrestaurantsanfrancisco/reservations/create/search/",
    "lat": 37.78833,
-   "lng": -122.44614
+   "lng": -122.44614,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Ssal",
@@ -796,7 +999,11 @@
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/ssal",
    "book": "https://www.sevenrooms.com/explore/ssal/reservations/create/search/",
    "lat": 37.79726,
-   "lng": -122.42197
+   "lng": -122.42197,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "State Bird Provisions",
@@ -807,7 +1014,11 @@
    "website": "https://www.statebirdsf.com/",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/state-bird-provisions",
    "lat": 37.78374,
-   "lng": -122.43283
+   "lng": -122.43283,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Sun Moon Studio",
@@ -818,7 +1029,10 @@
    "website": "https://www.sunmoonstudio.com/",
    "guide": "https://guide.michelin.com/en/california/oakland/restaurant/sun-moon-studio",
    "lat": 37.81439,
-   "lng": -122.2867
+   "lng": -122.2867,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "The Progress",
@@ -829,7 +1043,10 @@
    "website": "https://theprogress-sf.com/",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/the-progress",
    "lat": 37.78371,
-   "lng": -122.43282
+   "lng": -122.43282,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "The Village Pub",
@@ -840,7 +1057,12 @@
    "website": "https://www.thevillagepub.net/",
    "guide": "https://guide.michelin.com/en/california/woodside/restaurant/the-village-pub",
    "lat": 37.42897,
-   "lng": -122.25178
+   "lng": -122.25178,
+   "features": [
+    "brunch",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Wakuriya",
@@ -851,7 +1073,10 @@
    "website": "https://www.wakuriya.com/",
    "guide": "https://guide.michelin.com/en/california/san-mateo/restaurant/wakuriya",
    "lat": 37.52114,
-   "lng": -122.3366
+   "lng": -122.3366,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Wolfsbane",
@@ -862,7 +1087,11 @@
    "website": "https://wolfsbanesf.com/",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/wolfsbane",
    "lat": 37.75802,
-   "lng": -122.38814
+   "lng": -122.38814,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "A16",
@@ -874,7 +1103,11 @@
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/a16",
    "book": "https://www.opentable.com/r/a16-san-francisco",
    "lat": 37.79996,
-   "lng": -122.44216
+   "lng": -122.44216,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Anchor Oyster Bar",
@@ -919,7 +1152,10 @@
    "website": "https://www.comalberkeley.com/",
    "guide": "https://guide.michelin.com/en/california/berkeley/restaurant/comal",
    "lat": 37.87165,
-   "lng": -122.26835
+   "lng": -122.26835,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Dumpling Home",
@@ -930,7 +1166,10 @@
    "website": "https://www.dumplinghome.com/",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/dumpling-home",
    "lat": 37.77593,
-   "lng": -122.42271
+   "lng": -122.42271,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "El Molino Central",
@@ -941,7 +1180,10 @@
    "website": "https://www.elmolinocentral.com/",
    "guide": "https://guide.michelin.com/en/california/sonoma/restaurant/el-molino-central",
    "lat": 38.31502,
-   "lng": -122.48196
+   "lng": -122.48196,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Eylan",
@@ -963,7 +1205,11 @@
    "website": "https://www.fobkitchen.com/",
    "guide": "https://guide.michelin.com/en/california/oakland/restaurant/fob-kitchen",
    "lat": 37.83775,
-   "lng": -122.26289
+   "lng": -122.26289,
+   "features": [
+    "casual",
+    "brunch"
+   ]
   },
   {
    "name": "Good Good Culture Club",
@@ -997,7 +1243,10 @@
    "guide": "https://guide.michelin.com/en/california/san-anselmo/restaurant/insalata-s",
    "book": "https://www.opentable.com/r/insalatas-reservations-san-anselmo",
    "lat": 37.97308,
-   "lng": -122.56138
+   "lng": -122.56138,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "Ippuku",
@@ -1020,7 +1269,12 @@
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/izakaya-rintaro",
    "book": "https://resy.com/cities/san-francisco-ca/venues/izakaya-rintaro",
    "lat": 37.76858,
-   "lng": -122.41512
+   "lng": -122.41512,
+   "features": [
+    "intimate",
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Jo's Modern Thai",
@@ -1054,7 +1308,11 @@
    "website": "https://www.kitchenistanbulsf.com/",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/kitchen-istanbul",
    "lat": 37.78276,
-   "lng": -122.46311
+   "lng": -122.46311,
+   "features": [
+    "lively",
+    "wine"
+   ]
   },
   {
    "name": "Los Carnalitos",
@@ -1076,7 +1334,10 @@
    "website": "https://mama-oakland.com/",
    "guide": "https://guide.michelin.com/en/california/oakland/restaurant/mama-oakland",
    "lat": 37.809,
-   "lng": -122.2543
+   "lng": -122.2543,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "New Dumpling",
@@ -1110,7 +1371,12 @@
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/outerlands",
    "book": "https://www.sevenrooms.com/explore/outerlands/reservations/create/search",
    "lat": 37.76044,
-   "lng": -122.50501
+   "lng": -122.50501,
+   "features": [
+    "brunch",
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Pausa",
@@ -1121,7 +1387,10 @@
    "website": "https://www.pausasanmateo.com/",
    "guide": "https://guide.michelin.com/en/california/san-mateo/restaurant/pausa",
    "lat": 37.56459,
-   "lng": -122.322
+   "lng": -122.322,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Playa",
@@ -1132,7 +1401,11 @@
    "website": "https://www.playamv.com",
    "guide": "https://guide.michelin.com/en/california/mill-valley/restaurant/playa",
    "lat": 37.90659,
-   "lng": -122.54743
+   "lng": -122.54743,
+   "features": [
+    "lively",
+    "patio"
+   ]
   },
   {
    "name": "Snail Bar",
@@ -1143,7 +1416,10 @@
    "website": "https://snailbaroakland.com/",
    "guide": "https://guide.michelin.com/en/california/oakland/restaurant/snail-bar",
    "lat": 37.83675,
-   "lng": -122.26419
+   "lng": -122.26419,
+   "features": [
+    "lively"
+   ]
   },
   {
    "name": "Soba Ichi",
@@ -1154,7 +1430,10 @@
    "website": "https://sobaichioakland.com/",
    "guide": "https://guide.michelin.com/en/california/oakland/restaurant/soba-ichi",
    "lat": 37.81691,
-   "lng": -122.28472
+   "lng": -122.28472,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Spinning Bones",
@@ -1165,7 +1444,11 @@
    "website": "https://www.spinningbones.com/",
    "guide": "https://guide.michelin.com/en/california/alameda/restaurant/spinning-bones",
    "lat": 37.7612,
-   "lng": -122.24561
+   "lng": -122.24561,
+   "features": [
+    "casual",
+    "patio"
+   ]
   },
   {
    "name": "Stockhome",
@@ -1176,7 +1459,11 @@
    "website": "https://www.stockhomepetaluma.com",
    "guide": "https://guide.michelin.com/en/california/petaluma/restaurant/stockhome",
    "lat": 38.23336,
-   "lng": -122.64272
+   "lng": -122.64272,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Tacos Oscar",
@@ -1187,7 +1474,10 @@
    "website": "https://www.tacososcar.com/",
    "guide": "https://guide.michelin.com/en/california/oakland/restaurant/tacos-oscar",
    "lat": 37.82864,
-   "lng": -122.26024
+   "lng": -122.26024,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Teni East Kitchen",
@@ -1209,7 +1499,10 @@
    "website": "https://tophatterskitchen.com/",
    "guide": "https://guide.michelin.com/en/california/san-leandro/restaurant/top-hatters-kitchen",
    "lat": 37.73734,
-   "lng": -122.14177
+   "lng": -122.14177,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Trestle",
@@ -1220,7 +1513,10 @@
    "website": "https://www.trestlesf.com/",
    "guide": "https://guide.michelin.com/en/california/san-francisco/restaurant/trestle",
    "lat": 37.7963,
-   "lng": -122.40457
+   "lng": -122.40457,
+   "features": [
+    "lively"
+   ]
   },
   {
    "name": "Valley",
@@ -1232,7 +1528,12 @@
    "guide": "https://guide.michelin.com/en/california/sonoma/restaurant/valley",
    "book": "https://www.exploretock.com/valleybarandbottle",
    "lat": 38.29227,
-   "lng": -122.45883
+   "lng": -122.45883,
+   "features": [
+    "brunch",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Village Sake",
@@ -1243,7 +1544,10 @@
    "website": "https://www.villagesake.com",
    "guide": "https://guide.michelin.com/en/california/fairfax/restaurant/village-sake",
    "lat": 37.98661,
-   "lng": -122.58903
+   "lng": -122.58903,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Z & Y",
@@ -1267,7 +1571,10 @@
    "website": "https://311boston.com/",
    "guide": "https://guide.michelin.com/en/massachusetts/boston_2914838/restaurant/311-omakase",
    "lat": 42.34305,
-   "lng": -71.07366
+   "lng": -71.07366,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Bar Volpe",
@@ -1290,7 +1597,10 @@
    "guide": "https://guide.michelin.com/en/massachusetts/boston_2914838/restaurant/fox-the-knife",
    "book": "https://www.opentable.com/r/fox-and-the-knife-reservations-south-boston",
    "lat": 42.34262,
-   "lng": -71.05663
+   "lng": -71.05663,
+   "features": [
+    "lively"
+   ]
   },
   {
    "name": "Jahunger",
@@ -1351,7 +1661,12 @@
    "guide": "https://guide.michelin.com/en/north-carolina/charlotte_2987283/restaurant/counter",
    "book": "https://www.exploretock.com/counterclt",
    "lat": 35.22736,
-   "lng": -80.87394
+   "lng": -80.87394,
+   "features": [
+    "tasting",
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Lang Van",
@@ -1361,7 +1676,10 @@
    "address": "3019 Shamrock Dr., Charlotte, NC",
    "guide": "https://guide.michelin.com/en/north-carolina/charlotte_2987283/restaurant/lang-van",
    "lat": 35.2367,
-   "lng": -80.77452
+   "lng": -80.77452,
+   "features": [
+    "cash"
+   ]
   },
   {
    "name": "The Story of \"Mi Cariño\"",
@@ -1386,7 +1704,12 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/smyth",
    "book": "https://www.exploretock.com/smyth",
    "lat": 41.88505,
-   "lng": -87.66063
+   "lng": -87.66063,
+   "features": [
+    "elegant",
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Alinea",
@@ -1398,7 +1721,11 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/alinea",
    "book": "https://www.opentable.com/r/alinea&amp;utm_source=squarespace&amp;utm_medium=headerbutton&amp;utm_campaign=booknow&quot;,",
    "lat": 41.91327,
-   "lng": -87.64817
+   "lng": -87.64817,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Ever",
@@ -1410,7 +1737,10 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/ever",
    "book": "https://www.opentable.com/r/ever-chicago",
    "lat": 41.88684,
-   "lng": -87.66043
+   "lng": -87.66043,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Kasama",
@@ -1433,7 +1763,11 @@
    "website": "https://www.oriolechicago.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/oriole",
    "lat": 41.88621,
-   "lng": -87.6453
+   "lng": -87.6453,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Boka",
@@ -1444,7 +1778,12 @@
    "website": "https://www.bokachicago.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/boka",
    "lat": 41.9136,
-   "lng": -87.64824
+   "lng": -87.64824,
+   "features": [
+    "casual",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Cariño",
@@ -1456,7 +1795,11 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/carino",
    "book": "https://www.opentable.com/r/carino-chicago-2",
    "lat": 41.96696,
-   "lng": -87.65851
+   "lng": -87.65851,
+   "features": [
+    "tasting",
+    "counter"
+   ]
   },
   {
    "name": "EL Ideas",
@@ -1467,7 +1810,10 @@
    "website": "https://www.elideas.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/el-ideas",
    "lat": 41.86293,
-   "lng": -87.68682
+   "lng": -87.68682,
+   "features": [
+    "byob"
+   ]
   },
   {
    "name": "Elske",
@@ -1479,7 +1825,13 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/elske",
    "book": "https://www.opentable.com/r/elske-reservations-chicago",
    "lat": 41.88435,
-   "lng": -87.66086
+   "lng": -87.66086,
+   "features": [
+    "casual",
+    "tasting",
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Esmé",
@@ -1503,7 +1855,10 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/feld",
    "book": "https://www.exploretock.com/feldrestaurant",
    "lat": 41.89599,
-   "lng": -87.67757
+   "lng": -87.67757,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Galit",
@@ -1515,7 +1870,11 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/galit",
    "book": "https://resy.com/cities/chicago-il/venues/galit",
    "lat": 41.92607,
-   "lng": -87.64959
+   "lng": -87.64959,
+   "features": [
+    "lively",
+    "wine"
+   ]
   },
   {
    "name": "Indienne",
@@ -1538,7 +1897,10 @@
    "website": "https://www.makochicago.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/mako",
    "lat": 41.88577,
-   "lng": -87.6469
+   "lng": -87.6469,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Moody Tongue",
@@ -1549,7 +1911,10 @@
    "website": "https://www.moodytongue.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/moody-tongue",
    "lat": 41.84696,
-   "lng": -87.62523
+   "lng": -87.62523,
+   "features": [
+    "intimate"
+   ]
   },
   {
    "name": "Next",
@@ -1573,7 +1938,11 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/schwa",
    "book": "https://www.opentable.com/r/schwa-chicago",
    "lat": 41.90878,
-   "lng": -87.66773
+   "lng": -87.66773,
+   "features": [
+    "tasting",
+    "byob"
+   ]
   },
   {
    "name": "Sepia",
@@ -1585,7 +1954,11 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/sepia",
    "book": "https://www.opentable.com/r/sepia-chicago",
    "lat": 41.8841,
-   "lng": -87.64261
+   "lng": -87.64261,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Topolobampo",
@@ -1642,7 +2015,11 @@
    "website": "https://chefsspecialbar.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/chef%E2%80%99s-special-cocktail-bar",
    "lat": 41.92179,
-   "lng": -87.6873
+   "lng": -87.6873,
+   "features": [
+    "lively",
+    "patio"
+   ]
   },
   {
    "name": "Chilam Balam",
@@ -1653,7 +2030,13 @@
    "website": "https://www.chilambalamchicago.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/chilam-balam",
    "lat": 41.93723,
-   "lng": -87.64416
+   "lng": -87.64416,
+   "features": [
+    "cozy",
+    "byob",
+    "cash",
+    "patio"
+   ]
   },
   {
    "name": "Ciccio Mio",
@@ -1664,7 +2047,10 @@
    "website": "https://cicciomio.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/ciccio-mio",
    "lat": 41.88927,
-   "lng": -87.63533
+   "lng": -87.63533,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Daisies",
@@ -1676,7 +2062,10 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/daisies",
    "book": "https://www.exploretock.com/daisieschicago",
    "lat": 41.9242,
-   "lng": -87.69887
+   "lng": -87.69887,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "Frontera Grill",
@@ -1688,7 +2077,12 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/frontera-grill",
    "book": "https://resy.com/cities/chicago-il/venues/frontera-grill",
    "lat": 41.89059,
-   "lng": -87.63095
+   "lng": -87.63095,
+   "features": [
+    "brunch",
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Ghin Khao",
@@ -1710,7 +2104,10 @@
    "website": "https://www.giantrestaurant.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/giant",
    "lat": 41.91732,
-   "lng": -87.70744
+   "lng": -87.70744,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Gilt Bar",
@@ -1721,7 +2118,10 @@
    "website": "https://www.giltbarchicago.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/gilt-bar",
    "lat": 41.8893,
-   "lng": -87.63528
+   "lng": -87.63528,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Girl & The Goat",
@@ -1732,7 +2132,11 @@
    "website": "https://girlandthegoat.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/girl-the-goat",
    "lat": 41.88418,
-   "lng": -87.64785
+   "lng": -87.64785,
+   "features": [
+    "lively",
+    "patio"
+   ]
   },
   {
    "name": "HaiSous",
@@ -1744,7 +2148,10 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/haisous",
    "book": "https://resy.com/cities/chicago-il/venues/haisous-vietnamese-kitchen",
    "lat": 41.85795,
-   "lng": -87.65318
+   "lng": -87.65318,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "Kie-Gol-Lanee",
@@ -1756,7 +2163,12 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/kie-gol-lanee",
    "book": "https://www.opentable.com/r/kie-gol-lanee-logan-square-reservations-chicago-2",
    "lat": 41.9734,
-   "lng": -87.65504
+   "lng": -87.65504,
+   "features": [
+    "intimate",
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Lardon",
@@ -1768,7 +2180,10 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/lardon",
    "book": "https://resy.com/cities/chicago-il/venues/lardon",
    "lat": 41.92186,
-   "lng": -87.69754
+   "lng": -87.69754,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Longman & Eagle",
@@ -1780,7 +2195,12 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/longman-eagle",
    "book": "https://resy.com/cities/chicago-il/venues/longman-and-eagle/events/a-very-longman-christmas-2026-2026-12-24-6",
    "lat": 41.93017,
-   "lng": -87.7072
+   "lng": -87.7072,
+   "features": [
+    "brunch",
+    "cash",
+    "patio"
+   ]
   },
   {
    "name": "Lula Cafe",
@@ -1792,7 +2212,10 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/lula-cafe",
    "book": "https://www.opentable.com/r/lula-cafe",
    "lat": 41.92782,
-   "lng": -87.70679
+   "lng": -87.70679,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "Mi Tocaya Antojería",
@@ -1804,7 +2227,11 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/mi-tocaya",
    "book": "https://resy.com/cities/chicago-il/venues/mi-tocaya-antojeria\\",
    "lat": 41.92884,
-   "lng": -87.69766
+   "lng": -87.69766,
+   "features": [
+    "lively",
+    "patio"
+   ]
   },
   {
    "name": "Mirra",
@@ -1827,7 +2254,11 @@
    "website": "https://www.mottstreetchicago.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/mott-st",
    "lat": 41.90711,
-   "lng": -87.66747
+   "lng": -87.66747,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Munno Pizzeria & Bistro",
@@ -1838,7 +2269,11 @@
    "website": "https://www.munnochicago.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/munno-pizzeria-bistro",
    "lat": 41.96658,
-   "lng": -87.66703
+   "lng": -87.66703,
+   "features": [
+    "casual",
+    "patio"
+   ]
   },
   {
    "name": "Nadu",
@@ -1861,7 +2296,11 @@
    "website": "https://www.perillachicago.com/perilla-fare-overview/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/perilla",
    "lat": 41.88916,
-   "lng": -87.64438
+   "lng": -87.64438,
+   "features": [
+    "tasting",
+    "patio"
+   ]
   },
   {
    "name": "Pleasant House Pub",
@@ -1872,7 +2311,11 @@
    "website": "https://www.pleasanthousepub.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/pleasant-house-pub",
    "lat": 41.85357,
-   "lng": -87.64646
+   "lng": -87.64646,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Sifr",
@@ -1908,7 +2351,10 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/sol-de-mexico",
    "book": "https://www.sevenrooms.com/explore/soldemexico/reservations/create/search/",
    "lat": 41.93575,
-   "lng": -87.74698
+   "lng": -87.74698,
+   "features": [
+    "lively"
+   ]
   },
   {
    "name": "Superkhana International",
@@ -1920,7 +2366,11 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/superkhana-international",
    "book": "https://resy.com/cities/chicago-il/venues/superkhana-international/events/amrikan-book-tour-pizza-party-2024-06-26",
    "lat": 41.93201,
-   "lng": -87.70489
+   "lng": -87.70489,
+   "features": [
+    "lively",
+    "brunch"
+   ]
   },
   {
    "name": "Table, Donkey and Stick",
@@ -1932,7 +2382,11 @@
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/table-donkey-and-stick",
    "book": "https://www.opentable.com/r/table-donkey-and-stick-reservations-chicago",
    "lat": 41.91759,
-   "lng": -87.696
+   "lng": -87.696,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Taqueria Chingón",
@@ -1943,7 +2397,10 @@
    "website": "https://www.taqueriachingon.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/taqueria-chingon",
    "lat": 41.88676,
-   "lng": -87.64827
+   "lng": -87.64827,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Union",
@@ -1966,7 +2423,11 @@
    "website": "https://www.virtuerestaurant.com/",
    "guide": "https://guide.michelin.com/en/illinois/chicago/restaurant/virtue",
    "lat": 41.79963,
-   "lng": -87.58929
+   "lng": -87.58929,
+   "features": [
+    "counter",
+    "patio"
+   ]
   }
  ],
  "dallas": [
@@ -1991,7 +2452,10 @@
    "guide": "https://guide.michelin.com/en/texas/dallas_2954570/restaurant/mamani",
    "book": "https://www.opentable.com/r/mamani-dallas",
    "lat": 32.79847,
-   "lng": -96.80376
+   "lng": -96.80376,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Tatsu Dallas",
@@ -2002,7 +2466,10 @@
    "website": "https://www.tatsu-dallas.com/",
    "guide": "https://guide.michelin.com/en/texas/dallas_2954570/restaurant/tatsu-dallas",
    "lat": 32.78663,
-   "lng": -96.7773
+   "lng": -96.7773,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Cattleack Barbeque",
@@ -2013,7 +2480,10 @@
    "website": "https://www.cattleackbbq.com/",
    "guide": "https://guide.michelin.com/en/texas/dallas_2954570/restaurant/cattleack-barbeque",
    "lat": 32.9343,
-   "lng": -96.83662
+   "lng": -96.83662,
+   "features": [
+    "byob"
+   ]
   },
   {
    "name": "Gemma",
@@ -2024,7 +2494,11 @@
    "website": "https://www.gemmadallas.com/",
    "guide": "https://guide.michelin.com/en/texas/dallas_2954570/restaurant/gemma-1196492",
    "lat": 32.81352,
-   "lng": -96.77735
+   "lng": -96.77735,
+   "features": [
+    "intimate",
+    "patio"
+   ]
   },
   {
    "name": "Một Hai Ba",
@@ -2035,7 +2509,10 @@
    "website": "https://www.mothaibadallas.com/",
    "guide": "https://guide.michelin.com/en/texas/dallas_2954570/restaurant/mot-hai-ba",
    "lat": 32.81219,
-   "lng": -96.76224
+   "lng": -96.76224,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Ngon Vietnamese Kitchen",
@@ -2046,7 +2523,11 @@
    "website": "https://www.ngonvietkitchen.com/",
    "guide": "https://guide.michelin.com/en/texas/dallas_2954570/restaurant/ngon-vietnamese-kitchen",
    "lat": 32.81373,
-   "lng": -96.77026
+   "lng": -96.77026,
+   "features": [
+    "lively",
+    "patio"
+   ]
   },
   {
    "name": "nonna",
@@ -2068,7 +2549,10 @@
    "website": "https://www.residenttaqueria.com/",
    "guide": "https://guide.michelin.com/en/texas/dallas_2954570/restaurant/resident-taqueria",
    "lat": 32.87845,
-   "lng": -96.71882
+   "lng": -96.71882,
+   "features": [
+    "casual"
+   ]
   }
  ],
  "denver": [
@@ -2081,7 +2565,10 @@
    "website": "https://www.thewolfstailor.com/",
    "guide": "https://guide.michelin.com/en/colorado/denver_1261491/restaurant/the-wolf-s-tailor",
    "lat": 39.77277,
-   "lng": -105.01088
+   "lng": -105.01088,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Alma Fonda Fina",
@@ -2104,7 +2591,11 @@
    "guide": "https://guide.michelin.com/en/colorado/denver_1261491/restaurant/beckon",
    "book": "https://www.opentable.com/r/beckon-denver&quot;,",
    "lat": 39.76095,
-   "lng": -104.98242
+   "lng": -104.98242,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Brutø",
@@ -2115,7 +2606,11 @@
    "website": "https://www.brutodenver.com/",
    "guide": "https://guide.michelin.com/en/colorado/denver_1261491/restaurant/bruto",
    "lat": 39.75276,
-   "lng": -104.99698
+   "lng": -104.99698,
+   "features": [
+    "tasting",
+    "counter"
+   ]
   },
   {
    "name": "Frasca Food and Wine",
@@ -2127,7 +2622,10 @@
    "guide": "https://guide.michelin.com/en/colorado/boulder_1261512/restaurant/frasca-food-and-wine",
    "book": "https://www.opentable.com/r/frasca-food-and-wine",
    "lat": 40.01934,
-   "lng": -105.27249
+   "lng": -105.27249,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Kizaki",
@@ -2172,7 +2670,12 @@
    "website": "https://milperodenver.com/",
    "guide": "https://guide.michelin.com/en/colorado/denver_1261491/restaurant/milpero",
    "lat": 39.77235,
-   "lng": -104.98181
+   "lng": -104.98181,
+   "features": [
+    "tasting",
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Annette",
@@ -2230,7 +2733,11 @@
    "guide": "https://guide.michelin.com/en/colorado/denver_1261491/restaurant/glo-noodle-house",
    "book": "https://www.exploretock.com/glo",
    "lat": 39.76927,
-   "lng": -105.04481
+   "lng": -105.04481,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Hop Alley",
@@ -2253,7 +2760,10 @@
    "website": "https://www.ladiabladenver.com/",
    "guide": "https://guide.michelin.com/en/colorado/denver_1261491/restaurant/la-diabla-pozole-y-mezcal",
    "lat": 39.75518,
-   "lng": -104.98981
+   "lng": -104.98981,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "MAKfam",
@@ -2264,7 +2774,10 @@
    "website": "https://www.makfam.com/",
    "guide": "https://guide.michelin.com/en/colorado/denver_1261491/restaurant/makfam",
    "lat": 39.71842,
-   "lng": -104.98824
+   "lng": -104.98824,
+   "features": [
+    "cozy"
+   ]
   },
   {
    "name": "Mister Oso",
@@ -2275,7 +2788,10 @@
    "website": "https://www.misterosodenver.com",
    "guide": "https://guide.michelin.com/en/colorado/denver_1261491/restaurant/mister-oso",
    "lat": 39.76414,
-   "lng": -104.97828
+   "lng": -104.97828,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Pig and Tiger",
@@ -2299,7 +2815,10 @@
    "guide": "https://guide.michelin.com/en/colorado/denver_1261491/restaurant/rougarou",
    "book": "https://www.opentable.com/r/rougarou-reservations-denver",
    "lat": 39.75611,
-   "lng": -104.97591
+   "lng": -104.97591,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Tavernetta",
@@ -2311,7 +2830,11 @@
    "guide": "https://guide.michelin.com/en/colorado/denver_1261491/restaurant/tavernetta",
    "book": "https://www.opentable.com/r/tavernetta-denver",
    "lat": 39.75311,
-   "lng": -105.00232
+   "lng": -105.00232,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "The Ginger Pig",
@@ -2335,7 +2858,10 @@
    "website": "https://bcnhouston.com/",
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/bcn-taste-tradition",
    "lat": 29.73488,
-   "lng": -95.38993
+   "lng": -95.38993,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "CorkScrew BBQ",
@@ -2346,7 +2872,10 @@
    "website": "https://www.corkscreworders.com/",
    "guide": "https://guide.michelin.com/en/texas/spring_2986734/restaurant/corkscrew-bbq",
    "lat": 30.0807,
-   "lng": -95.42001
+   "lng": -95.42001,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Le Jardinier Houston",
@@ -2358,7 +2887,10 @@
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/le-jardinier-houston",
    "book": "https://www.sevenrooms.com/explore/lejardinierhoustonmrktingcrm/reservations/create/search",
    "lat": 29.72653,
-   "lng": -95.38988
+   "lng": -95.38988,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "March",
@@ -2369,7 +2901,11 @@
    "website": "https://www.marchrestaurant.com/",
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/march",
    "lat": 29.74321,
-   "lng": -95.40043
+   "lng": -95.40043,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Musaafer",
@@ -2393,7 +2929,11 @@
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/tatemo",
    "book": "https://www.exploretock.com/tatemo",
    "lat": 29.80686,
-   "lng": -95.46051
+   "lng": -95.46051,
+   "features": [
+    "tasting",
+    "brunch"
+   ]
   },
   {
    "name": "Annam",
@@ -2404,7 +2944,10 @@
    "website": "https://annamhouston.com",
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/annam",
    "lat": 29.75893,
-   "lng": -95.40516
+   "lng": -95.40516,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Bar Buena",
@@ -2438,7 +2981,10 @@
    "website": "https://bloodbrosbbq.com/",
    "guide": "https://guide.michelin.com/en/texas/bellaire_2959890/restaurant/blood-bros-bbq",
    "lat": 29.70546,
-   "lng": -95.47589
+   "lng": -95.47589,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Casaema",
@@ -2449,7 +2995,10 @@
    "website": "https://www.casaemahtx.com/",
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/ema-1214429",
    "lat": 29.80336,
-   "lng": -95.38778
+   "lng": -95.38778,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "ChòpnBlọk",
@@ -2472,7 +3021,10 @@
    "website": "https://www.dagamahtx.com/",
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/da-gama-canteen",
    "lat": 29.78144,
-   "lng": -95.4092
+   "lng": -95.4092,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Khói Barbecue",
@@ -2494,7 +3046,10 @@
    "website": "https://www.killensbarbecue.com/",
    "guide": "https://guide.michelin.com/en/texas/pearland_2986629/restaurant/killen-s-bbq",
    "lat": 29.56405,
-   "lng": -95.28223
+   "lng": -95.28223,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Kitchen Rumors",
@@ -2528,7 +3083,11 @@
    "website": "https://www.maximo-htx.com/",
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/maximo-1218096",
    "lat": 29.71645,
-   "lng": -95.43365
+   "lng": -95.43365,
+   "features": [
+    "tasting",
+    "patio"
+   ]
   },
   {
    "name": "Murray's Pizza & Wine",
@@ -2539,7 +3098,10 @@
    "website": "https://www.eatdrinkbemurray.com/",
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/murray-s-pizza-wine",
    "lat": 29.782,
-   "lng": -95.53033
+   "lng": -95.53033,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Nam Giao",
@@ -2560,7 +3122,10 @@
    "website": "https://www.nancyshustle.com/",
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/nancy-s-hustle",
    "lat": 29.74581,
-   "lng": -95.35211
+   "lng": -95.35211,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "nobie's",
@@ -2572,7 +3137,10 @@
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/nobie-s",
    "book": "https://www.sevenrooms.com/explore/nobies/reservations/create/search",
    "lat": 29.73527,
-   "lng": -95.40961
+   "lng": -95.40961,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Papalo Taqueria",
@@ -2594,7 +3162,10 @@
    "website": "https://www.pinkertonsbbq.com/",
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/pinkerton-s-bbq",
    "lat": 29.79863,
-   "lng": -95.38169
+   "lng": -95.38169,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Rosemeyer Bar-B-Q",
@@ -2605,7 +3176,10 @@
    "website": "https://rosemeyerbbq.square.site/",
    "guide": "https://guide.michelin.com/en/texas/spring_2986734/restaurant/rosemeyer-bar-b-q",
    "lat": 30.10453,
-   "lng": -95.39606
+   "lng": -95.39606,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Rosie Cannonball",
@@ -2616,7 +3190,10 @@
    "website": "https://www.rosiecannonball.com/",
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/rosie-cannonball",
    "lat": 29.74293,
-   "lng": -95.40045
+   "lng": -95.40045,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Street to Kitchen",
@@ -2638,7 +3215,10 @@
    "website": "https://www.tejaschocolate.com/",
    "guide": "https://guide.michelin.com/en/texas/tomball_2987082/restaurant/tejas-chocolate",
    "lat": 30.09889,
-   "lng": -95.61462
+   "lng": -95.61462,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "The Pit Room",
@@ -2649,7 +3229,10 @@
    "website": "https://thepitroombbq.com/",
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/the-pit-room",
    "lat": 29.73436,
-   "lng": -95.39388
+   "lng": -95.39388,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Theodore Rex",
@@ -2660,7 +3243,10 @@
    "website": "https://trexhouston.com/",
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/theodore-rex",
    "lat": 29.76777,
-   "lng": -95.35403
+   "lng": -95.35403,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Truth BBQ",
@@ -2671,7 +3257,10 @@
    "website": "https://www.truthbbq.com/",
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/truth-bbq",
    "lat": 29.76905,
-   "lng": -95.39732
+   "lng": -95.39732,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Xolo",
@@ -2683,7 +3272,10 @@
    "guide": "https://guide.michelin.com/en/texas/houston_2986624/restaurant/xolo",
    "book": "https://www.opentable.com/r/xolo-reservations-houston",
    "lat": 29.74431,
-   "lng": -95.38397
+   "lng": -95.38397,
+   "features": [
+    "wine"
+   ]
   }
  ],
  "las-vegas": [
@@ -2696,7 +3288,10 @@
    "website": "https://mgmgrand.mgmresorts.com/en/restaurants/joel-robuchon-french-restaurant.html",
    "guide": "https://guide.michelin.com/en/nevada/las-vegas_2935077/restaurant/restaurant-de-joel-robuchon",
    "lat": 36.102,
-   "lng": -115.16885
+   "lng": -115.16885,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "é by José Andrés",
@@ -2718,7 +3313,10 @@
    "website": "https://mgmgrand.mgmresorts.com/en/restaurants/latelier-joel-robuchon-french-restaurant.html",
    "guide": "https://guide.michelin.com/en/nevada/las-vegas_2935077/restaurant/l-atelier-de-joel-robuchon-las-vegas",
    "lat": 36.10229,
-   "lng": -115.16935
+   "lng": -115.16935,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Restaurant Guy Savoy",
@@ -2741,7 +3339,10 @@
    "website": "https://www.chinapoblano.com/",
    "guide": "https://guide.michelin.com/en/nevada/las-vegas_2935077/restaurant/china-poblano",
    "lat": 36.11,
-   "lng": -115.17539
+   "lng": -115.17539,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "Esther's Kitchen",
@@ -2776,7 +3377,10 @@
    "website": "https://providencela.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/providence",
    "lat": 34.08358,
-   "lng": -118.33018
+   "lng": -118.33018,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "Somni",
@@ -2788,7 +3392,11 @@
    "guide": "https://guide.michelin.com/en/california/west-hollywood/restaurant/somni",
    "book": "https://resy.com/cities/los-angeles-ca/venues/somni-ca",
    "lat": 34.08226,
-   "lng": -118.38859
+   "lng": -118.38859,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Hayato",
@@ -2799,7 +3407,10 @@
    "website": "https://hayatorestaurant.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/hayato",
    "lat": 34.03381,
-   "lng": -118.24188
+   "lng": -118.24188,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Kato",
@@ -2810,7 +3421,11 @@
    "website": "https://www.katorestaurant.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/kato",
    "lat": 34.03193,
-   "lng": -118.23833
+   "lng": -118.23833,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Mélisse",
@@ -2821,7 +3436,10 @@
    "website": "https://www.citrinandmelisse.com/",
    "guide": "https://guide.michelin.com/en/california/santa-monica/restaurant/melisse",
    "lat": 34.02454,
-   "lng": -118.49158
+   "lng": -118.49158,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Vespertine",
@@ -2833,7 +3451,10 @@
    "guide": "https://guide.michelin.com/en/california/culver-city/restaurant/vespertine",
    "book": "https://www.opentable.com/r/vespertine-culver-city",
    "lat": 34.0242,
-   "lng": -118.38166
+   "lng": -118.38166,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "Citrin",
@@ -2845,7 +3466,11 @@
    "guide": "https://guide.michelin.com/en/california/santa-monica/restaurant/citrin",
    "book": "https://www.opentable.com/r/citrin-reservations-santa-monica",
    "lat": 34.02445,
-   "lng": -118.49144
+   "lng": -118.49144,
+   "features": [
+    "tasting",
+    "patio"
+   ]
   },
   {
    "name": "Corridor 109",
@@ -2857,7 +3482,12 @@
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/corridor-109",
    "book": "https://www.exploretock.com/corridor109",
    "lat": 34.08293,
-   "lng": -118.30929
+   "lng": -118.30929,
+   "features": [
+    "intimate",
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Heritage",
@@ -2869,7 +3499,10 @@
    "guide": "https://guide.michelin.com/en/california/long-beach/restaurant/heritage-1196790",
    "book": "https://www.opentable.com/r/heritage-reservations-long-beach",
    "lat": 33.77529,
-   "lng": -118.16678
+   "lng": -118.16678,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Holbox",
@@ -2881,7 +3514,11 @@
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/holbox",
    "book": "https://resy.com/cities/los-angeles-ca/venues/holbox",
    "lat": 34.01738,
-   "lng": -118.27802
+   "lng": -118.27802,
+   "features": [
+    "tasting",
+    "counter"
+   ]
   },
   {
    "name": "Kali",
@@ -2903,7 +3540,10 @@
    "website": "https://kojima-2130.square.site/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/kojima-1248017",
    "lat": 34.03918,
-   "lng": -118.44188
+   "lng": -118.44188,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Lielle",
@@ -2914,7 +3554,11 @@
    "website": "https://www.lielle.la/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/lielle",
    "lat": 34.05526,
-   "lng": -118.39762
+   "lng": -118.39762,
+   "features": [
+    "intimate",
+    "tasting"
+   ]
   },
   {
    "name": "Meteora",
@@ -2938,7 +3582,11 @@
    "guide": "https://guide.michelin.com/en/california/beverly-hills/restaurant/miura-1246958",
    "book": "https://www.exploretock.com/miura",
    "lat": 34.06743,
-   "lng": -118.40057
+   "lng": -118.40057,
+   "features": [
+    "intimate",
+    "counter"
+   ]
   },
   {
    "name": "Mori Nozomi",
@@ -2950,7 +3598,10 @@
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/mori-nozomi",
    "book": "https://www.sevenrooms.com/reservations/morinozomi",
    "lat": 34.0337,
-   "lng": -118.4418
+   "lng": -118.4418,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "n/naka",
@@ -2962,7 +3613,10 @@
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/n-naka",
    "book": "https://www.exploretock.com/n-naka",
    "lat": 34.02526,
-   "lng": -118.41206
+   "lng": -118.41206,
+   "features": [
+    "intimate"
+   ]
   },
   {
    "name": "Nozawa Bar",
@@ -2973,7 +3627,10 @@
    "website": "https://www.nozawabar.com",
    "guide": "https://guide.michelin.com/en/california/beverly-hills/restaurant/nozawa-bar",
    "lat": 34.06833,
-   "lng": -118.3984
+   "lng": -118.3984,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Orsa & Winston",
@@ -2985,7 +3642,11 @@
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/orsa-winston",
    "book": "https://www.opentable.com/r/orsa-and-winston-reservations-los-angeles",
    "lat": 34.04847,
-   "lng": -118.24795
+   "lng": -118.24795,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Osteria Mozza",
@@ -2996,7 +3657,10 @@
    "website": "https://www.osteriamozza.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/osteria-mozza",
    "lat": 34.08342,
-   "lng": -118.33869
+   "lng": -118.33869,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Pasta|Bar",
@@ -3007,7 +3671,12 @@
    "website": "https://www.pastabarencino.com",
    "guide": "https://guide.michelin.com/en/california/encino/restaurant/pasta-bar",
    "lat": 34.15672,
-   "lng": -118.48386
+   "lng": -118.48386,
+   "features": [
+    "tasting",
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Restaurant Ki",
@@ -3018,7 +3687,11 @@
    "website": "https://restaurantki.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/restaurant-ki",
    "lat": 34.05017,
-   "lng": -118.24117
+   "lng": -118.24117,
+   "features": [
+    "tasting",
+    "counter"
+   ]
   },
   {
    "name": "Seline",
@@ -3030,7 +3703,11 @@
    "guide": "https://guide.michelin.com/en/california/santa-monica/restaurant/seline",
    "book": "https://www.sevenrooms.com/explore/seline/reservations/create/search/&quot;,",
    "lat": 33.99765,
-   "lng": -118.47935
+   "lng": -118.47935,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Shin Sushi",
@@ -3040,7 +3717,10 @@
    "address": "16573 Ventura Blvd., Ste. 14, Encino, CA",
    "guide": "https://guide.michelin.com/en/california/encino/restaurant/shin-sushi",
    "lat": 34.15876,
-   "lng": -118.4944
+   "lng": -118.4944,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Sushi Inaba",
@@ -3052,7 +3732,10 @@
    "guide": "https://guide.michelin.com/en/california/torrance/restaurant/sushi-i-naba",
    "book": "https://www.exploretock.com/sushi-inaba",
    "lat": 33.84036,
-   "lng": -118.35364
+   "lng": -118.35364,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Sushi Kaneyoshi",
@@ -3064,7 +3747,11 @@
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/sushi-kaneyoshi",
    "book": "https://www.sevenrooms.com/explore/sushikaneyoshi/reservations/create/search/",
    "lat": 34.05007,
-   "lng": -118.24136
+   "lng": -118.24136,
+   "features": [
+    "intimate",
+    "counter"
+   ]
   },
   {
    "name": "Adana Restaurant",
@@ -3086,7 +3773,11 @@
    "website": "https://amorytacos.com/",
    "guide": "https://guide.michelin.com/en/california/cerritos/restaurant/amor-y-tacos",
    "lat": 33.86029,
-   "lng": -118.04714
+   "lng": -118.04714,
+   "features": [
+    "lively",
+    "brunch"
+   ]
   },
   {
    "name": "Carnes Asadas Pancho Lopez",
@@ -3119,7 +3810,10 @@
    "website": "https://www.chifa-la.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/chifa",
    "lat": 34.12365,
-   "lng": -118.22127
+   "lng": -118.22127,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Cobi's",
@@ -3130,7 +3824,12 @@
    "website": "https://www.cobis.la/",
    "guide": "https://guide.michelin.com/en/california/santa-monica/restaurant/cobi-s",
    "lat": 34.00628,
-   "lng": -118.48814
+   "lng": -118.48814,
+   "features": [
+    "lively",
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Colapasta",
@@ -3141,7 +3840,10 @@
    "website": "https://www.colapasta.com/",
    "guide": "https://guide.michelin.com/en/california/santa-monica/restaurant/colapasta",
    "lat": 34.01903,
-   "lng": -118.49628
+   "lng": -118.49628,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Dai Ho",
@@ -3151,7 +3853,10 @@
    "address": "9148 Las Tunas Dr., Temple City, CA",
    "guide": "https://guide.michelin.com/en/california/temple-city/restaurant/dai-ho",
    "lat": 34.10542,
-   "lng": -118.06928
+   "lng": -118.06928,
+   "features": [
+    "cash"
+   ]
   },
   {
    "name": "Dha Rae Oak",
@@ -3161,7 +3866,10 @@
    "address": "1106 S. Western Ave., Los Angeles, CA",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/dha-rae-oak",
    "lat": 34.05054,
-   "lng": -118.309
+   "lng": -118.309,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Eat Joy Food",
@@ -3172,7 +3880,10 @@
    "website": "https://www.eatjoyfood.com/",
    "guide": "https://guide.michelin.com/en/california/rowland-heights_2880170/restaurant/eat-joy-food",
    "lat": 33.99275,
-   "lng": -117.8907
+   "lng": -117.8907,
+   "features": [
+    "elegant"
+   ]
   },
   {
    "name": "Grá",
@@ -3194,7 +3905,10 @@
    "website": "https://www.ipoh-kopitiam.com/",
    "guide": "https://guide.michelin.com/en/california/alhambra/restaurant/ipoh-kopitiam",
    "lat": 34.07801,
-   "lng": -118.1231
+   "lng": -118.1231,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Jon & Vinny’s",
@@ -3218,7 +3932,10 @@
    "guide": "https://guide.michelin.com/en/california/us-fullerton/restaurant/khan-saab-desi-craft-kitchen",
    "book": "https://www.opentable.com/r/khan-saab-desi-craft-kitchen-fullerton",
    "lat": 33.87008,
-   "lng": -117.9192
+   "lng": -117.9192,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Kismet",
@@ -3229,7 +3946,10 @@
    "website": "https://kismetla.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/kismet",
    "lat": 34.1003,
-   "lng": -118.2907
+   "lng": -118.2907,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "Komal",
@@ -3250,7 +3970,10 @@
    "address": "1025 S. Fairfax Ave., Los Angeles, CA",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/lalibela",
    "lat": 34.05736,
-   "lng": -118.36438
+   "lng": -118.36438,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Langer's Delicatessen",
@@ -3261,7 +3984,10 @@
    "website": "https://www.langersdeli.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/langer-s",
    "lat": 34.05622,
-   "lng": -118.27692
+   "lng": -118.27692,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "LaoXi Noodle House",
@@ -3283,7 +4009,10 @@
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/lapaba",
    "book": "https://www.sevenrooms.com/explore/lapaba/reservations/create/search/",
    "lat": 34.06364,
-   "lng": -118.30896
+   "lng": -118.30896,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Little Fish",
@@ -3316,7 +4045,10 @@
    "website": "https://liuscafe.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/liu-s-cafe",
    "lat": 34.06359,
-   "lng": -118.30858
+   "lng": -118.30858,
+   "features": [
+    "casual"
+   ]
   },
   {
    "name": "Longo Seafood",
@@ -3327,7 +4059,10 @@
    "website": "https://longo-seafood-restaurant.bartgrocerybbq.com/",
    "guide": "https://guide.michelin.com/en/california/rosemead/restaurant/longo-seafood",
    "lat": 34.0625,
-   "lng": -118.10473
+   "lng": -118.10473,
+   "features": [
+    "cash"
+   ]
   },
   {
    "name": "Lugya'h",
@@ -3349,7 +4084,10 @@
    "website": "https://lunasiadimsum.com/",
    "guide": "https://guide.michelin.com/en/california/alhambra/restaurant/lunasia-dim-sum-house",
    "lat": 34.09258,
-   "lng": -118.13225
+   "lng": -118.13225,
+   "features": [
+    "elegant"
+   ]
   },
   {
    "name": "Luscious Dumplings",
@@ -3382,7 +4120,10 @@
    "website": "https://maccheronirepublic.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/maccheroni-republic",
    "lat": 34.05014,
-   "lng": -118.24873
+   "lng": -118.24873,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Mae Malai Thai House of Noodles",
@@ -3415,7 +4156,10 @@
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/moo-s-craft-barbecue",
    "book": "https://www.exploretock.com/mooscraftbarbecue",
    "lat": 34.07335,
-   "lng": -118.21837
+   "lng": -118.21837,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Phở 79",
@@ -3426,7 +4170,10 @@
    "website": "https://www.pho79.com/",
    "guide": "https://guide.michelin.com/en/california/westminster_2880089/restaurant/pho-79",
    "lat": 33.74333,
-   "lng": -117.97471
+   "lng": -117.97471,
+   "features": [
+    "cash"
+   ]
   },
   {
    "name": "Pine & Crane",
@@ -3437,7 +4184,10 @@
    "website": "https://www.pineandcrane.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/pine-crane",
    "lat": 34.0905,
-   "lng": -118.27722
+   "lng": -118.27722,
+   "features": [
+    "casual"
+   ]
   },
   {
    "name": "Pizzana",
@@ -3449,7 +4199,10 @@
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/pizzana",
    "book": "https://resy.com/cities/dallas-fort-worth-tx/venues/Pizzana-Dallas-Preston-Forest",
    "lat": 34.05347,
-   "lng": -118.46568
+   "lng": -118.46568,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Pizzeria Bianco Los Angeles",
@@ -3460,7 +4213,10 @@
    "website": "https://www.pizzeriabianco.com/los-angeles",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/pizzeria-bianco",
    "lat": 34.03635,
-   "lng": -118.24053
+   "lng": -118.24053,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Pizzeria Mozza",
@@ -3471,7 +4227,10 @@
    "website": "https://pizzeriamozza.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/pizzeria-mozza",
    "lat": 34.08309,
-   "lng": -118.33876
+   "lng": -118.33876,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Pollo a la Brasa",
@@ -3481,7 +4240,10 @@
    "address": "764 S. Western Ave., Los Angeles, CA",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/pollo-a-la-brasa",
    "lat": 34.058,
-   "lng": -118.30903
+   "lng": -118.30903,
+   "features": [
+    "casual"
+   ]
   },
   {
    "name": "Quarter Sheets",
@@ -3492,7 +4254,10 @@
    "website": "https://www.quartersheetspizza.com",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/quarter-sheets-pizza",
    "lat": 34.07579,
-   "lng": -118.25429
+   "lng": -118.25429,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Ramen & Tsukemen TAO",
@@ -3503,7 +4268,10 @@
    "website": "https://ramentao.biz/",
    "guide": "https://guide.michelin.com/en/california/buena-park/restaurant/ramen-tsukemen-tao",
    "lat": 33.80975,
-   "lng": -118.02794
+   "lng": -118.02794,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Rasarumah",
@@ -3525,7 +4293,10 @@
    "website": "https://rociosmexicankitchen.mymobisite.us/",
    "guide": "https://guide.michelin.com/en/california/bell-gardens/restaurant/rocio-s-mexican-kitchen",
    "lat": 33.96,
-   "lng": -118.15646
+   "lng": -118.15646,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Sichuan Impression",
@@ -3557,7 +4328,11 @@
    "website": "https://thefactorykitchen.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/the-factory-kitchen",
    "lat": 34.03912,
-   "lng": -118.23589
+   "lng": -118.23589,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Tsubaki",
@@ -3568,7 +4343,11 @@
    "website": "https://tsubakila.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/tsubaki",
    "lat": 34.07281,
-   "lng": -118.25153
+   "lng": -118.25153,
+   "features": [
+    "casual",
+    "patio"
+   ]
   },
   {
    "name": "Union",
@@ -3580,7 +4359,10 @@
    "guide": "https://guide.michelin.com/en/california/pasadena/restaurant/union",
    "book": "https://resy.com/cities/los-angeles-ca/venues/union-pasadena",
    "lat": 34.1468,
-   "lng": -118.14981
+   "lng": -118.14981,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Villa's Tacos",
@@ -3591,7 +4373,10 @@
    "website": "https://villastacos.com/",
    "guide": "https://guide.michelin.com/en/california/us-los-angeles/restaurant/villa-s-tacos",
    "lat": 34.10808,
-   "lng": -118.19686
+   "lng": -118.19686,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Vin Folk",
@@ -3628,7 +4413,10 @@
    "website": "https://hogandhominy.com/",
    "guide": "https://guide.michelin.com/en/tennessee/memphis_2788663/restaurant/hog-hominy",
    "lat": 35.11293,
-   "lng": -89.89089
+   "lng": -89.89089,
+   "features": [
+    "lively"
+   ]
   }
  ],
  "miami": [
@@ -3642,7 +4430,11 @@
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/l-atelier-de-joel-robuchon-miami",
    "book": "https://www.sevenrooms.com/explore/latelierdejoelrobuchonmrktingcrm/reservations/create/search",
    "lat": 25.81444,
-   "lng": -80.19214
+   "lng": -80.19214,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Ariete",
@@ -3654,7 +4446,11 @@
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/ariete",
    "book": "https://www.sevenrooms.com/explore/ariete/reservations/create/search/",
    "lat": 25.72509,
-   "lng": -80.24526
+   "lng": -80.24526,
+   "features": [
+    "tasting",
+    "patio"
+   ]
   },
   {
    "name": "Boia De",
@@ -3666,7 +4462,11 @@
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/boia-de",
    "book": "https://resy.com/cities/miami-fl/venues/boia-de",
    "lat": 25.82395,
-   "lng": -80.19145
+   "lng": -80.19145,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Cote Miami",
@@ -3678,7 +4478,10 @@
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/cote-miami",
    "book": "https://resy.com/cities/new-york-ny/venues/cote-550",
    "lat": 25.81291,
-   "lng": -80.19145
+   "lng": -80.19145,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Elcielo Miami",
@@ -3701,7 +4504,10 @@
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/hiden",
    "book": "https://www.exploretock.com/hiden",
    "lat": 25.80082,
-   "lng": -80.20128
+   "lng": -80.20128,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Le Jardinier Miami",
@@ -3713,7 +4519,10 @@
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/le-jardinier-miami",
    "book": "https://www.sevenrooms.com/explore/lejardiniermiamimrktingcrm/reservations/create/search/",
    "lat": 25.81436,
-   "lng": -80.19222
+   "lng": -80.19222,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Los Félix",
@@ -3725,7 +4534,12 @@
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/los-felix",
    "book": "https://www.opentable.com/r/los-felix-miami",
    "lat": 25.72768,
-   "lng": -80.24282
+   "lng": -80.24282,
+   "features": [
+    "intimate",
+    "brunch",
+    "wine"
+   ]
   },
   {
    "name": "Mutra",
@@ -3737,7 +4551,11 @@
    "guide": "https://guide.michelin.com/en/florida/north-miami_2883821/restaurant/mutra",
    "book": "https://resy.com/cities/miami-fl/venues/mutra",
    "lat": 25.88916,
-   "lng": -80.15407
+   "lng": -80.15407,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Ogawa",
@@ -3748,7 +4566,10 @@
    "website": "https://www.ogawamiami.com/",
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/ogawa-1204468",
    "lat": 25.84144,
-   "lng": -80.20065
+   "lng": -80.20065,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Shingo",
@@ -3760,7 +4581,10 @@
    "guide": "https://guide.michelin.com/en/florida/coral-gables/restaurant/shingo",
    "book": "https://www.exploretock.com/shingo-coral-gables",
    "lat": 25.753,
-   "lng": -80.2568
+   "lng": -80.2568,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Stubborn Seed",
@@ -3771,7 +4595,10 @@
    "website": "https://stubbornseed.com/",
    "guide": "https://guide.michelin.com/en/florida/miami-beach/restaurant/stubborn-seed",
    "lat": 25.77002,
-   "lng": -80.13505
+   "lng": -80.13505,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "The Surf Club Restaurant",
@@ -3783,7 +4610,11 @@
    "guide": "https://guide.michelin.com/en/florida/surfside/restaurant/the-surf-club-restaurant",
    "book": "https://resy.com/cities/surfside-fl/venues/the-surf-club-restaurant",
    "lat": 25.87833,
-   "lng": -80.12163
+   "lng": -80.12163,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Bachour",
@@ -3794,7 +4625,10 @@
    "website": "https://www.antoniobachour.com/",
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/bachour",
    "lat": 25.75392,
-   "lng": -80.26101
+   "lng": -80.26101,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Barra Callao",
@@ -3806,7 +4640,10 @@
    "guide": "https://guide.michelin.com/en/florida/north-miami-beach_2883822/restaurant/barra-callao",
    "book": "https://www.opentable.com/r/barra-callao-reservations-north-miami-beach",
    "lat": 25.93276,
-   "lng": -80.15327
+   "lng": -80.15327,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Chug's Diner",
@@ -3818,7 +4655,10 @@
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/chug-s-diner",
    "book": "https://www.sevenrooms.com/explore/chugsdinermiami/reservations/create/search/",
    "lat": 25.72744,
-   "lng": -80.2432
+   "lng": -80.2432,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "Cotoa",
@@ -3840,7 +4680,10 @@
    "website": "https://doubleluckmiami.squarespace.com/",
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/double-luck",
    "lat": 25.8484,
-   "lng": -80.17481
+   "lng": -80.17481,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "El Turco",
@@ -3851,7 +4694,10 @@
    "website": "https://elturcoturkishfood.com/",
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/el-turco",
    "lat": 25.82187,
-   "lng": -80.19217
+   "lng": -80.19217,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Ghee Indian Kitchen",
@@ -3862,7 +4708,11 @@
    "website": "https://www.gheemiami.com/",
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/ghee-indian-kitchen",
    "lat": 25.68703,
-   "lng": -80.31274
+   "lng": -80.31274,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Hometown Barbecue Miami",
@@ -3873,7 +4723,10 @@
    "website": "https://hometownbbqmiami.com/",
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/hometown-barbecue-miami",
    "lat": 25.79769,
-   "lng": -80.21542
+   "lng": -80.21542,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "La Natural",
@@ -3884,7 +4737,11 @@
    "website": "https://www.lanaturalmiami.com/",
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/la-natural",
    "lat": 25.8422,
-   "lng": -80.20069
+   "lng": -80.20069,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Lucali",
@@ -3895,7 +4752,10 @@
    "website": "https://www.lucali.com/location/lucali-miami/",
    "guide": "https://guide.michelin.com/en/florida/miami-beach/restaurant/lucali",
    "lat": 25.79485,
-   "lng": -80.14389
+   "lng": -80.14389,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Mandolin Aegean Bistro",
@@ -3906,7 +4766,10 @@
    "website": "https://www.mandolinrestaurant.com/",
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/mandolin-aegean-bistro",
    "lat": 25.81581,
-   "lng": -80.19156
+   "lng": -80.19156,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Michael's Genuine",
@@ -3918,7 +4781,11 @@
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/michael-s-genuine",
    "book": "https://www.opentable.com/r/michaels-genuine-food-and-drink-miami",
    "lat": 25.81336,
-   "lng": -80.1928
+   "lng": -80.1928,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Phuc Yea",
@@ -3930,7 +4797,10 @@
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/phuc-yea",
    "book": "https://www.opentable.com/r/phuc-yea-reservations-miami",
    "lat": 25.84035,
-   "lng": -80.18443
+   "lng": -80.18443,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Sanguich De Miami",
@@ -3941,7 +4811,10 @@
    "website": "https://sanguich.com/",
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/sanguich-de-miami",
    "lat": 25.76555,
-   "lng": -80.22874
+   "lng": -80.22874,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Tam Tam",
@@ -3963,7 +4836,10 @@
    "website": "https://www.tintaycafe.co/",
    "guide": "https://guide.michelin.com/en/florida/coral-gables/restaurant/tinta-y-cafe",
    "lat": 25.75921,
-   "lng": -80.2587
+   "lng": -80.2587,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "To Be Determined",
@@ -3974,7 +4850,10 @@
    "website": "https://tobe-determined.com/",
    "guide": "https://guide.michelin.com/en/florida/miami/restaurant/to-be-determined",
    "lat": 25.74933,
-   "lng": -80.24649
+   "lng": -80.24649,
+   "features": [
+    "casual"
+   ]
   },
   {
    "name": "Zitz Sum",
@@ -4000,7 +4879,11 @@
    "guide": "https://guide.michelin.com/en/tennessee/nashville_2790527/restaurant/bastion-1214985",
    "book": "https://www.opentable.com/r/bastion-reservations-nashville",
    "lat": 36.14289,
-   "lng": -86.76647
+   "lng": -86.76647,
+   "features": [
+    "lively",
+    "tasting"
+   ]
   },
   {
    "name": "Locust",
@@ -4024,7 +4907,11 @@
    "guide": "https://guide.michelin.com/en/tennessee/nashville_2790527/restaurant/the-catbird-seat",
    "book": "https://www.opentable.com/r/the-catbird-seat",
    "lat": 36.15058,
-   "lng": -86.77888
+   "lng": -86.77888,
+   "features": [
+    "tasting",
+    "counter"
+   ]
   },
   {
    "name": "Kisser",
@@ -4035,7 +4922,10 @@
    "website": "https://www.kisserrestaurant.com/",
    "guide": "https://guide.michelin.com/en/tennessee/nashville_2790527/restaurant/kisser",
    "lat": 36.19388,
-   "lng": -86.75382
+   "lng": -86.75382,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Maiz De La Vida",
@@ -4069,7 +4959,11 @@
    "website": "https://redheadedstrangertacos.com/",
    "guide": "https://guide.michelin.com/en/tennessee/nashville_2790527/restaurant/redheaded-stranger",
    "lat": 36.18505,
-   "lng": -86.76812
+   "lng": -86.76812,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "S.S. Gai",
@@ -4104,7 +4998,11 @@
    "guide": "https://guide.michelin.com/en/tennessee/nashville_2790527/restaurant/st-vito-focacceria",
    "book": "https://www.opentable.com/r/st-vito-focacceria-reservations-nashville",
    "lat": 36.1515,
-   "lng": -86.78269
+   "lng": -86.78269,
+   "features": [
+    "byob",
+    "counter"
+   ]
   },
   {
    "name": "Uzbegim",
@@ -4129,7 +5027,10 @@
    "guide": "https://guide.michelin.com/en/louisiana/new-orleans_2906000/restaurant/emeril-s",
    "book": "https://resy.com/cities/new-orleans-la/venues/emerils",
    "lat": 29.94465,
-   "lng": -90.06731
+   "lng": -90.06731,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Dakar NOLA",
@@ -4141,7 +5042,12 @@
    "guide": "https://guide.michelin.com/en/louisiana/new-orleans_2906000/restaurant/dakar-nola",
    "book": "https://www.opentable.com/r/dakar-nola-reservations-new-orleans",
    "lat": 29.9491,
-   "lng": -90.13537
+   "lng": -90.13537,
+   "features": [
+    "intimate",
+    "tasting",
+    "byob"
+   ]
   },
   {
    "name": "Saint-Germain",
@@ -4152,7 +5058,10 @@
    "website": "https://saintgermainnola.com/",
    "guide": "https://guide.michelin.com/en/louisiana/new-orleans_2906000/restaurant/saint-germain",
    "lat": 29.96762,
-   "lng": -90.04473
+   "lng": -90.04473,
+   "features": [
+    "intimate"
+   ]
   },
   {
    "name": "Zasu",
@@ -4186,7 +5095,11 @@
    "guide": "https://guide.michelin.com/en/louisiana/new-orleans_2906000/restaurant/cochon",
    "book": "https://resy.com/cities/new-orleans-la/venues/cochon",
    "lat": 29.94239,
-   "lng": -90.06722
+   "lng": -90.06722,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Cochon Butcher",
@@ -4197,7 +5110,10 @@
    "website": "https://cochonbutcher.com",
    "guide": "https://guide.michelin.com/en/louisiana/new-orleans_2906000/restaurant/cochon-butcher",
    "lat": 29.94226,
-   "lng": -90.06719
+   "lng": -90.06719,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Domilise’s Po-Boy & Bar",
@@ -4231,7 +5147,10 @@
    "website": "https://www.hungryeyesnola.com/",
    "guide": "https://guide.michelin.com/en/louisiana/new-orleans_2906000/restaurant/hungry-eyes",
    "lat": 29.92091,
-   "lng": -90.0992
+   "lng": -90.0992,
+   "features": [
+    "casual"
+   ]
   },
   {
    "name": "Lufu Nola",
@@ -4254,7 +5173,11 @@
    "guide": "https://guide.michelin.com/en/louisiana/new-orleans_2906000/restaurant/mister-mao",
    "book": "https://www.opentable.com/r/mister-mao-reservations-new-orleans",
    "lat": 29.91709,
-   "lng": -90.10242
+   "lng": -90.10242,
+   "features": [
+    "lively",
+    "patio"
+   ]
   },
   {
    "name": "Parkway Bakery & Tavern",
@@ -4265,7 +5188,10 @@
    "website": "https://parkwaypoorboys.com/",
    "guide": "https://guide.michelin.com/en/louisiana/new-orleans_2906000/restaurant/parkway-bakery-tavern",
    "lat": 29.97366,
-   "lng": -90.09023
+   "lng": -90.09023,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Saba",
@@ -4277,7 +5203,10 @@
    "guide": "https://guide.michelin.com/en/louisiana/new-orleans_2906000/restaurant/saba-1203232",
    "book": "https://resy.com/cities/new-orleans-la/venues/saba",
    "lat": 29.92148,
-   "lng": -90.11853
+   "lng": -90.11853,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Safta's Table",
@@ -4288,7 +5217,10 @@
    "website": "https://www.saftastable.com/",
    "guide": "https://guide.michelin.com/en/louisiana/new-orleans_2906000/restaurant/safta-s-table",
    "lat": 30.0208,
-   "lng": -90.11168
+   "lng": -90.11168,
+   "features": [
+    "casual"
+   ]
   },
   {
    "name": "Turkey and the Wolf",
@@ -4299,7 +5231,10 @@
    "website": "https://www.turkeyandthewolf.com/",
    "guide": "https://guide.michelin.com/en/louisiana/new-orleans_2906000/restaurant/turkey-and-the-wolf",
    "lat": 29.92723,
-   "lng": -90.07441
+   "lng": -90.07441,
+   "features": [
+    "patio"
+   ]
   }
  ],
  "new-york": [
@@ -4313,7 +5248,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/eleven-madison-park",
    "book": "https://resy.com/cities/new-york-ny/venues/eleven-madison-park",
    "lat": 40.74152,
-   "lng": -73.98722
+   "lng": -73.98722,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Jungsik New York",
@@ -4324,7 +5263,12 @@
    "website": "https://www.jungsik.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/jungsik-new-york",
    "lat": 40.71873,
-   "lng": -74.00911
+   "lng": -74.00911,
+   "features": [
+    "elegant",
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Le Bernardin",
@@ -4336,7 +5280,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/le-bernardin",
    "book": "https://resy.com/cities/new-york-ny/venues/le-bernardin",
    "lat": 40.76143,
-   "lng": -73.98168
+   "lng": -73.98168,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Per Se",
@@ -4348,7 +5295,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/per-se",
    "book": "https://www.exploretock.com/perse",
    "lat": 40.76805,
-   "lng": -73.98259
+   "lng": -73.98259,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Sushi Sho",
@@ -4358,7 +5308,10 @@
    "address": "3 E. 41st St., New York, NY",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/sushi-sho-1213976",
    "lat": 40.7527,
-   "lng": -73.9808
+   "lng": -73.9808,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Aquavit",
@@ -4369,7 +5322,10 @@
    "website": "https://www.aquavit.org/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/aquavit",
    "lat": 40.76078,
-   "lng": -73.97214
+   "lng": -73.97214,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Aska",
@@ -4380,7 +5336,12 @@
    "website": "https://askanyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/aska",
    "lat": 40.71238,
-   "lng": -73.96676
+   "lng": -73.96676,
+   "features": [
+    "intimate",
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Atera",
@@ -4392,7 +5353,13 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/atera",
    "book": "https://www.exploretock.com/atera",
    "lat": 40.71685,
-   "lng": -74.00559
+   "lng": -74.00559,
+   "features": [
+    "elegant",
+    "tasting",
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Atomix",
@@ -4403,7 +5370,11 @@
    "website": "https://www.atomixnyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/atomix",
    "lat": 40.74429,
-   "lng": -73.98281
+   "lng": -73.98281,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "César",
@@ -4415,7 +5386,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/cesar",
    "book": "https://resy.com/cities/new-york-ny/venues/cesar",
    "lat": 40.72718,
-   "lng": -74.00761
+   "lng": -74.00761,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Chef's Table at Brooklyn Fare",
@@ -4426,7 +5401,11 @@
    "website": "https://www.brooklynfare.com/chefs-table/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/chef-s-table-at-brooklyn-fare",
    "lat": 40.75608,
-   "lng": -73.9965
+   "lng": -73.9965,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Gabriel Kreuther",
@@ -4438,7 +5417,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/gabriel-kreuther",
    "book": "https://resy.com/cities/new-york-ny/venues/gabriel-kreuther",
    "lat": 40.75397,
-   "lng": -73.98202
+   "lng": -73.98202,
+   "features": [
+    "lively",
+    "wine"
+   ]
   },
   {
    "name": "Jean-Georges",
@@ -4449,7 +5432,10 @@
    "website": "https://www.jean-georgesrestaurant.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/jean-georges",
    "lat": 40.76907,
-   "lng": -73.98155
+   "lng": -73.98155,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Joo Ok",
@@ -4461,7 +5447,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/joo-ok-1214822",
    "book": "https://resy.com/cities/new-york-ny/venues/joo-ok&quot;,",
    "lat": 40.7475,
-   "lng": -73.98672
+   "lng": -73.98672,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Masa",
@@ -4473,7 +5463,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/masa",
    "book": "https://www.exploretock.com/masa",
    "lat": 40.76819,
-   "lng": -73.98234
+   "lng": -73.98234,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Odo",
@@ -4484,7 +5478,12 @@
    "website": "https://www.odo.nyc/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/odo",
    "lat": 40.7407,
-   "lng": -73.99299
+   "lng": -73.99299,
+   "features": [
+    "intimate",
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Saga",
@@ -4496,7 +5495,12 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/saga",
    "book": "https://resy.com/cities/new-york-ny/venues/saga-ny",
    "lat": 40.70614,
-   "lng": -74.00785
+   "lng": -74.00785,
+   "features": [
+    "intimate",
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Sushi Noz",
@@ -4519,7 +5523,10 @@
    "website": "https://www.themodernnyc.com/the-modern/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/the-modern",
    "lat": 40.76106,
-   "lng": -73.97628
+   "lng": -73.97628,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Bar Miller",
@@ -4530,7 +5537,10 @@
    "website": "https://www.barmiller.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/bar-miller",
    "lat": 40.72402,
-   "lng": -73.98064
+   "lng": -73.98064,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "bōm",
@@ -4541,7 +5551,12 @@
    "website": "https://www.bom-nyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/bom",
    "lat": 40.73962,
-   "lng": -73.99245
+   "lng": -73.99245,
+   "features": [
+    "tasting",
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Bridges",
@@ -4553,7 +5568,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/bridges-1216261",
    "book": "https://resy.com/cities/new-york-ny/venues/bridges",
    "lat": 40.7139,
-   "lng": -73.99806
+   "lng": -73.99806,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Café Boulud at Maison Barnes",
@@ -4576,7 +5594,12 @@
    "website": "https://casamononyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/casa-mono",
    "lat": 40.73589,
-   "lng": -73.98734
+   "lng": -73.98734,
+   "features": [
+    "counter",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Corima",
@@ -4588,7 +5611,13 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/corima",
    "book": "https://resy.com/cities/new-york-ny/venues/corima",
    "lat": 40.71466,
-   "lng": -73.99291
+   "lng": -73.99291,
+   "features": [
+    "lively",
+    "tasting",
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Cote",
@@ -4600,7 +5629,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/cote",
    "book": "https://resy.com/cities/new-york-ny/venues/cote-550",
    "lat": 40.74142,
-   "lng": -73.99146
+   "lng": -73.99146,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Crown Shy",
@@ -4612,7 +5644,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/crown-shy",
    "book": "https://resy.com/cities/new-york-ny/venues/crown-shy",
    "lat": 40.70671,
-   "lng": -74.00872
+   "lng": -74.00872,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Daniel",
@@ -4624,7 +5660,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/daniel",
    "book": "https://resy.com/cities/new-york-ny/venues/daniel",
    "lat": 40.76675,
-   "lng": -73.9675
+   "lng": -73.9675,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Dirt Candy",
@@ -4636,7 +5676,12 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/dirt-candy",
    "book": "https://resy.com/cities/new-york-ny/venues/dirt-candy\\",
    "lat": 40.71794,
-   "lng": -73.99087
+   "lng": -73.99087,
+   "features": [
+    "tasting",
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Essential by Christophe",
@@ -4647,7 +5692,11 @@
    "website": "https://www.essentialbychristophe.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/essential-by-christophe",
    "lat": 40.78083,
-   "lng": -73.97666
+   "lng": -73.97666,
+   "features": [
+    "lively",
+    "wine"
+   ]
   },
   {
    "name": "Estela",
@@ -4658,7 +5707,10 @@
    "website": "https://www.estelanyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/estela",
    "lat": 40.72471,
-   "lng": -73.9948
+   "lng": -73.9948,
+   "features": [
+    "casual"
+   ]
   },
   {
    "name": "Family Meal at Blue Hill",
@@ -4670,7 +5722,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/blue-hill",
    "book": "https://www.exploretock.com/bluehillatstonebarns",
    "lat": 40.73197,
-   "lng": -73.99964
+   "lng": -73.99964,
+   "features": [
+    "intimate"
+   ]
   },
   {
    "name": "Francie",
@@ -4681,7 +5736,10 @@
    "website": "https://www.franciebrooklyn.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/francie",
    "lat": 40.71019,
-   "lng": -73.96409
+   "lng": -73.96409,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Frevo",
@@ -4693,7 +5751,13 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/frevo",
    "book": "https://www.exploretock.com/frevo",
    "lat": 40.7332,
-   "lng": -73.99882
+   "lng": -73.99882,
+   "features": [
+    "lively",
+    "tasting",
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Gramercy Tavern",
@@ -4704,7 +5768,11 @@
    "website": "https://www.gramercytavern.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/gramercy-tavern",
    "lat": 40.73848,
-   "lng": -73.98843
+   "lng": -73.98843,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Huso",
@@ -4716,7 +5784,12 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/huso-1218089",
    "book": "https://resy.com/cities/new-york-ny/venues/huso-nyc",
    "lat": 40.7174,
-   "lng": -74.01058
+   "lng": -74.01058,
+   "features": [
+    "elegant",
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Icca",
@@ -4728,7 +5801,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/icca",
    "book": "https://www.exploretock.com/icca",
    "lat": 40.71413,
-   "lng": -74.00771
+   "lng": -74.00771,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Jeju Noodle Bar",
@@ -4740,7 +5816,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/jeju-noodle-bar",
    "book": "https://resy.com/cities/new-york-ny/venues/jeju-noodle-bar",
    "lat": 40.73295,
-   "lng": -74.00744
+   "lng": -74.00744,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Jōji",
@@ -4762,7 +5842,10 @@
    "website": "https://juanyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/jua",
    "lat": 40.74001,
-   "lng": -73.98745
+   "lng": -73.98745,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "Kochi",
@@ -4774,7 +5857,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/kochi",
    "book": "https://www.opentable.com/r/kochi-reservations-new-york",
    "lat": 40.76198,
-   "lng": -73.99351
+   "lng": -73.99351,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Kosaka",
@@ -4786,7 +5872,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/kosaka",
    "book": "https://www.opentable.com/r/kosaka-reservations-new-york-city",
    "lat": 40.73832,
-   "lng": -74.00137
+   "lng": -74.00137,
+   "features": [
+    "elegant",
+    "counter"
+   ]
   },
   {
    "name": "L’Abeille",
@@ -4797,7 +5887,10 @@
    "website": "https://www.labeille.nyc/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/l%E2%80%99abeille",
    "lat": 40.72194,
-   "lng": -74.00995
+   "lng": -74.00995,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Le Coucou",
@@ -4808,7 +5901,11 @@
    "website": "https://lecoucou.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/le-coucou",
    "lat": 40.71916,
-   "lng": -74.00001
+   "lng": -74.00001,
+   "features": [
+    "lively",
+    "wine"
+   ]
   },
   {
    "name": "Le Pavillon",
@@ -4819,7 +5916,10 @@
    "website": "https://lepavillonnyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/le-pavillon-1192744",
    "lat": 40.75252,
-   "lng": -73.97837
+   "lng": -73.97837,
+   "features": [
+    "elegant"
+   ]
   },
   {
    "name": "Mari",
@@ -4831,7 +5931,12 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/mari",
    "book": "https://www.opentable.com/r/mari-reservations-new-york",
    "lat": 40.76156,
-   "lng": -73.99046
+   "lng": -73.99046,
+   "features": [
+    "tasting",
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Meju",
@@ -4843,7 +5948,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/queens/restaurant/meju",
    "book": "https://www.sevenrooms.com/explore/meju/reservations/create/search/",
    "lat": 40.74366,
-   "lng": -73.95552
+   "lng": -73.95552,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Muku",
@@ -4854,7 +5963,11 @@
    "website": "https://www.restaurantmuku.nyc/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/muku",
    "lat": 40.72184,
-   "lng": -74.00999
+   "lng": -74.00999,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Noda",
@@ -4866,7 +5979,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/noda",
    "book": "https://exploretock.com/noda-nyc",
    "lat": 40.74045,
-   "lng": -73.99308
+   "lng": -73.99308,
+   "features": [
+    "intimate",
+    "counter"
+   ]
   },
   {
    "name": "Nōksu",
@@ -4877,7 +5994,12 @@
    "website": "https://noksunyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/noksu",
    "lat": 40.74835,
-   "lng": -73.988
+   "lng": -73.988,
+   "features": [
+    "intimate",
+    "tasting",
+    "counter"
+   ]
   },
   {
    "name": "Noz 17",
@@ -4889,7 +6011,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/noz17",
    "book": "https://www.sevenrooms.com/explore/noz17/reservations/create/search/",
    "lat": 40.74359,
-   "lng": -74.00588
+   "lng": -74.00588,
+   "features": [
+    "intimate",
+    "counter"
+   ]
   },
   {
    "name": "Oiji Mi",
@@ -4911,7 +6037,12 @@
    "website": "https://www.oxomoconyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/oxomoco",
    "lat": 40.73002,
-   "lng": -73.9555
+   "lng": -73.9555,
+   "features": [
+    "casual",
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Restaurant Yuu",
@@ -4922,7 +6053,11 @@
    "website": "https://www.yuunewyork.com/restaurantyuu/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/restaurant-yuu",
    "lat": 40.72336,
-   "lng": -73.95216
+   "lng": -73.95216,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Rezdôra",
@@ -4933,7 +6068,11 @@
    "website": "https://www.rezdora.nyc/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/rezdora-osteria-emiliana",
    "lat": 40.73903,
-   "lng": -73.98918
+   "lng": -73.98918,
+   "features": [
+    "brunch",
+    "counter"
+   ]
   },
   {
    "name": "Semma",
@@ -4945,7 +6084,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/semma",
    "book": "https://www.sevenrooms.com/explore/semmamrktingcrm/subscription&quot;,",
    "lat": 40.73606,
-   "lng": -74.00067
+   "lng": -74.00067,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Shmoné",
@@ -4956,7 +6098,10 @@
    "website": "https://www.shmonenyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/shmone",
    "lat": 40.73329,
-   "lng": -73.9986
+   "lng": -73.9986,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Shota Omakase",
@@ -4968,7 +6113,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/shota-omakase",
    "book": "https://resy.com/cities/new-york-ny/venues/shota-omakase",
    "lat": 40.71352,
-   "lng": -73.96593
+   "lng": -73.96593,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Sixty Three Clinton",
@@ -4980,7 +6128,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/63-clinton",
    "book": "https://resy.com/cities/new-york-ny/venues/sixty-three-clinton",
    "lat": 40.71948,
-   "lng": -73.98499
+   "lng": -73.98499,
+   "features": [
+    "tasting",
+    "counter"
+   ]
   },
   {
    "name": "Sushi Nakazawa New York",
@@ -4991,7 +6143,11 @@
    "website": "https://www.sushinakazawa.com/new-york",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/sushi-nakazawa",
    "lat": 40.73172,
-   "lng": -74.00451
+   "lng": -74.00451,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Tempura Matsui",
@@ -5002,7 +6158,10 @@
    "website": "https://www.tempuramatsui.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/tempura-matsui",
    "lat": 40.74819,
-   "lng": -73.97466
+   "lng": -73.97466,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "The Four Horsemen",
@@ -5013,7 +6172,11 @@
    "website": "https://www.fourhorsemenbk.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/the-four-horsemen",
    "lat": 40.71293,
-   "lng": -73.9575
+   "lng": -73.9575,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Torien",
@@ -5024,7 +6187,10 @@
    "website": "https://torien-nyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/torien",
    "lat": 40.72471,
-   "lng": -73.99327
+   "lng": -73.99327,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Torrisi",
@@ -5036,7 +6202,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/torrisi",
    "book": "https://resy.com/cities/new-york-ny/venues/torrisi",
    "lat": 40.72436,
-   "lng": -73.99528
+   "lng": -73.99528,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Tsukimi",
@@ -5048,7 +6217,12 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/tsukimi",
    "book": "https://www.exploretock.com/tsukimi",
    "lat": 40.72902,
-   "lng": -73.98525
+   "lng": -73.98525,
+   "features": [
+    "intimate",
+    "tasting",
+    "counter"
+   ]
   },
   {
    "name": "Tuome",
@@ -5059,7 +6233,11 @@
    "website": "https://www.tuomenyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/tuome",
    "lat": 40.72419,
-   "lng": -73.9828
+   "lng": -73.9828,
+   "features": [
+    "casual",
+    "patio"
+   ]
   },
   {
    "name": "Yamada",
@@ -5083,7 +6261,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/yingtao",
    "book": "https://www.sevenrooms.com/explore/yingtao/reservations/create/search",
    "lat": 40.7656,
-   "lng": -73.98753
+   "lng": -73.98753,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "Yoshino",
@@ -5095,7 +6276,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/yoshino-1185037",
    "book": "https://www.exploretock.com/yoshinonewyork",
    "lat": 40.72628,
-   "lng": -73.99204
+   "lng": -73.99204,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "8282",
@@ -5128,7 +6312,11 @@
    "website": "https://altacalidadbk.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/alta-calidad",
    "lat": 40.68015,
-   "lng": -73.96811
+   "lng": -73.96811,
+   "features": [
+    "lively",
+    "patio"
+   ]
   },
   {
    "name": "Bánh Anh Em",
@@ -5150,7 +6338,10 @@
    "website": "https://bohemianspiritrestaurant.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/bohemian-spirit",
    "lat": 40.76914,
-   "lng": -73.95684
+   "lng": -73.95684,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "Bonnie's",
@@ -5162,7 +6353,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/bonnie-s",
    "book": "https://resy.com/cities/new-york-ny/venues/bonnies",
    "lat": 40.71783,
-   "lng": -73.94653
+   "lng": -73.94653,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Bungalow",
@@ -5207,7 +6401,10 @@
    "address": "111-27 Jamaica Ave., Queens, NY",
    "guide": "https://guide.michelin.com/en/new-york-state/queens/restaurant/caleta-111-cevicheria",
    "lat": 40.69743,
-   "lng": -73.83656
+   "lng": -73.83656,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Cardamom",
@@ -5229,7 +6426,10 @@
    "website": "https://cervosnyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/cervo-s",
    "lat": 40.71479,
-   "lng": -73.9914
+   "lng": -73.9914,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Chalong Southern Thai",
@@ -5240,7 +6440,10 @@
    "website": "https://www.chalongnyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/chalong",
    "lat": 40.76403,
-   "lng": -73.98894
+   "lng": -73.98894,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Chavela’s",
@@ -5252,7 +6455,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/chavela-s",
    "book": "https://resy.com/cities/new-york-ny/venues/chavelas",
    "lat": 40.67343,
-   "lng": -73.95704
+   "lng": -73.95704,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "CheLi",
@@ -5274,7 +6481,11 @@
    "website": "https://chodanggolnyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/cho-dang-gol",
    "lat": 40.7502,
-   "lng": -73.98616
+   "lng": -73.98616,
+   "features": [
+    "cozy",
+    "patio"
+   ]
   },
   {
    "name": "Chuan Tian Xia",
@@ -5285,7 +6496,10 @@
    "website": "https://chuantianxiany.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/chuan-tian-xia",
    "lat": 40.63966,
-   "lng": -74.00906
+   "lng": -74.00906,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Coqodaq",
@@ -5309,7 +6523,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/covacha",
    "book": "https://resy.com/cities/new-york-ny/venues/covacha",
    "lat": 40.78095,
-   "lng": -73.9762
+   "lng": -73.9762,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Dhamaka",
@@ -5321,7 +6539,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/dhamaka",
    "book": "https://www.sevenrooms.com/explore/dhamakanyc/reservations/create/search/",
    "lat": 40.71831,
-   "lng": -73.98815
+   "lng": -73.98815,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Dim Sum Go Go",
@@ -5343,7 +6564,10 @@
    "website": "https://gordoscantina.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/gordo-s-cantina",
    "lat": 40.70489,
-   "lng": -73.91761
+   "lng": -73.91761,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Haenyeo",
@@ -5355,7 +6579,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/haenyeo",
    "book": "https://resy.com/cities/new-york-ny/venues/haenyeo",
    "lat": 40.67515,
-   "lng": -73.98141
+   "lng": -73.98141,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "HanGawi",
@@ -5367,7 +6594,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/hangawi",
    "book": "https://resy.com/cities/new-york-ny/venues/hangawi",
    "lat": 40.74666,
-   "lng": -73.98482
+   "lng": -73.98482,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Hometown Bar B Que New York",
@@ -5378,7 +6608,10 @@
    "website": "https://hometownbbq.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/hometown-bar-b-que",
    "lat": 40.67493,
-   "lng": -74.01613
+   "lng": -74.01613,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Hupo",
@@ -5389,7 +6622,10 @@
    "website": "https://www.hupo.nyc/",
    "guide": "https://guide.michelin.com/en/new-york-state/queens/restaurant/hupo",
    "lat": 40.74264,
-   "lng": -73.9534
+   "lng": -73.9534,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Ishq",
@@ -5401,7 +6637,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/ishq",
    "book": "https://resy.com/cities/new-york-ny/venues/ishq",
    "lat": 40.72941,
-   "lng": -73.98096
+   "lng": -73.98096,
+   "features": [
+    "byob"
+   ]
   },
   {
    "name": "Jiang Nan",
@@ -5423,7 +6662,10 @@
    "website": "https://katzsdelicatessen.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/katz-s",
    "lat": 40.72235,
-   "lng": -73.98743
+   "lng": -73.98743,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Kung Fu Little Steamed Buns Ramen",
@@ -5491,7 +6733,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/lore",
    "book": "https://resy.com/cities/new-york-ny/venues/lore-brooklyn&quot;,",
    "lat": 40.66306,
-   "lng": -73.98441
+   "lng": -73.98441,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Lungi",
@@ -5526,7 +6772,12 @@
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/miss-ada",
    "book": "https://resy.com/cities/new-york-ny/venues/miss-ada/events/new-year-s-eve-at-miss-ada-2026-12-31-6",
    "lat": 40.68965,
-   "lng": -73.97233
+   "lng": -73.97233,
+   "features": [
+    "cozy",
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Momofuku Noodle Bar",
@@ -5549,7 +6800,10 @@
    "website": "https://naminori.us/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/nami-nori",
    "lat": 40.73025,
-   "lng": -74.00308
+   "lng": -74.00308,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Noreetuh",
@@ -5561,7 +6815,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/noreetuh",
    "book": "https://resy.com/cities/ny/venues/noreetuh",
    "lat": 40.72747,
-   "lng": -73.98532
+   "lng": -73.98532,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Norma Gastronomia Siciliana",
@@ -5573,7 +6831,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/norma-gastronomia-siciliana",
    "book": "https://resy.com/cities/new-york-ny/venues/norma-murray-hill",
    "lat": 40.74355,
-   "lng": -73.97976
+   "lng": -73.97976,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Nyonya",
@@ -5584,7 +6845,11 @@
    "website": "https://nyonya.res-menu.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/nyonya",
    "lat": 40.71916,
-   "lng": -73.99694
+   "lng": -73.99694,
+   "features": [
+    "cash",
+    "patio"
+   ]
   },
   {
    "name": "Olmo",
@@ -5617,7 +6882,10 @@
    "address": "37-59 74th St., Queens, NY",
    "guide": "https://guide.michelin.com/en/new-york-state/queens/restaurant/phayul",
    "lat": 40.74735,
-   "lng": -73.89126
+   "lng": -73.89126,
+   "features": [
+    "cash"
+   ]
   },
   {
    "name": "Pierozek",
@@ -5628,7 +6896,11 @@
    "website": "https://www.pierozekbrooklyn.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/pierozek",
    "lat": 40.72344,
-   "lng": -73.95043
+   "lng": -73.95043,
+   "features": [
+    "casual",
+    "patio"
+   ]
   },
   {
    "name": "Pinch Chinese",
@@ -5640,7 +6912,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/pinch-chinese",
    "book": "https://resy.com/cities/new-york-ny/venues/pinch-chinese",
    "lat": 40.72648,
-   "lng": -74.00198
+   "lng": -74.00198,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Potluck Club",
@@ -5673,7 +6949,11 @@
    "website": "https://www.robertaspizza.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/roberta-s",
    "lat": 40.70503,
-   "lng": -73.93411
+   "lng": -73.93411,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Rolo's",
@@ -5685,7 +6965,12 @@
    "guide": "https://guide.michelin.com/en/new-york-state/queens/restaurant/rolo-s",
    "book": "https://resy.com/cities/new-york-ny/venues/rolos",
    "lat": 40.70195,
-   "lng": -73.90351
+   "lng": -73.90351,
+   "features": [
+    "casual",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Ruffian",
@@ -5696,7 +6981,13 @@
    "website": "https://ruffiannyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/ruffian",
    "lat": 40.72639,
-   "lng": -73.98423
+   "lng": -73.98423,
+   "features": [
+    "cozy",
+    "counter",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Runner Up",
@@ -5707,7 +6998,12 @@
    "website": "https://www.winner.nyc/location/runner-up/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/runner-up",
    "lat": 40.66581,
-   "lng": -73.98299
+   "lng": -73.98299,
+   "features": [
+    "counter",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Russ & Daughters Cafe",
@@ -5718,7 +7014,10 @@
    "website": "https://www.russanddaughterscafe.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/russ-daughters-cafe",
    "lat": 40.71953,
-   "lng": -73.98955
+   "lng": -73.98955,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "Sami & Susu",
@@ -5729,7 +7028,10 @@
    "website": "https://www.samiandsusu.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/sami-susu",
    "lat": 40.72215,
-   "lng": -73.98806
+   "lng": -73.98806,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "SaRanRom Thai",
@@ -5739,7 +7041,10 @@
    "address": "81-10 Broadway, Queens, NY",
    "guide": "https://guide.michelin.com/en/new-york-state/queens/restaurant/saranrom-thai",
    "lat": 40.74321,
-   "lng": -73.88364
+   "lng": -73.88364,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Shalom Japan",
@@ -5751,7 +7056,11 @@
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/shalom-japan",
    "book": "https://resy.com/cities/new-york-ny/venues/shalom-japan/events/14-th-annual-christmas-feast-at-shalom-japan-2026-12-25-6",
    "lat": 40.70944,
-   "lng": -73.95558
+   "lng": -73.95558,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Sobaya",
@@ -5762,7 +7071,10 @@
    "website": "https://www.sobaya-nyc.com",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/soba-ya",
    "lat": 40.7296,
-   "lng": -73.98794
+   "lng": -73.98794,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Sobre Masa",
@@ -5786,7 +7098,12 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/soda-club",
    "book": "https://resy.com/cities/new-york-ny/venues/soda-club/events/pasta-making-w-chef-pedro-allende-2025-08-31",
    "lat": 40.72572,
-   "lng": -73.98413
+   "lng": -73.98413,
+   "features": [
+    "counter",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Speedy Romeo",
@@ -5797,7 +7114,11 @@
    "website": "https://www.speedyromeo.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/speedy-romeo",
    "lat": 40.68748,
-   "lng": -73.9598
+   "lng": -73.9598,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Superiority Burger",
@@ -5821,7 +7142,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/tanoreen",
    "book": "https://resy.com/cities/new-york-ny/venues/tanoreen",
    "lat": 40.6309,
-   "lng": -74.02772
+   "lng": -74.02772,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "Taqueria El Chato",
@@ -5853,7 +7177,10 @@
    "website": "https://www.thaidiner.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/thai-diner",
    "lat": 40.72076,
-   "lng": -73.99571
+   "lng": -73.99571,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Tolo",
@@ -5865,7 +7192,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/tolo",
    "book": "https://www.opentable.com/r/tolo-reservations-new-york",
    "lat": 40.71444,
-   "lng": -73.99046
+   "lng": -73.99046,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Tonchin",
@@ -5876,7 +7206,11 @@
    "website": "https://www.tonchinus.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/tonchin",
    "lat": 40.7501,
-   "lng": -73.98443
+   "lng": -73.98443,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Tong Sam Gyup Goo Yi",
@@ -5910,7 +7244,10 @@
    "website": "https://www.untablebrooklyn.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/untable",
    "lat": 40.68354,
-   "lng": -73.99964
+   "lng": -73.99964,
+   "features": [
+    "cozy"
+   ]
   },
   {
    "name": "Win Son",
@@ -5922,7 +7259,12 @@
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/win-son",
    "book": "https://www.opentable.com/r/win-son-brooklyn",
    "lat": 40.70727,
-   "lng": -73.94312
+   "lng": -73.94312,
+   "features": [
+    "elegant",
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Yellow Rose",
@@ -5933,7 +7275,10 @@
    "website": "https://www.yellowrosenyc.com/",
    "guide": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/yellow-rose",
    "lat": 40.73254,
-   "lng": -73.98791
+   "lng": -73.98791,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "Yemenat",
@@ -5945,7 +7290,10 @@
    "guide": "https://guide.michelin.com/en/new-york-state/brooklyn/restaurant/yemenat",
    "book": "https://resy.com/cities/new-york-ny/venues/yemenat",
    "lat": 40.62723,
-   "lng": -74.02323
+   "lng": -74.02323,
+   "features": [
+    "cozy"
+   ]
   },
   {
    "name": "Zaab Zaab",
@@ -5956,7 +7304,10 @@
    "website": "https://Zaabzaabnyc.com",
    "guide": "https://guide.michelin.com/en/new-york-state/queens/restaurant/zaab-zaab",
    "lat": 40.74332,
-   "lng": -73.88874
+   "lng": -73.88874,
+   "features": [
+    "patio"
+   ]
   }
  ],
  "orlando": [
@@ -5969,7 +7320,12 @@
    "website": "https://sorekarafl.com",
    "guide": "https://guide.michelin.com/en/florida/orlando/restaurant/sorekara",
    "lat": 28.569,
-   "lng": -81.32596
+   "lng": -81.32596,
+   "features": [
+    "tasting",
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Camille",
@@ -5981,7 +7337,11 @@
    "guide": "https://guide.michelin.com/en/florida/orlando/restaurant/camille",
    "book": "https://www.exploretock.com/camille",
    "lat": 28.56836,
-   "lng": -81.32599
+   "lng": -81.32599,
+   "features": [
+    "tasting",
+    "counter"
+   ]
   },
   {
    "name": "Kadence",
@@ -5993,7 +7353,10 @@
    "guide": "https://guide.michelin.com/en/florida/orlando/restaurant/kadence",
    "book": "https://exploretock.com/kadence",
    "lat": 28.56873,
-   "lng": -81.34587
+   "lng": -81.34587,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Ômo by Jônt",
@@ -6004,7 +7367,10 @@
    "website": "https://www.omobyjont.com/",
    "guide": "https://guide.michelin.com/en/florida/winter-park/restaurant/omo-by-jont",
    "lat": 28.59511,
-   "lng": -81.35058
+   "lng": -81.35058,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Soseki",
@@ -6016,7 +7382,10 @@
    "guide": "https://guide.michelin.com/en/florida/winter-park/restaurant/soseki",
    "book": "https://www.exploretock.com/soseki",
    "lat": 28.59318,
-   "lng": -81.36153
+   "lng": -81.36153,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Victoria & Albert's",
@@ -6027,7 +7396,10 @@
    "website": "https://disneyworld.disney.go.com/dining/victoria-and-alberts-overview/",
    "guide": "https://guide.michelin.com/en/florida/orlando/restaurant/victoria-albert-s",
    "lat": 28.41135,
-   "lng": -81.58729
+   "lng": -81.58729,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Bánh Mì Boy",
@@ -6072,7 +7444,11 @@
    "website": "https://domufl.com/",
    "guide": "https://guide.michelin.com/en/florida/orlando/restaurant/domu",
    "lat": 28.56795,
-   "lng": -81.34333
+   "lng": -81.34333,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Isan Zaap",
@@ -6083,7 +7459,10 @@
    "website": "https://isanzaaporlando.com/",
    "guide": "https://guide.michelin.com/en/florida/orlando/restaurant/isan-zaap",
    "lat": 28.49464,
-   "lng": -81.42335
+   "lng": -81.42335,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Norigami",
@@ -6095,7 +7474,11 @@
    "guide": "https://guide.michelin.com/en/florida/winter-garden_2881867/restaurant/norigami",
    "book": "https://www.opentable.com/r/norigami-winter-garden&quot;,",
    "lat": 28.56402,
-   "lng": -81.59068
+   "lng": -81.59068,
+   "features": [
+    "casual",
+    "counter"
+   ]
   },
   {
    "name": "Otto's High Dive",
@@ -6118,7 +7501,10 @@
    "website": "https://www.smokemade.com/",
    "guide": "https://guide.michelin.com/en/florida/orlando/restaurant/smokemade-meats-eats",
    "lat": 28.52549,
-   "lng": -81.34343
+   "lng": -81.34343,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Strand",
@@ -6129,7 +7515,11 @@
    "website": "https://www.strandorlando.com/",
    "guide": "https://guide.michelin.com/en/florida/orlando/restaurant/strand",
    "lat": 28.55532,
-   "lng": -81.36432
+   "lng": -81.36432,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Sushi Saint",
@@ -6141,7 +7531,10 @@
    "guide": "https://guide.michelin.com/en/florida/orlando/restaurant/sushi-saint",
    "book": "https://www.opentable.com/r/sushi-saint-reservations-orlando",
    "lat": 28.54653,
-   "lng": -81.3839
+   "lng": -81.3839,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Taste of Chengdu",
@@ -6163,7 +7556,11 @@
    "website": "https://www.theravenouspig.com/",
    "guide": "https://guide.michelin.com/en/florida/winter-park/restaurant/the-ravenous-pig",
    "lat": 28.59326,
-   "lng": -81.35614
+   "lng": -81.35614,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "UniGirl",
@@ -6209,7 +7606,10 @@
    "website": "https://www.herplacephilly.com/",
    "guide": "https://guide.michelin.com/en/pennsylvania/philadelphia_2942787/restaurant/her-place-supper-club",
    "lat": 39.95082,
-   "lng": -75.17012
+   "lng": -75.17012,
+   "features": [
+    "cozy"
+   ]
   },
   {
    "name": "Provenance",
@@ -6221,7 +7621,10 @@
    "guide": "https://guide.michelin.com/en/pennsylvania/philadelphia_2942787/restaurant/provenance",
    "book": "https://www.opentable.com/r/provenance-philadelphia",
    "lat": 39.94284,
-   "lng": -75.14551
+   "lng": -75.14551,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "Angelo's Pizzeria",
@@ -6243,7 +7646,11 @@
    "website": "https://dalessandros.com/",
    "guide": "https://guide.michelin.com/en/pennsylvania/philadelphia_2942787/restaurant/dalessandro-s",
    "lat": 40.02938,
-   "lng": -75.20601
+   "lng": -75.20601,
+   "features": [
+    "cash",
+    "patio"
+   ]
   },
   {
    "name": "Del Rossi's",
@@ -6298,7 +7705,11 @@
    "website": "https://fiorellaphilly.com/",
    "guide": "https://guide.michelin.com/en/pennsylvania/philadelphia_2942787/restaurant/fiorella-1213712",
    "lat": 39.93883,
-   "lng": -75.15693
+   "lng": -75.15693,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Pizzeria Beddia",
@@ -6310,7 +7721,11 @@
    "guide": "https://guide.michelin.com/en/pennsylvania/philadelphia_2942787/restaurant/pizzeria-beddia",
    "book": "https://resy.com/cities/philadelphia-pa/venues/pizzeria-beddia",
    "lat": 39.97053,
-   "lng": -75.13524
+   "lng": -75.13524,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Royal Sushi & Izakaya",
@@ -6321,7 +7736,10 @@
    "website": "https://royalizakaya.com/",
    "guide": "https://guide.michelin.com/en/pennsylvania/philadelphia_2942787/restaurant/royal-sushi-izakaya",
    "lat": 39.93806,
-   "lng": -75.14648
+   "lng": -75.14648,
+   "features": [
+    "casual"
+   ]
   },
   {
    "name": "Sally",
@@ -6332,7 +7750,10 @@
    "website": "https://www.sallyphl.com/",
    "guide": "https://guide.michelin.com/en/pennsylvania/philadelphia_2942787/restaurant/sally",
    "lat": 39.94829,
-   "lng": -75.17885
+   "lng": -75.17885,
+   "features": [
+    "wine"
+   ]
   }
  ],
  "phoenix": [
@@ -6346,7 +7767,10 @@
    "guide": "https://guide.michelin.com/en/arizona/scottsdale_2875755/restaurant/fnb",
    "book": "https://www.exploretock.com/fnbrestaurant",
    "lat": 33.49791,
-   "lng": -111.92727
+   "lng": -111.92727,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Huarachis Taqueria",
@@ -6369,7 +7793,10 @@
    "guide": "https://guide.michelin.com/en/arizona/phoenix_2875757/restaurant/kid-sister",
    "book": "https://resy.com/cities/phoenix-az/venues/kid-sister",
    "lat": 33.50776,
-   "lng": -112.06527
+   "lng": -112.06527,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Little Miss BBQ",
@@ -6380,7 +7807,10 @@
    "website": "https://littlemissbbq.com/",
    "guide": "https://guide.michelin.com/en/arizona/phoenix_2875757/restaurant/little-miss-bbq",
    "lat": 33.5662,
-   "lng": -112.06478
+   "lng": -112.06478,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Lom Wong",
@@ -6392,7 +7822,10 @@
    "guide": "https://guide.michelin.com/en/arizona/phoenix_2875757/restaurant/lom-wong",
    "book": "https://www.opentable.com/r/lom-wong-reservations-phoenix",
    "lat": 33.4601,
-   "lng": -112.07038
+   "lng": -112.07038,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Pizzeria Bianco",
@@ -6414,7 +7847,11 @@
    "website": "https://www.valentinephx.com/",
    "guide": "https://guide.michelin.com/en/arizona/phoenix_2875757/restaurant/valentine",
    "lat": 33.49595,
-   "lng": -112.08377
+   "lng": -112.08377,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   }
  ],
  "raleigh": [
@@ -6427,7 +7864,10 @@
    "website": "https://www.ajjaeats.com/",
    "guide": "https://guide.michelin.com/en/north-carolina/raleigh_2149711/restaurant/ajja",
    "lat": 35.80053,
-   "lng": -78.639
+   "lng": -78.639,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Ideal's",
@@ -6449,7 +7889,10 @@
    "website": "https://malapatanc.com/",
    "guide": "https://guide.michelin.com/en/north-carolina/raleigh_2149711/restaurant/mala-pata",
    "lat": 35.80529,
-   "lng": -78.61435
+   "lng": -78.61435,
+   "features": [
+    "lively"
+   ]
   },
   {
    "name": "Prime Barbecue",
@@ -6460,7 +7903,10 @@
    "website": "https://prime-bbq.com/",
    "guide": "https://guide.michelin.com/en/north-carolina/knightdale_2149824/restaurant/prime-barbecue",
    "lat": 35.79704,
-   "lng": -78.4735
+   "lng": -78.4735,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Sam Jones BBQ",
@@ -6471,7 +7917,11 @@
    "website": "https://www.samjonesbbq.com",
    "guide": "https://guide.michelin.com/en/north-carolina/raleigh_2149711/restaurant/sam-jones-bbq",
    "lat": 35.7734,
-   "lng": -78.6466
+   "lng": -78.6466,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Tesoro",
@@ -6496,7 +7946,12 @@
    "guide": "https://guide.michelin.com/en/california/us-sacramento/restaurant/localis",
    "book": "https://www.exploretock.com/localis",
    "lat": 38.56659,
-   "lng": -121.48297
+   "lng": -121.48297,
+   "features": [
+    "intimate",
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "The Kitchen",
@@ -6507,7 +7962,11 @@
    "website": "https://www.thekitchenrestaurant.com",
    "guide": "https://guide.michelin.com/en/california/us-sacramento/restaurant/the-kitchen-559371",
    "lat": 38.56406,
-   "lng": -121.50142
+   "lng": -121.50142,
+   "features": [
+    "lively",
+    "counter"
+   ]
   },
   {
    "name": "Canon",
@@ -6519,7 +7978,11 @@
    "guide": "https://guide.michelin.com/en/california/us-sacramento/restaurant/canon",
    "book": "https://www.opentable.com/r/canon-sacramento",
    "lat": 38.5639,
-   "lng": -121.46501
+   "lng": -121.46501,
+   "features": [
+    "casual",
+    "patio"
+   ]
   },
   {
    "name": "Nixtaco",
@@ -6530,7 +7993,11 @@
    "website": "https://www.nixta.co/",
    "guide": "https://guide.michelin.com/en/california/roseville/restaurant/nixtaco",
    "lat": 38.72978,
-   "lng": -121.2565
+   "lng": -121.2565,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Pho Momma",
@@ -6554,7 +8021,10 @@
    "website": "https://monteslc.com/",
    "guide": "https://guide.michelin.com/en/utah/south-salt-lake_2960184/restaurant/monte-1247517",
    "lat": 40.72241,
-   "lng": -111.89329
+   "lng": -111.89329,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "Feldman's Deli",
@@ -6576,7 +8046,10 @@
    "website": "https://www.onemorenoodlehouseut.com/",
    "guide": "https://guide.michelin.com/en/utah/south-salt-lake_2960184/restaurant/one-more-noodle-house",
    "lat": 40.69806,
-   "lng": -111.88876
+   "lng": -111.88876,
+   "features": [
+    "cash"
+   ]
   },
   {
    "name": "Phở 777",
@@ -6600,7 +8073,10 @@
    "website": "https://isidoresatx.com/",
    "guide": "https://guide.michelin.com/en/texas/san-antonio_2958156/restaurant/isidore",
    "lat": 29.44075,
-   "lng": -98.48079
+   "lng": -98.48079,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Mixtli",
@@ -6612,7 +8088,10 @@
    "guide": "https://guide.michelin.com/en/texas/san-antonio_2958156/restaurant/mixtli",
    "book": "https://www.exploretock.com/mixtli",
    "lat": 29.41567,
-   "lng": -98.48887
+   "lng": -98.48887,
+   "features": [
+    "intimate"
+   ]
   },
   {
    "name": "Nicōsi",
@@ -6623,7 +8102,11 @@
    "website": "https://nicosisatx.com",
    "guide": "https://guide.michelin.com/en/texas/san-antonio_2958156/restaurant/nicosi",
    "lat": 29.44096,
-   "lng": -98.48069
+   "lng": -98.48069,
+   "features": [
+    "tasting",
+    "counter"
+   ]
   },
   {
    "name": "Cullum's Attaboy",
@@ -6635,7 +8118,10 @@
    "guide": "https://guide.michelin.com/en/texas/san-antonio_2958156/restaurant/cullum-s-attaboy",
    "book": "https://resy.com/cities/san-antonio-tx/venues/cullums-attaboy&quot;",
    "lat": 29.45264,
-   "lng": -98.48496
+   "lng": -98.48496,
+   "features": [
+    "brunch"
+   ]
   },
   {
    "name": "Ladino",
@@ -6646,7 +8132,10 @@
    "website": "https://ladinosatx.com/",
    "guide": "https://guide.michelin.com/en/texas/san-antonio_2958156/restaurant/ladino",
    "lat": 29.44395,
-   "lng": -98.4796
+   "lng": -98.4796,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Mezquite",
@@ -6668,7 +8157,11 @@
    "website": "https://www.southerleighatpearl.com/",
    "guide": "https://guide.michelin.com/en/texas/san-antonio_2958156/restaurant/southerleigh-fine-food-brewery",
    "lat": 29.44425,
-   "lng": -98.48027
+   "lng": -98.48027,
+   "features": [
+    "lively",
+    "brunch"
+   ]
   },
   {
    "name": "The Jerk Shack",
@@ -6693,7 +8186,11 @@
    "website": "https://www.addisondelmar.com/",
    "guide": "https://guide.michelin.com/en/california/us-san-diego/restaurant/addison",
    "lat": 32.9413,
-   "lng": -117.19889
+   "lng": -117.19889,
+   "features": [
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Lucien",
@@ -6704,7 +8201,11 @@
    "website": "https://luciensd.com/",
    "guide": "https://guide.michelin.com/en/california/la-jolla/restaurant/lucien",
    "lat": 32.84646,
-   "lng": -117.27414
+   "lng": -117.27414,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Soichi",
@@ -6716,7 +8217,11 @@
    "guide": "https://guide.michelin.com/en/california/us-san-diego/restaurant/soichi",
    "book": "https://www.exploretock.com/soichisushi",
    "lat": 32.76278,
-   "lng": -117.14188
+   "lng": -117.14188,
+   "features": [
+    "intimate",
+    "counter"
+   ]
   },
   {
    "name": "Callie",
@@ -6727,7 +8232,10 @@
    "website": "https://www.calliesd.com/",
    "guide": "https://guide.michelin.com/en/california/us-san-diego/restaurant/callie",
    "lat": 32.71036,
-   "lng": -117.15387
+   "lng": -117.15387,
+   "features": [
+    "lively"
+   ]
   },
   {
    "name": "Cesarina",
@@ -6738,7 +8246,11 @@
    "website": "https://cesarinarestaurant.com/",
    "guide": "https://guide.michelin.com/en/california/us-san-diego/restaurant/cesarina",
    "lat": 32.7435,
-   "lng": -117.23456
+   "lng": -117.23456,
+   "features": [
+    "lively",
+    "patio"
+   ]
   },
   {
    "name": "Ciccia Osteria",
@@ -6749,7 +8261,10 @@
    "website": "https://cicciasandiego.com/",
    "guide": "https://guide.michelin.com/en/california/us-san-diego/restaurant/ciccia-osteria",
    "lat": 32.69745,
-   "lng": -117.13883
+   "lng": -117.13883,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Cucina Urbana",
@@ -6771,7 +8286,10 @@
    "website": "https://lola55.com/",
    "guide": "https://guide.michelin.com/en/california/us-san-diego/restaurant/lola-55",
    "lat": 32.71381,
-   "lng": -117.15307
+   "lng": -117.15307,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Mabel’s Gone Fishing",
@@ -6794,7 +8312,13 @@
    "website": "https://morningglorybreakfast.com/",
    "guide": "https://guide.michelin.com/en/california/us-san-diego/restaurant/morning-glory",
    "lat": 32.72315,
-   "lng": -117.16814
+   "lng": -117.16814,
+   "features": [
+    "brunch",
+    "counter",
+    "cash",
+    "patio"
+   ]
   }
  ],
  "tampa": [
@@ -6807,7 +8331,10 @@
    "website": "https://www.chefebbe.com/",
    "guide": "https://guide.michelin.com/en/florida/tampa/restaurant/ebbe",
    "lat": 27.95361,
-   "lng": -82.46029
+   "lng": -82.46029,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "Kōsen",
@@ -6819,7 +8346,11 @@
    "guide": "https://guide.michelin.com/en/florida/tampa/restaurant/kosen",
    "book": "https://www.opentable.com/r/kosen-tampa&quot;,",
    "lat": 27.96234,
-   "lng": -82.46388
+   "lng": -82.46388,
+   "features": [
+    "elegant",
+    "counter"
+   ]
   },
   {
    "name": "Koya",
@@ -6831,7 +8362,11 @@
    "guide": "https://guide.michelin.com/en/florida/tampa/restaurant/koya",
    "book": "https://www.exploretock.com/koya",
    "lat": 27.94191,
-   "lng": -82.46831
+   "lng": -82.46831,
+   "features": [
+    "tasting",
+    "wine"
+   ]
   },
   {
    "name": "Rocca",
@@ -6865,7 +8400,11 @@
    "website": "https://www.eatpsomi.com/",
    "guide": "https://guide.michelin.com/en/florida/tampa/restaurant/psomi",
    "lat": 27.95002,
-   "lng": -82.48266
+   "lng": -82.48266,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Rooster and the Till",
@@ -6877,7 +8416,10 @@
    "guide": "https://guide.michelin.com/en/florida/tampa/restaurant/rooster-and-the-till",
    "book": "https://www.opentable.com/r/rooster-and-the-till-tampa",
    "lat": 28.00683,
-   "lng": -82.45951
+   "lng": -82.45951,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "Streetlight Taco",
@@ -6888,7 +8430,11 @@
    "website": "https://www.streetlighttaco.com/",
    "guide": "https://guide.michelin.com/en/florida/tampa/restaurant/streetlight-taco",
    "lat": 27.93009,
-   "lng": -82.51055
+   "lng": -82.51055,
+   "features": [
+    "casual",
+    "patio"
+   ]
   }
  ],
  "washington-dc": [
@@ -6901,7 +8447,11 @@
    "website": "https://www.jontdc.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/jont",
    "lat": 38.91588,
-   "lng": -77.03215
+   "lng": -77.03215,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "minibar by José Andrés",
@@ -6912,7 +8462,11 @@
    "website": "https://www.minibarbyjoseandres.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/minibar",
    "lat": 38.89629,
-   "lng": -77.02386
+   "lng": -77.02386,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Albi",
@@ -6923,7 +8477,12 @@
    "website": "https://www.albidc.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/albi",
    "lat": 38.87411,
-   "lng": -77.00097
+   "lng": -77.00097,
+   "features": [
+    "counter",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Bresca",
@@ -6935,7 +8494,11 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/bresca",
    "book": "https://www.opentable.com/r/bresca-washington",
    "lat": 38.91578,
-   "lng": -77.03195
+   "lng": -77.03195,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Causa",
@@ -6947,7 +8510,12 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/causa",
    "book": "https://www.opentable.com/r/causa-washington",
    "lat": 38.9069,
-   "lng": -77.02469
+   "lng": -77.02469,
+   "features": [
+    "tasting",
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Elcielo Washington DC",
@@ -6969,7 +8537,10 @@
    "website": "https://www.fioladc.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/fiola",
    "lat": 38.89283,
-   "lng": -77.01991
+   "lng": -77.01991,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Imperfecto: The Chef's Table",
@@ -6980,7 +8551,12 @@
    "website": "https://www.sevenreasonsgroup.com/imperfecto",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/imperfecto-the-chef-s-table",
    "lat": 38.90391,
-   "lng": -77.05059
+   "lng": -77.05059,
+   "features": [
+    "lively",
+    "tasting",
+    "counter"
+   ]
   },
   {
    "name": "Little Pearl",
@@ -6991,7 +8567,11 @@
    "website": "https://www.littlepearldc.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/little-pearl",
    "lat": 38.88336,
-   "lng": -76.99364
+   "lng": -76.99364,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Masseria",
@@ -7003,7 +8583,12 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/masseria",
    "book": "https://www.exploretock.com/masseria",
    "lat": 38.9095,
-   "lng": -76.99908
+   "lng": -76.99908,
+   "features": [
+    "counter",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "MITA",
@@ -7015,7 +8600,10 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/mita",
    "book": "https://www.opentable.com/r/mita-reservations-washington-dc",
    "lat": 38.9177,
-   "lng": -77.02306
+   "lng": -77.02306,
+   "features": [
+    "tasting"
+   ]
   },
   {
    "name": "Omakase at Barracks Row",
@@ -7039,7 +8627,11 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/oyster-oyster",
    "book": "https://resy.com/cities/washington-dc/venues/oyster-oyster",
    "lat": 38.9093,
-   "lng": -77.02302
+   "lng": -77.02302,
+   "features": [
+    "tasting",
+    "patio"
+   ]
   },
   {
    "name": "Pineapple and Pearls",
@@ -7050,7 +8642,12 @@
    "website": "https://www.pineappleandpearls.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/pineapple-and-pearls",
    "lat": 38.88071,
-   "lng": -76.99514
+   "lng": -76.99514,
+   "features": [
+    "tasting",
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "Rania",
@@ -7062,7 +8659,10 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/rania",
    "book": "https://www.opentable.com/r/rania-dc-washington",
    "lat": 38.89561,
-   "lng": -77.0268
+   "lng": -77.0268,
+   "features": [
+    "wine"
+   ]
   },
   {
    "name": "Rooster & Owl",
@@ -7073,7 +8673,10 @@
    "website": "https://www.roosterowl.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/rooster-owl",
    "lat": 38.92147,
-   "lng": -77.03216
+   "lng": -77.03216,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Rose’s Luxury",
@@ -7084,7 +8687,11 @@
    "website": "https://www.rosesluxury.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/rose-s-luxury",
    "lat": 38.88065,
-   "lng": -76.99506
+   "lng": -76.99506,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Sushi Nakazawa Washington DC",
@@ -7095,7 +8702,11 @@
    "website": "https://www.sushinakazawa.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/sushi-nakazawa1160153",
    "lat": 38.89462,
-   "lng": -77.02701
+   "lng": -77.02701,
+   "features": [
+    "counter",
+    "wine"
+   ]
   },
   {
    "name": "The Dabney",
@@ -7107,7 +8718,11 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/the-dabney",
    "book": "https://resy.com/cities/washington-dc/venues/the-dabney",
    "lat": 38.90629,
-   "lng": -77.02459
+   "lng": -77.02459,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Xiquet",
@@ -7119,7 +8734,11 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/xiquet",
    "book": "https://www.opentable.com/r/xiquet-by-danny-lledo-reservations-washington",
    "lat": 38.92155,
-   "lng": -77.07247
+   "lng": -77.07247,
+   "features": [
+    "elegant",
+    "wine"
+   ]
   },
   {
    "name": "Amparo Fondita",
@@ -7141,7 +8760,10 @@
    "website": "https://astoriadc.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/astoria-dc",
    "lat": 38.91059,
-   "lng": -77.03846
+   "lng": -77.03846,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Cane",
@@ -7164,7 +8786,10 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/daru",
    "book": "https://resy.com/cities/washington-dc/venues/daru",
    "lat": 38.89972,
-   "lng": -76.98432
+   "lng": -76.98432,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Dauphine's",
@@ -7175,7 +8800,11 @@
    "website": "https://www.dauphinesdc.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/dauphine-s",
    "lat": 38.90445,
-   "lng": -77.03493
+   "lng": -77.03493,
+   "features": [
+    "lively",
+    "patio"
+   ]
   },
   {
    "name": "Ellē",
@@ -7197,7 +8826,12 @@
    "website": "https://www.thehpostrestaurant.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/hitching-post",
    "lat": 38.94222,
-   "lng": -77.01365
+   "lng": -77.01365,
+   "features": [
+    "lively",
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Ivy City Smokehouse",
@@ -7208,7 +8842,10 @@
    "website": "https://ivycitysmokehouse.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/ivy-city-smokehouse",
    "lat": 38.91444,
-   "lng": -76.98566
+   "lng": -76.98566,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Karizma Modern Indian",
@@ -7220,7 +8857,11 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/karizma-modern-indian",
    "book": "https://resy.com/cities/washington-dc/venues/karizma",
    "lat": 38.90097,
-   "lng": -77.0206
+   "lng": -77.0206,
+   "features": [
+    "tasting",
+    "counter"
+   ]
   },
   {
    "name": "L’Ardente",
@@ -7232,7 +8873,10 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/l%E2%80%99ardente",
    "book": "https://resy.com/cities/washington-dc/venues/lardente",
    "lat": 38.89915,
-   "lng": -77.01404
+   "lng": -77.01404,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "La Tejana",
@@ -7243,7 +8887,11 @@
    "website": "https://www.latejanadc.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/la-tejana",
    "lat": 38.93133,
-   "lng": -77.03816
+   "lng": -77.03816,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Laos in Town",
@@ -7254,7 +8902,10 @@
    "website": "https://www.laosintown.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/laos-in-town",
    "lat": 38.90263,
-   "lng": -77.00217
+   "lng": -77.00217,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Lapis",
@@ -7265,7 +8916,11 @@
    "website": "https://www.lapisdc.com",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/lapis",
    "lat": 38.92128,
-   "lng": -77.04381
+   "lng": -77.04381,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Maketto",
@@ -7277,7 +8932,11 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/maketto",
    "book": "https://www.sevenrooms.com/reservations/maketto",
    "lat": 38.90012,
-   "lng": -76.98669
+   "lng": -76.98669,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Menya Hosaki",
@@ -7288,7 +8947,11 @@
    "website": "https://www.menyahosakidc.com",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/menya-hosaki",
    "lat": 38.94204,
-   "lng": -77.02424
+   "lng": -77.02424,
+   "features": [
+    "counter",
+    "patio"
+   ]
   },
   {
    "name": "Oyamel",
@@ -7299,7 +8962,11 @@
    "website": "https://www.oyamel.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/oyamel",
    "lat": 38.89489,
-   "lng": -77.02183
+   "lng": -77.02183,
+   "features": [
+    "brunch",
+    "counter"
+   ]
   },
   {
    "name": "PhoXotic",
@@ -7310,7 +8977,10 @@
    "website": "https://www.phoxotic.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/phoxotic",
    "lat": 38.91585,
-   "lng": -77.01249
+   "lng": -77.01249,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Queen’s English",
@@ -7322,7 +8992,12 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/queen%E2%80%99s-english",
    "book": "https://www.opentable.com/r/queens-english-washington",
    "lat": 38.93219,
-   "lng": -77.02846
+   "lng": -77.02846,
+   "features": [
+    "counter",
+    "wine",
+    "patio"
+   ]
   },
   {
    "name": "Residents Cafe & Bar",
@@ -7334,7 +9009,11 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/residents-cafe-bar",
    "book": "https://www.sevenrooms.com/explore/residentscafeandbar/reservations/create/search/",
    "lat": 38.90782,
-   "lng": -77.04175
+   "lng": -77.04175,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Sababa",
@@ -7345,7 +9024,11 @@
    "website": "https://www.sababauptown.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/sababa",
    "lat": 38.93384,
-   "lng": -77.05726
+   "lng": -77.05726,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Stellina Pizzeria",
@@ -7357,7 +9040,10 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/stellina-pizzeria",
    "book": "https://www.opentable.com/r/stellina-pizzeria-union-market-reservations-washington",
    "lat": 38.90791,
-   "lng": -77.00004
+   "lng": -77.00004,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Taqueria Habanero",
@@ -7380,7 +9066,11 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/the-red-hen",
    "book": "https://www.sevenrooms.com/explore/theredhenmrktingcrm/subscription",
    "lat": 38.9149,
-   "lng": -77.01227
+   "lng": -77.01227,
+   "features": [
+    "cash",
+    "wine"
+   ]
   },
   {
    "name": "Toki Underground",
@@ -7392,7 +9082,10 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/toki-underground",
    "book": "https://resy.com/cities/washington-dc/venues/toki-underground",
    "lat": 38.90034,
-   "lng": -76.98891
+   "lng": -76.98891,
+   "features": [
+    "counter"
+   ]
   },
   {
    "name": "Unconventional Diner",
@@ -7404,7 +9097,11 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/unconventional-diner",
    "book": "https://www.exploretock.com/unconventionaldiner",
    "lat": 38.90612,
-   "lng": -77.02381
+   "lng": -77.02381,
+   "features": [
+    "brunch",
+    "patio"
+   ]
   },
   {
    "name": "Yellow",
@@ -7415,7 +9112,10 @@
    "website": "https://www.yellowthecafe.com/",
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/yellow",
    "lat": 38.90945,
-   "lng": -77.0646
+   "lng": -77.0646,
+   "features": [
+    "patio"
+   ]
   },
   {
    "name": "Your Only Friend",
@@ -7438,7 +9138,12 @@
    "guide": "https://guide.michelin.com/en/district-of-columbia/washington-dc/restaurant/zaytinya",
    "book": "https://www.opentable.com/r/zaytinya-dc-washington",
    "lat": 38.89854,
-   "lng": -77.02383
+   "lng": -77.02383,
+   "features": [
+    "brunch",
+    "wine",
+    "patio"
+   ]
   }
  ]
 }

@@ -1,4 +1,4 @@
-import { byDistance, formatMiles, milesBetween } from './distance';
+import { byDistance, formatMiles, milesBetween, walkOrMiles } from './distance';
 
 const cityHall = { lat: 39.9524, lng: -75.1636 };
 
@@ -27,4 +27,10 @@ describe('byDistance', () => {
     const none2 = { name: 'none2' };
     expect(byDistance<{ name: string; lat?: number; lng?: number }>([none1, far, none2, near], cityHall).map(x => x.name)).toEqual(['near', 'far', 'none1', 'none2']);
   });
+});
+
+it('gives a walk in minutes when close, miles when not', () => {
+  expect(walkOrMiles(0.02)).toBe('1 min walk');
+  expect(walkOrMiles(0.5)).toBe('13 min walk');
+  expect(walkOrMiles(3.2)).toBe('3.2 mi');
 });

@@ -1,4 +1,4 @@
-import { currentHour, fromAlerts, fromForecast, fromHourly, iconFor } from './weather';
+import { currentHour, fromAlerts, fromForecast, fromHourly, iconFor, patioWeather } from './weather';
 
 const period = (name: string, startTime: string, isDaytime: boolean, temperature: number, shortForecast: string, rain: number | null = null) => ({
   name,
@@ -89,5 +89,21 @@ describe('the hour', () => {
   it('has nothing once the forecast is behind the clock', () => {
     expect(currentHour(hours, new Date('2026-12-16T03:00:00Z'))).toBeUndefined();
     expect(currentHour(undefined)).toBeUndefined();
+  });
+});
+
+describe('patio weather', () => {
+  const now = new Date('2026-06-12T18:20:00-04:00');
+  const hours = (temperatures: number[], summary = 'Sunny') =>
+    ({ days: [], alerts: [], hours: temperatures.map((temperature, i) => ({ start: new Date(now.getTime() + (i - 0.3) * 3600_000).toISOString(), temperature, summary, icon: 'weather-sunny' })) }) as never;
+
+  it('is the temperature now when the next hours are dry and mild', () => {
+    expect(patioWeather(hours([74, 72, 70, 68]), now)).toBe(74);
+  });
+  it('is nothing in the cold, the heat, or the rain', () => {
+    expect(patioWeather(hours([64, 60, 57, 55]), now)).toBeNull();
+    expect(patioWeather(hours([95, 93, 90, 89]), now)).toBeNull();
+    expect(patioWeather(hours([74, 72, 70, 68], 'Chance Showers'), now)).toBeNull();
+    expect(patioWeather(hours([74]), now)).toBeNull();
   });
 });
