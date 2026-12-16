@@ -73,6 +73,10 @@ span.btn.solid:hover{opacity:1}
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 56px;align-items:center}
 .hero h1{font-size:clamp(36px,6.7vw,90px);line-height:1.02}
 .hero h1 .ln{display:block;text-wrap:balance}
+.hero h1 .rot{display:inline-block;white-space:nowrap;transition:opacity .25s ease,transform .25s ease}
+.hero h1 .rot.out{opacity:0;transform:translateY(-.25em)}
+.hero h1 .rot.in{opacity:0;transform:translateY(.25em);transition:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hero .side{display:grid;gap:22px;padding-bottom:8px}
 /* laptop: headline across the top, then intro + button beside the examples */
 @media(min-width:901px){
@@ -376,7 +380,7 @@ footer a:hover{text-decoration:underline}
 
 <main>
   <section class="band"><div class="hero in">
-    <h1><span class="ln">Your city’s news,</span> <span class="ln">and why it matters to <span class="you hl">you</span>.</span></h1>
+    <h1><span class="ln">Your city’s <span class="rot" aria-hidden="true">news</span><span class="sr">news</span>,</span> <span class="ln">and why it matters to <span class="you hl">you</span>.</span></h1>
     <div class="side">
       <p class="lede">The local news app that explains itself. Pick your city, then tap any story for what happened in plain language and how it connects to your life.</p>
       <div class="lens">
@@ -605,6 +609,25 @@ footer a:hover{text-decoration:underline}
     });
   }, { threshold: 0.15 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  // The headline's "news" turns through what else the app has, once, and
+  // comes back to rest on "news". Still for reduced motion.
+  const rot = document.querySelector('.hero h1 .rot');
+  if (rot && !reduce) {
+    const words = ['sports', 'shows', 'food', 'news'];
+    let i = 0;
+    const turn = () => {
+      rot.classList.add('out');
+      setTimeout(() => {
+        rot.textContent = words[i++];
+        rot.classList.remove('out');
+        rot.classList.add('in');
+        void rot.offsetWidth;
+        rot.classList.remove('in');
+        if (i < words.length) setTimeout(turn, 1600);
+      }, 250);
+    };
+    setTimeout(turn, 2200);
+  }
   const cmp = document.querySelector('.shot:nth-child(3) .mc');
   if (cmp) io.observe(cmp);
   // Feed phone browses its stories: scroll distance = list height minus window.
