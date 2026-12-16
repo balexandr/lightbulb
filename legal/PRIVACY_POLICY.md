@@ -206,8 +206,11 @@ turn on **"Nearest"**, your phone asks for your location and the app uses
 it on your phone to put the closest places first. Your location is never
 sent to us or anyone else, and turning the switch off stops it; you can
 also turn location off for Lightbulb in your phone's Settings. Instead of
-your location, you can type a neighborhood in Preferences; it's looked
-up once with Apple's maps service and kept only on your phone. Booking,
+your location, you can pick a neighborhood in Preferences, from a list
+built into the app (from OpenStreetMap); only something not on the list,
+like a zip code, is looked up once with Apple's maps service. Your
+neighborhood is kept only on your phone, and its page is put together
+there from the news the app already has. Booking,
 directions, and website buttons open Resy, OpenTable, Tock, SevenRooms,
 Apple Maps, or the restaurant's own site, where their privacy policies
 apply.

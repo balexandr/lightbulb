@@ -19,6 +19,8 @@ export interface Nearby {
   here: Spot | null;
   // Their neighborhood from Preferences, which stands in for the phone's location.
   neighborhood: string | null;
+  // The same, with where it is, for the neighborhood's own page.
+  home: HomeSpot | null;
   // They said no to the phone's location: the switch sends them to Settings.
   denied: boolean;
   toggle: () => void;
@@ -112,5 +114,5 @@ export function useNearby(region: RegionBucket): Nearby {
   }, [wanted, spot, gps]);
 
   const here = spot ?? gps;
-  return { on: wanted, here: wanted ? here : null, neighborhood: spot?.name ?? null, denied: denied && !spot, toggle };
+  return { on: wanted, here: wanted ? here : null, neighborhood: spot?.name ?? null, home: spot, denied: denied && !spot, toggle };
 }

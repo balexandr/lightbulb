@@ -6,7 +6,7 @@ import { FoodPage } from './FoodPage';
 
 const pick = (name: string, extra: object = {}) => ({ name, award: '1 Star', cuisine: 'Contemporary', price: '$$$$', address: '261 S. 21st St., Philadelphia, PA', guide: `https://guide.michelin.com/${name}`, ...extra });
 const story = (title: string, kind: string) => ({ title, url: `https://philly.eater.com/${title.length}`, outlet: 'Eater Philly', publishedAt: new Date().toISOString(), kind });
-const off = { on: false, here: null, neighborhood: null, denied: false, toggle: jest.fn() };
+const off = { on: false, here: null, neighborhood: null, home: null, denied: false, toggle: jest.fn() };
 const page = (listings: object, nearby: object = off, patio: number | null = null) => {
   const onOpenArticle = jest.fn();
   render(<FoodPage state={{ status: 'ready', listings: { picks: [], stories: [], ...listings } } as never} cityName="Philadelphia" nearby={{ ...off, ...nearby }} patio={patio} onOpenArticle={onOpenArticle} listRef={createRef()} onScroll={jest.fn()} bottomInset={0} />);

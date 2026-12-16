@@ -17,3 +17,9 @@ it('has Food & Drink only where there is food news or the Guide', () => {
   expect(ids('pittsburgh')).not.toContain('food');
   expect(ids('memphis')).toContain('food');
 });
+
+it("gives the reader's neighborhood its own page, under its name", () => {
+  expect(ids('philadelphia')).not.toContain('neighborhood');
+  const [, second] = sectionsFor('philadelphia', [], 'Fishtown');
+  expect(second).toEqual({ id: 'neighborhood', label: 'Fishtown', masthead: 'Fishtown' });
+});

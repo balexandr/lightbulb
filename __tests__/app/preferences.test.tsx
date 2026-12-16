@@ -6,6 +6,7 @@ import { featureFlagsService } from '@/services/featureFlagsService';
 import { notificationService } from '@/services/notificationService';
 import { DEFAULT_FEATURE_FLAGS } from '@/types/featureFlags';
 import { preferencesService } from '@/services/preferencesService';
+import { homeSpot } from '@/services/homeSpot';
 
 import PreferencesScreen from '@/app/preferences';
 
@@ -132,6 +133,33 @@ describe('PreferencesScreen', () => {
         expect.objectContaining({ location: undefined })
       )
     );
+  });
+
+  it('saves a neighborhood picked from the list as the reader types', async () => {
+    mockPreferencesService.getPreferences.mockResolvedValue({ location: 'philadelphia' });
+    const saved = jest.spyOn(homeSpot, 'set');
+    const lookedUp = jest.spyOn(homeSpot, 'find');
+    render(<PreferencesScreen />);
+
+    fireEvent.changeText(await screen.findByLabelText('Your neighborhood'), 'fish');
+    fireEvent.press(screen.getByLabelText('Choose Fishtown'));
+
+    await waitFor(() => expect(saved).toHaveBeenCalledWith(expect.objectContaining({ name: 'Fishtown', region: 'philadelphia' })));
+    expect(lookedUp).not.toHaveBeenCalled();
+    expect(await screen.findByLabelText('Remove Fishtown')).toBeTruthy();
+    await homeSpot.set(null);
+  });
+
+  it('saves a neighborhood typed in full with the Save button', async () => {
+    await homeSpot.set(null);
+    mockPreferencesService.getPreferences.mockResolvedValue({ location: 'philadelphia' });
+    const saved = jest.spyOn(homeSpot, 'set');
+    render(<PreferencesScreen />);
+
+    fireEvent.changeText(await screen.findByLabelText('Your neighborhood'), 'northern liberties');
+    fireEvent.press(screen.getByLabelText('Save northern liberties'));
+
+    await waitFor(() => expect(saved).toHaveBeenCalledWith(expect.objectContaining({ name: 'Northern Liberties' })));
   });
 
   it('saves a gender selection', async () => {

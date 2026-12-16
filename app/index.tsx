@@ -24,6 +24,7 @@ import { SectionTabs } from '@/components/SectionTabs';
 import { ShrinkingLogo } from '@/components/ShrinkingLogo';
 import { WeatherNow, WeatherWarning } from '@/components/WeatherNow';
 import { FoodPage } from '@/components/FoodPage';
+import { NeighborhoodPage } from '@/components/NeighborhoodPage';
 import { GoingOutPage } from '@/components/GoingOutPage';
 import { noteSwipe, PageSwipe, tapped } from '@/components/SwipeToRemove';
 import { TodayCard, TodayState } from '@/components/TodayCard';
@@ -218,13 +219,19 @@ export default function HomeScreen() {
 
   const readerRegion = readerBucket?.region ?? 'unspecified';
 
-  const sections = useMemo(() => sectionsFor(readerRegion, hiddenTeams), [readerRegion, hiddenTeams]);
+  const nearby = useNearby(readerRegion);
+  const sections = useMemo(() => sectionsFor(readerRegion, hiddenTeams, nearby.neighborhood), [readerRegion, hiddenTeams, nearby.neighborhood]);
   const { pageRef, section, flip, goTo, grab, thumb, turnable, onFlipStart, onFlipEnd } = usePageFlip(sections.map(({ id }) => id), colorScheme);
   const page = useWindowDimensions();
   const inSports = section === 'sports';
   const onFront = section === 'front';
   const inGoingOut = section === 'going-out';
   const inFood = section === 'food';
+  const inNeighborhood = section === 'neighborhood';
+  const [neighborhoodOpened, setNeighborhoodOpened] = useState(false);
+  useEffect(() => {
+    if (inNeighborhood) setNeighborhoodOpened(true);
+  }, [inNeighborhood]);
   const flipHint = useFlipHint(
     sections.length > 1 && filteredNews.length > 0 && !loading && !switchingCity && cityPicker === 'closed' && !(modalVisible || comparisonVisible || paywallVisible || filterMenuVisible),
     !!flip || section !== 'front'
@@ -240,8 +247,9 @@ export default function HomeScreen() {
   const othersSoon = useSettled(feedComplete, 1500);
   const othersLater = useSettled(feedComplete, 3500);
   // Scores show on the front, so they come at once.
-  const scoresWanted = inSports || (feedComplete && sections.length > 1);
-  const sportsNewsWanted = inSports || (othersLater && sections.length > 1);
+  const hasSports = sections.some(({ id }) => id === 'sports');
+  const scoresWanted = inSports || (feedComplete && hasSports);
+  const sportsNewsWanted = inSports || (othersLater && hasSports);
   const [goingOutOpened, setGoingOutOpened] = useState(false);
   useEffect(() => {
     if (inGoingOut) setGoingOutOpened(true);
@@ -251,14 +259,13 @@ export default function HomeScreen() {
   const hasWeather = CITY_REGIONS.includes(readerRegion as Region);
   // Wanted at once: the front page shows the temperature and any warning.
   const weather = useWeather(hasWeather, readerRegion);
-  const goingOut = useGoingOut(inGoingOut || (othersSoon && hasGoingOut), readerRegion);
+  const goingOut = useGoingOut(inGoingOut || inNeighborhood || (othersSoon && hasGoingOut), readerRegion);
   const [foodOpened, setFoodOpened] = useState(false);
   useEffect(() => {
     if (inFood) setFoodOpened(true);
   }, [inFood]);
   const hasFood = sections.some(({ id }) => id === 'food');
-  const food = useFood(inFood || (othersSoon && hasFood), readerRegion);
-  const nearby = useNearby(readerRegion);
+  const food = useFood(inFood || inNeighborhood || (othersSoon && hasFood), readerRegion);
   const sportsNews = useSportsNews(sportsNewsWanted, readerRegion, hiddenTeams);
   const games = useScores(scoresWanted, readerRegion, hiddenTeams);
   const liveGames = useMemo(() => liveScores(teamsFor(readerRegion, hiddenTeams), games), [readerRegion, hiddenTeams, games]);
@@ -609,6 +616,7 @@ export default function HomeScreen() {
   const sportsListRef = useRef<FlatList<FeedRow>>(null);
   const goingOutListRef = useRef<FlatList<any>>(null);
   const foodListRef = useRef<FlatList<any>>(null);
+  const neighborhoodListRef = useRef<FlatList<any>>(null);
   // The team whose score was tapped, until the sports page is scrolled to it.
   const seeking = useRef<string | null>(null);
   // Goes there a few times over, because rows only take their real heights
@@ -967,7 +975,7 @@ export default function HomeScreen() {
         <ThemedText style={styles.datelineText} numberOfLines={1}>
         {sections.length > 2
           ? new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
-          : sections.length > 1
+          : sections.length > 1 && readerRegion !== 'unspecified'
           ? `${cityName(readerRegion as Region)} · ${new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`
           : new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
         </ThemedText>
@@ -986,7 +994,7 @@ export default function HomeScreen() {
         <ShrinkingLogo
           compact={scrolled}
           title={sections.find(({ id }) => id === section)?.masthead}
-          onPressBulb={() => (inSports ? sportsListRef : inGoingOut ? goingOutListRef : inFood ? foodListRef : listRef).current?.scrollToOffset({ offset: 0, animated: true })}
+          onPressBulb={() => (inSports ? sportsListRef : inGoingOut ? goingOutListRef : inFood ? foodListRef : inNeighborhood ? neighborhoodListRef : listRef).current?.scrollToOffset({ offset: 0, animated: true })}
         />
 
         <View style={styles.headerButtons}>
@@ -1152,6 +1160,20 @@ export default function HomeScreen() {
             onOpenArticle={handleOpenArticle}
             listRef={goingOutListRef}
             onScroll={handleScroll('going-out')}
+            bottomInset={insets.bottom}
+          />
+        </View>
+      )}
+      {neighborhoodOpened && nearby.home && (
+        <View style={[StyleSheet.absoluteFill, !inNeighborhood && styles.underneath]} pointerEvents={inNeighborhood ? 'auto' : 'none'} accessibilityElementsHidden={!inNeighborhood} importantForAccessibility={inNeighborhood ? 'auto' : 'no-hide-descendants'}>
+          <NeighborhoodPage
+            home={nearby.home}
+            news={filteredNews}
+            food={food}
+            goingOut={goingOut}
+            onOpenArticle={handleOpenArticle}
+            listRef={neighborhoodListRef}
+            onScroll={handleScroll('neighborhood')}
             bottomInset={insets.bottom}
           />
         </View>

@@ -20,6 +20,7 @@ import { crossLeanService } from '@/services/crossLeanService';
 import { featureFlagsService } from '@/services/featureFlagsService';
 import { notificationService } from '@/services/notificationService';
 import { homeSpot } from '@/services/homeSpot';
+import { findNeighborhood, Neighborhood, suggestNeighborhoods } from '@/utils/neighborhoods';
 import { purchasesService } from '@/services/purchasesService';
 import { ThemePreference } from '@/services/themePreferenceService';
 import { AgeRange, GenderIdentity, preferencesService, UserPreferences } from '@/services/preferencesService';
@@ -172,9 +173,20 @@ export default function PreferencesScreen() {
     await preferencesService.savePreferences(newPrefs);
   };
 
-  const handleNeighborhood = async () => {
+  // A neighborhood picked from the list is saved as is; anything else (a
+  // zip code, a spelling the list doesn't have) is looked up.
+  const handleNeighborhood = async (picked?: Neighborhood) => {
     const city = preferences.location;
-    if (!city || !neighborhood.trim()) return;
+    if (!city || (!picked && !neighborhood.trim())) return;
+    const known = picked ?? findNeighborhood(city, neighborhood);
+    if (known) {
+      const spot = { name: known.name, region: city, lat: known.lat, lng: known.lng };
+      await homeSpot.set(spot);
+      setSavedSpot(spot);
+      setNeighborhood('');
+      setSpotMessage(null);
+      return;
+    }
     setSpotMessage('Looking…');
     const result = await homeSpot.find(neighborhood, city, cityName(city));
     if (result.status === 'found') {
@@ -256,23 +268,41 @@ export default function PreferencesScreen() {
                   </TouchableOpacity>
                 </View>
               ) : (
-                <TextInput
-                  style={[styles.spotInput, { color: Colors[colorScheme].text, borderColor: OutlineSubtle }]}
-                  value={neighborhood}
-                  onChangeText={text => {
-                    setNeighborhood(text);
-                    setSpotMessage(null);
-                  }}
-                  onSubmitEditing={handleNeighborhood}
-                  placeholder={preferences.location === 'philadelphia' ? 'e.g. Fishtown' : 'Neighborhood or zip code'}
-                  placeholderTextColor={Colors[colorScheme].icon}
-                  returnKeyType="search"
-                  autoCorrect={false}
-                  accessibilityLabel="Your neighborhood"
-                />
+                <>
+                  <View style={styles.spotRow}>
+                    <TextInput
+                      style={[styles.spotInput, { color: Colors[colorScheme].text, borderColor: OutlineSubtle }]}
+                      value={neighborhood}
+                      onChangeText={text => {
+                        setNeighborhood(text);
+                        setSpotMessage(null);
+                      }}
+                      onSubmitEditing={() => handleNeighborhood()}
+                      placeholder={preferences.location === 'philadelphia' ? 'e.g. Fishtown' : 'Neighborhood or zip code'}
+                      placeholderTextColor={Colors[colorScheme].icon}
+                      returnKeyType="done"
+                      autoCorrect={false}
+                      accessibilityLabel="Your neighborhood"
+                    />
+                    {neighborhood.trim() ? (
+                      <TouchableOpacity style={styles.spotSave} onPress={() => handleNeighborhood()} accessibilityRole="button" accessibilityLabel={`Save ${neighborhood.trim()}`}>
+                        <Text style={styles.spotSaveText}>Save</Text>
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
+                  {suggestNeighborhoods(preferences.location, neighborhood).length > 0 && (
+                    <ThemedText style={styles.credit}>Neighborhoods © OpenStreetMap contributors</ThemedText>
+                  )}
+                  {suggestNeighborhoods(preferences.location, neighborhood).map(place => (
+                      <TouchableOpacity key={place.name} style={styles.suggestion} onPress={() => handleNeighborhood(place)} accessibilityRole="button" accessibilityLabel={`Choose ${place.name}`}>
+                        <MaterialIcons name="place" size={18} color={Colors[colorScheme].icon} />
+                        <ThemedText style={styles.suggestionText}>{place.name}</ThemedText>
+                      </TouchableOpacity>
+                    ))}
+                </>
               )}
               <ThemedText style={styles.note}>
-                {spotMessage ?? 'Puts the closest restaurants first. It stays on this phone.'}
+                {spotMessage ?? 'Gets its own page, and puts the closest places first. It stays on this phone.'}
               </ThemedText>
             </View>
           )}
@@ -460,13 +490,42 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
     paddingVertical: 6,
+  },
+  spotSave: {
+    backgroundColor: AccentColor,
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+  },
+  spotSaveText: {
+    color: OnAccent,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  suggestion: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: OutlineSubtle,
+  },
+  suggestionText: {
+    fontSize: 16,
+  },
+  credit: {
+    fontSize: 11,
+    opacity: 0.55,
+    marginTop: 2,
   },
   spotName: {
     fontSize: 17,
     fontWeight: '600',
   },
   spotInput: {
+    flex: 1,
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 12,
