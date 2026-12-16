@@ -725,8 +725,9 @@ describe('HomeScreen', () => {
     it('turns to sports and back', async () => {
       render(<HomeScreen />);
       fireEvent.press(await screen.findByLabelText('Sports'));
-      await waitFor(() => expect(screen.getByText('Eagles Injury Report')).toBeTruthy());
-      expect(screen.getByText('Injury')).toBeTruthy();
+      // The headline can also be up front, in Around Philadelphia: wait for the page's tag.
+      await waitFor(() => expect(screen.getByText('Injury')).toBeTruthy());
+      expect(screen.getAllByText('Eagles Injury Report').length).toBeGreaterThan(0);
       expect(screen.queryByLabelText('Listen to your daily briefing')).toBeNull();
 
       // A tap while the page is still turning is let go, so tap till it takes.
@@ -744,7 +745,7 @@ describe('HomeScreen', () => {
       mockAiService.explainNews.mockResolvedValue({ summary: 'A fact.', impact: 'The Eagles are thin at corner.', level: 'direct' });
       render(<HomeScreen />);
       fireEvent.press(await screen.findByLabelText('Sports'));
-      await screen.findByText('Eagles Injury Report');
+      await screen.findByText('Injury');
       const buttons = screen.getAllByText('Illuminate');
       fireEvent.press(buttons[buttons.length - 1]);
 

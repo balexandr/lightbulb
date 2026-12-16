@@ -28,6 +28,8 @@ import { GoingOutPage } from '@/components/GoingOutPage';
 import { noteSwipe, PageSwipe, tapped } from '@/components/SwipeToRemove';
 import { TodayCard, TodayState } from '@/components/TodayCard';
 import { TeamHeader } from '@/components/TeamHeader';
+import { TeaserCard } from '@/components/TeaserCard';
+import { teasers } from '@/utils/teaser';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { CITY_REGIONS, DISABLED_BY_DEFAULT_SOURCES, feedServesRegion, isLocalFeed, LEAN_LABELS, Region, REGION_LABELS, RSS_FEEDS } from '@/constants/newsConfig';
@@ -256,14 +258,15 @@ export default function HomeScreen() {
   const relatedArticlesIndex = useMemo(() => new Map([...newsRelated, ...sportsRelated]), [newsRelated, sportsRelated]);
   // A game still shows if the team's stories are all up in Big News.
   const playing = teamsFor(readerRegion, hiddenTeams).filter(team => teamScores(team, games).length > 0).map(({ name }) => name).join();
+  const sportsGroups = useMemo(() => arrangeSports(sportsNews.items, sportsRelated), [sportsNews.items, sportsRelated]);
   const sportsRows = useMemo<FeedRow[]>(() => {
-    const arranged = arrangeSports(sportsNews.items, sportsRelated);
+    const arranged = sportsGroups;
     const bare = arranged.length > 0 ? playing.split(',').filter(name => name && !arranged.some(({ label }) => label === name)) : [];
     return [...arranged, ...bare.map(label => ({ label, items: [] }))].flatMap(({ label, items }, s) => [
       { type: 'header' as const, key: `sports-${label}`, label, team: teamsFor(readerRegion).find(({ name }) => name === label) },
       ...items.map((item, i) => ({ type: 'article' as const, key: item.id, item, isLead: s === 0 && i === 0, tag: sportsTag(item.title) })),
     ]);
-  }, [sportsNews.items, sportsRelated, readerRegion, playing]);
+  }, [sportsGroups, readerRegion, playing]);
 
   useEffect(() => {
     sportsRows
@@ -334,6 +337,17 @@ export default function HomeScreen() {
           }
         : today,
     [today, rssSources, selectedSources, removedToday.removed]
+  );
+  // No "What affects you today": a taste of Going Out and Food & Drink instead.
+  const noToday = visibleToday.status === 'hidden' || (visibleToday.status === 'ready' && visibleToday.stories.length === 0);
+  const aroundTown = useMemo(
+    () =>
+      noToday
+        ? teasers(goingOut.status === 'ready' ? goingOut.listings : null, food.status === 'ready' ? food.listings : null, new Date(), sportsGroups).filter(teaser =>
+            sections.some(({ id }) => id === teaser.section)
+          )
+        : [],
+    [noToday, goingOut, food, sections, sportsGroups]
   );
   const shownAbove = useMemo(() => (visibleToday.status === 'ready' ? visibleToday.stories.map(story => story.item.id) : []), [visibleToday]);
   // The local papers' own what's-on stories, for Going Out.
@@ -1049,6 +1063,7 @@ export default function HomeScreen() {
             <>
               {hasWeather && <WeatherWarning state={weather} onPress={openWeather} />}
               <TodayCard state={visibleToday} onPickCity={() => setCityPicker('open')} onOpenStory={story => handleIlluminate(story.item)} onRemove={story => removedToday.remove(story.item.id)} />
+              {readerRegion !== 'unspecified' && <TeaserCard cityName={cityName(readerRegion)} teasers={aroundTown} onOpen={goTo} onOpenArticle={handleOpenArticle} />}
               <DeadlinesCard
                 deadlines={deadlines}
                 canRemind={notificationService.isSupported()}
