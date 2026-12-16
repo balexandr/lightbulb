@@ -5,9 +5,10 @@ import { NeighborhoodPage } from './NeighborhoodPage';
 
 const home = { name: 'Fishtown', region: 'philadelphia' as const, lat: 39.9713, lng: -75.1338 };
 const story = (title: string, description?: string) => ({ id: title, title, url: `https://e.com/${title.length}`, source: { name: 'WHYY', type: 'rss' as const }, publishedAt: new Date(), description });
+const onIlluminate = jest.fn();
 const page = (news: object[], food: object = { status: 'loading' }, goingOut: object = { status: 'loading' }) => {
   const onOpenArticle = jest.fn();
-  render(<NeighborhoodPage home={home} news={news as never} food={food as never} goingOut={goingOut as never} onOpenArticle={onOpenArticle} listRef={createRef()} onScroll={jest.fn()} bottomInset={0} />);
+  render(<NeighborhoodPage home={home} news={news as never} food={food as never} goingOut={goingOut as never} onOpenArticle={onOpenArticle} onIlluminate={onIlluminate} related={new Map()} listRef={createRef()} onScroll={jest.fn()} bottomInset={0} />);
   return onOpenArticle;
 };
 
@@ -37,4 +38,13 @@ it('lists the closest Critics’ Picks with a walk time, and quizzo nearby', () 
   expect(screen.getByText('Johnny Brenda’s')).toBeTruthy();
   expect(screen.getByText(/8:00 PM · Fishtown/)).toBeTruthy();
   expect(screen.queryByText('Far Bar')).toBeNull();
+});
+
+it('offers Illuminate on a story with enough to explain, as the front page does', () => {
+  const long = 'The Fishtown pier reopens after two years of repairs, with new lighting, a fishing deck and longer hours through the summer season ahead.';
+  page([story('Fishtown pier reopens', long), story('Fishtown in brief')]);
+  const buttons = screen.getAllByTestId('illuminate-button');
+  expect(buttons).toHaveLength(1);
+  fireEvent.press(buttons[0]);
+  expect(onIlluminate).toHaveBeenCalledWith(expect.objectContaining({ title: 'Fishtown pier reopens' }));
 });

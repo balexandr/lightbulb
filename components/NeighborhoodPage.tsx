@@ -2,6 +2,7 @@ import { RefObject, useMemo } from 'react';
 import { FlatList, Linking, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import { ArticleImage } from '@/components/ArticleImage';
+import { IlluminateButton } from '@/components/IlluminateButton';
 import { tapped } from '@/components/SwipeToRemove';
 import { ThemedText } from '@/components/themed-text';
 import { Colors, Divider, HeadlineFont } from '@/constants/theme';
@@ -10,6 +11,7 @@ import { GoingOutState } from '@/hooks/use-going-out';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { HomeSpot } from '@/services/homeSpot';
 import { NewsItem } from '@/types/news';
+import { canIlluminate } from '@/utils/canIlluminate';
 import { byDistance, milesBetween, walkOrMiles } from '@/utils/distance';
 import { awardLabel, foodStoryItem, MichelinPick } from '@/utils/food';
 import { QuizzoNight, WEEKDAYS } from '@/utils/goingOut';
@@ -35,6 +37,11 @@ interface NeighborhoodPageProps {
   food: FoodState;
   goingOut: GoingOutState;
   onOpenArticle: (item: NewsItem) => void;
+  // The same Illuminate as the front page: about the city, never the
+  // neighborhood, which stays on the phone.
+  onIlluminate: (item: NewsItem) => void;
+  // Other outlets' takes on a story, which can give Illuminate enough to go on.
+  related: Map<string, NewsItem[]>;
   listRef: RefObject<FlatList<any> | null>;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   bottomInset: number;
@@ -46,7 +53,7 @@ const about = (item: NewsItem, place: string) => names(item.title, place) || nam
 // The reader's own neighborhood: the local news that names it or the ones
 // next door, the closest Critics' Picks, and quizzo nearby. All from what
 // the other pages already have.
-export function NeighborhoodPage({ home, news, food, goingOut, onOpenArticle, listRef, onScroll, bottomInset }: NeighborhoodPageProps) {
+export function NeighborhoodPage({ home, news, food, goingOut, onOpenArticle, onIlluminate, related, listRef, onScroll, bottomInset }: NeighborhoodPageProps) {
   const colors = Colors[useColorScheme() ?? 'light'];
 
   const rows = useMemo<Row[]>(() => {
@@ -110,18 +117,23 @@ export function NeighborhoodPage({ home, news, food, goingOut, onOpenArticle, li
         );
       case 'story':
         return (
-          <TouchableOpacity style={styles.row} onPress={tapped(() => onOpenArticle(row.item))} accessibilityRole="link">
-            <View style={styles.words}>
-              {row.place && <ThemedText style={styles.label}>{row.place}</ThemedText>}
-              <ThemedText style={styles.name} numberOfLines={3}>
-                {row.item.title}
-              </ThemedText>
-              <ThemedText style={styles.meta}>
+          <View style={styles.story}>
+            <TouchableOpacity style={styles.storyTop} onPress={tapped(() => onOpenArticle(row.item))} accessibilityRole="link">
+              <View style={styles.words}>
+                {row.place && <ThemedText style={styles.label}>{row.place}</ThemedText>}
+                <ThemedText style={styles.name} numberOfLines={3}>
+                  {row.item.title}
+                </ThemedText>
+              </View>
+              {row.item.imageUrl && <ArticleImage uri={row.item.imageUrl} variant="thumb" />}
+            </TouchableOpacity>
+            <View style={styles.storyBottom}>
+              <ThemedText style={[styles.meta, styles.words]} numberOfLines={1}>
                 {row.item.source.name} · {formatRelativeTime(row.item.publishedAt)}
               </ThemedText>
+              {canIlluminate(row.item, related.get(row.item.id)) && <IlluminateButton onPress={tapped(() => onIlluminate(row.item))} />}
             </View>
-            {row.item.imageUrl && <ArticleImage uri={row.item.imageUrl} variant="thumb" />}
-          </TouchableOpacity>
+          </View>
         );
       case 'pick':
         return (
@@ -188,6 +200,22 @@ const styles = StyleSheet.create({
   },
   words: {
     flex: 1,
+  },
+  story: {
+    marginHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Divider,
+  },
+  storyTop: {
+    flexDirection: 'row',
+    gap: 14,
+  },
+  storyBottom: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 4,
   },
   label: {
     fontSize: 12,

@@ -1179,6 +1179,8 @@ export default function HomeScreen() {
             food={food}
             goingOut={goingOut}
             onOpenArticle={handleOpenArticle}
+            onIlluminate={handleIlluminate}
+            related={relatedArticlesIndex}
             listRef={neighborhoodListRef}
             onScroll={handleScroll('neighborhood')}
             bottomInset={insets.bottom}
