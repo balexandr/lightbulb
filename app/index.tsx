@@ -38,6 +38,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useFlipHint } from '@/hooks/use-flip-hint';
 import { useWeather } from '@/hooks/use-weather';
 import { useFood } from '@/hooks/use-food';
+import { useNearby } from '@/hooks/use-nearby';
 import { useGoingOut } from '@/hooks/use-going-out';
 import { usePageFlip } from '@/hooks/use-page-flip';
 import { useRemovedToday } from '@/hooks/use-removed-today';
@@ -247,6 +248,7 @@ export default function HomeScreen() {
   }, [inFood]);
   const hasFood = sections.some(({ id }) => id === 'food');
   const food = useFood(inFood || (feedComplete && hasFood), readerRegion);
+  const nearby = useNearby(readerRegion);
   const sportsNews = useSportsNews(sportsWanted, readerRegion, hiddenTeams);
   const games = useScores(sportsWanted, readerRegion, hiddenTeams);
   const liveGames = useMemo(() => liveScores(teamsFor(readerRegion, hiddenTeams), games), [readerRegion, hiddenTeams, games]);
@@ -1134,6 +1136,7 @@ export default function HomeScreen() {
       {foodOpened && (
         <View style={[StyleSheet.absoluteFill, !inFood && styles.underneath]} pointerEvents={inFood ? 'auto' : 'none'} accessibilityElementsHidden={!inFood} importantForAccessibility={inFood ? 'auto' : 'no-hide-descendants'}>
           <FoodPage
+            nearby={nearby}
             state={food}
             cityName={cityName(readerRegion as Region)}
             onOpenArticle={handleOpenArticle}

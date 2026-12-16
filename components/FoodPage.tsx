@@ -1,3 +1,4 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { RefObject, useMemo, useState } from 'react';
 import { FlatList, Linking, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -8,8 +9,10 @@ import { ThemedText } from '@/components/themed-text';
 import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { FoodState } from '@/hooks/use-food';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Nearby } from '@/hooks/use-nearby';
 import { NewsItem } from '@/types/news';
 import { awardLabel, bookingFor, directionsTo, FoodKind, FoodStory, foodStoryItem, MichelinPick } from '@/utils/food';
+import { byDistance, formatMiles, milesBetween } from '@/utils/distance';
 import { formatRelativeTime } from '@/utils/relativeTime';
 import { logger } from '@/utils/logger';
 
@@ -25,7 +28,7 @@ const SECTIONS: { kind: FoodKind; title: string; max: number }[] = [
 ];
 
 type Row =
-  | { type: 'heading'; key: string; title: string }
+  | { type: 'heading'; key: string; title: string; nearest?: boolean }
   | { type: 'story'; key: string; story: FoodStory }
   | { type: 'pick'; key: string; pick: MichelinPick }
   | { type: 'more'; key: string; count: number }
@@ -34,6 +37,7 @@ type Row =
 interface FoodPageProps {
   state: FoodState;
   cityName: string;
+  nearby: Nearby;
   onOpenArticle: (item: NewsItem) => void;
   listRef: RefObject<FlatList<any> | null>;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
@@ -42,7 +46,7 @@ interface FoodPageProps {
 
 const open = (url: string) => Linking.openURL(url).catch(error => logger.error('Cannot open URL:', url, error));
 
-export function FoodPage({ state, cityName, onOpenArticle, listRef, onScroll, bottomInset }: FoodPageProps) {
+export function FoodPage({ state, cityName, nearby, onOpenArticle, listRef, onScroll, bottomInset }: FoodPageProps) {
   const colors = Colors[useColorScheme() ?? 'light'];
   const [allPicks, setAllPicks] = useState(false);
 
@@ -60,8 +64,9 @@ export function FoodPage({ state, cityName, onOpenArticle, listRef, onScroll, bo
 
     section('opened');
     if (picks.length) {
-      const shown = allPicks ? picks : picks.slice(0, PICKS_SHORT);
-      out.push({ type: 'heading', key: 'picks', title: "Critics' Picks" });
+      const ordered = nearby.here ? byDistance(picks, nearby.here) : picks;
+      const shown = allPicks ? ordered : ordered.slice(0, PICKS_SHORT);
+      out.push({ type: 'heading', key: 'picks', title: "Critics' Picks", nearest: true });
       shown.forEach(pick => out.push({ type: 'pick', key: `pick-${pick.guide}`, pick }));
       if (picks.length > shown.length) out.push({ type: 'more', key: 'picks-more', count: picks.length - shown.length });
       out.push({ type: 'credit', key: 'picks-credit', text: 'Stars and Bib Gourmands from the MICHELIN Guide. Bib Gourmand means good cooking at a good price.' });
@@ -71,7 +76,7 @@ export function FoodPage({ state, cityName, onOpenArticle, listRef, onScroll, bo
     section('guide');
     section('news');
     return out;
-  }, [state, allPicks]);
+  }, [state, allPicks, nearby.here]);
 
   const renderRow = ({ item: row }: { item: Row }) => {
     switch (row.type) {
@@ -81,6 +86,20 @@ export function FoodPage({ state, cityName, onOpenArticle, listRef, onScroll, bo
             <ThemedText style={styles.headingTitle} accessibilityRole="header">
               {row.title}
             </ThemedText>
+            {row.nearest && (
+              <TouchableOpacity
+                style={[styles.toggle, nearby.on ? styles.primary : { borderColor: colors.text }]}
+                onPress={nearby.toggle}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: nearby.on }}
+                accessibilityLabel="Nearest first"
+                accessibilityHint={nearby.denied ? 'Location is off for Lightbulb. Opens Settings.' : 'Puts the closest first, using your location on this phone'}>
+                <MaterialCommunityIcons name="near-me" size={14} color={nearby.on ? OnAccent : colors.text} />
+                <Text style={[styles.buttonText, styles.toggleText, { color: nearby.on ? OnAccent : colors.text }]} numberOfLines={1}>
+                  {nearby.on && nearby.neighborhood ? `Near ${nearby.neighborhood}` : 'Nearest'}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         );
       case 'story': {
@@ -102,7 +121,8 @@ export function FoodPage({ state, cityName, onOpenArticle, listRef, onScroll, bo
       case 'pick': {
         const { pick } = row;
         const booking = bookingFor(pick, cityName);
-        const about = [pick.cuisine, pick.price].filter(Boolean).join(' · ');
+        const away = nearby.here && pick.lat != null && pick.lng != null ? formatMiles(milesBetween(nearby.here, { lat: pick.lat, lng: pick.lng })) : undefined;
+        const about = [away, pick.cuisine, pick.price].filter(Boolean).join(' · ');
         return (
           <View style={styles.pick}>
             <TouchableOpacity onPress={tapped(() => open(pick.guide))} accessibilityRole="link" accessibilityHint="Opens it in the MICHELIN Guide">
@@ -153,6 +173,7 @@ export function FoodPage({ state, cityName, onOpenArticle, listRef, onScroll, bo
       data={rows}
       keyExtractor={row => row.key}
       renderItem={renderRow}
+      extraData={nearby}
       onScroll={onScroll}
       scrollEventThrottle={16}
       contentContainerStyle={{ paddingBottom: bottomInset + 24 }}
@@ -187,6 +208,19 @@ const styles = StyleSheet.create({
     fontSize: 21,
     lineHeight: 28,
     letterSpacing: -0.5,
+  },
+  toggleText: {
+    maxWidth: 150,
+  },
+  toggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
   row: {
     marginHorizontal: 16,

@@ -1,13 +1,14 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Link, useFocusEffect } from 'expo-router';
 import { ReactNode, useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CityPicker, cityName } from '@/components/CityPicker';
 import { PaywallModal } from '@/components/PaywallModal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { CITY_CENTERS } from '@/constants/cityCenters';
 import { Region } from '@/constants/newsConfig';
 import { SPORT_LABELS, teamsFor } from '@/constants/sports';
 import { AccentColor, Colors, HeadlineFont, OnAccent, OutlineSubtle } from '@/constants/theme';
@@ -18,6 +19,7 @@ import { aiConsentService } from '@/services/aiConsentService';
 import { crossLeanService } from '@/services/crossLeanService';
 import { featureFlagsService } from '@/services/featureFlagsService';
 import { notificationService } from '@/services/notificationService';
+import { homeSpot } from '@/services/homeSpot';
 import { purchasesService } from '@/services/purchasesService';
 import { ThemePreference } from '@/services/themePreferenceService';
 import { AgeRange, GenderIdentity, preferencesService, UserPreferences } from '@/services/preferencesService';
@@ -106,6 +108,10 @@ export default function PreferencesScreen() {
   const [cityPickerVisible, setCityPickerVisible] = useState(false);
   const insets = useSafeAreaInsets();
   const [restoreMessage, setRestoreMessage] = useState<string | null>(null);
+  // The neighborhood for "nearest first", as typed and as found.
+  const [neighborhood, setNeighborhood] = useState('');
+  const [savedSpot, setSavedSpot] = useState<{ name: string; region: Region } | null>(null);
+  const [spotMessage, setSpotMessage] = useState<string | null>(null);
 
   useEffect(() => {
     crossLeanService.getMonthlyCount().then(setCrossLeanCount);
@@ -123,6 +129,7 @@ export default function PreferencesScreen() {
   const loadPreferences = async () => {
     const prefs = await preferencesService.getPreferences();
     setPreferences(prefs);
+    setSavedSpot(await homeSpot.get());
     setAiAllowed((await aiConsentService.get()) === 'allowed');
   };
 
@@ -163,6 +170,27 @@ export default function PreferencesScreen() {
     };
     setPreferences(newPrefs);
     await preferencesService.savePreferences(newPrefs);
+  };
+
+  const handleNeighborhood = async () => {
+    const city = preferences.location;
+    if (!city || !neighborhood.trim()) return;
+    setSpotMessage('Looking…');
+    const result = await homeSpot.find(neighborhood, city, cityName(city));
+    if (result.status === 'found') {
+      await homeSpot.set(result.spot);
+      setSavedSpot(result.spot);
+      setNeighborhood('');
+      setSpotMessage(null);
+    } else {
+      setSpotMessage(result.status === 'unavailable' ? "Couldn't look that up. Check your connection and try again." : `Couldn't find "${neighborhood.trim()}" in ${cityName(city)}.`);
+    }
+  };
+
+  const handleClearNeighborhood = async () => {
+    await homeSpot.set(null);
+    setSavedSpot(null);
+    setSpotMessage(null);
   };
 
   const handleGenderChange = async (gender: GenderIdentity) => {
@@ -217,6 +245,37 @@ export default function PreferencesScreen() {
             <ThemedText style={styles.cityName}>{preferences.location ? cityName(preferences.location) : 'Choose your city'}</ThemedText>
             <MaterialIcons name="chevron-right" size={26} color={Colors[colorScheme].icon} />
           </TouchableOpacity>
+          {preferences.location && CITY_CENTERS[preferences.location] && (
+            <View style={styles.field}>
+              <ThemedText style={styles.fieldLabel}>Your neighborhood</ThemedText>
+              {savedSpot?.region === preferences.location ? (
+                <View style={styles.spotRow}>
+                  <ThemedText style={styles.spotName}>{savedSpot.name}</ThemedText>
+                  <TouchableOpacity onPress={handleClearNeighborhood} accessibilityRole="button" accessibilityLabel={`Remove ${savedSpot.name}`} hitSlop={8}>
+                    <MaterialIcons name="close" size={20} color={Colors[colorScheme].icon} />
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <TextInput
+                  style={[styles.spotInput, { color: Colors[colorScheme].text, borderColor: OutlineSubtle }]}
+                  value={neighborhood}
+                  onChangeText={text => {
+                    setNeighborhood(text);
+                    setSpotMessage(null);
+                  }}
+                  onSubmitEditing={handleNeighborhood}
+                  placeholder={preferences.location === 'philadelphia' ? 'e.g. Fishtown' : 'Neighborhood or zip code'}
+                  placeholderTextColor={Colors[colorScheme].icon}
+                  returnKeyType="search"
+                  autoCorrect={false}
+                  accessibilityLabel="Your neighborhood"
+                />
+              )}
+              <ThemedText style={styles.note}>
+                {spotMessage ?? 'Puts the closest restaurants first. It stays on this phone.'}
+              </ThemedText>
+            </View>
+          )}
           {!notificationService.isSupported() ? (
             <ThemedText style={styles.note}>
               Morning alert: Not available on web - open the app on iOS or Android to enable this.
@@ -399,6 +458,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 48,
+  },
+  spotRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 6,
+  },
+  spotName: {
+    fontSize: 17,
+    fontWeight: '600',
+  },
+  spotInput: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
   },
   cityName: {
     fontSize: 17,

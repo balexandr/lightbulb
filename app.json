@@ -81,7 +81,13 @@
           "color": "#ffffff"
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Lightbulb uses your location to put the closest restaurants and shows first. It never leaves your phone."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

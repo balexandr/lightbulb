@@ -42,7 +42,8 @@ device.
 
 The app does not collect your name, email address, exact age, or
 precise location, and nothing in the app's Preferences screen asks for
-them.
+them. (The optional "Nearest" switch reads your phone's location, but
+only on the phone; see Food & Drink below.)
 
 **Political opinion is treated as sensitive data in some jurisdictions**
 (e.g. "special category data" under GDPR Article 9, "sensitive personal
@@ -197,6 +198,19 @@ server fetches these by city (the city's center and a radius) and keeps
 them a short while; none of these services learns anything about you.
 Tapping an event opens the seller's or club's own page, where its privacy
 policy applies.
+
+The Food & Drink page lists **MICHELIN Guide** stars and Bib Gourmands
+(names, addresses, and links only) and headlines from local food writers'
+public feeds, such as **Eater**. Our server fetches these by city. If you
+turn on **"Nearest"**, your phone asks for your location and the app uses
+it on your phone to put the closest places first. Your location is never
+sent to us or anyone else, and turning the switch off stops it; you can
+also turn location off for Lightbulb in your phone's Settings. Instead of
+your location, you can type a neighborhood in Preferences; it's looked
+up once with Apple's maps service and kept only on your phone. Booking,
+directions, and website buttons open Resy, OpenTable, Tock, SevenRooms,
+Apple Maps, or the restaurant's own site, where their privacy policies
+apply.
 
 On the web version of the app, RSS and article-image fetches are routed
 through our own server (`/api/rss-proxy`), not a third party, to work

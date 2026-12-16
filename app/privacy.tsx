@@ -33,7 +33,9 @@ export default function PrivacyPolicyScreen() {
           account we control (except your city, if you turn on the morning alert). You can change or clear any of them anytime in Preferences.
         </ThemedText>
         <ThemedText style={styles.paragraph}>
-          We do not currently collect your name, email address, exact age, or precise location.
+          We do not currently collect your name, email address, exact age, or precise location. (The
+          optional &quot;Nearest&quot; switch reads your phone&apos;s location, but only on the phone; see
+          Food &amp; Drink below.)
         </ThemedText>
 
         <ThemedText type="subtitle" style={styles.heading}>The &quot;Illuminate&quot; AI feature</ThemedText>
@@ -110,6 +112,16 @@ export default function PrivacyPolicyScreen() {
           Google Sheet kept by local fans. Our server fetches these by city, so none of them learns
           anything about you. Tapping an event opens the seller&apos;s or club&apos;s own page, where its
           privacy policy applies.
+        </ThemedText>
+        <ThemedText style={styles.paragraph}>
+          The Food &amp; Drink page lists MICHELIN Guide stars and Bib Gourmands (names, addresses, and
+          links only) and headlines from local food writers&apos; public feeds, such as Eater. Our server
+          fetches these by city. If you turn on &quot;Nearest,&quot; your phone asks for your location and the
+          app uses it on your phone to put the closest places first. Your location is never sent to us or
+          anyone else, and turning the switch off stops it. You can also turn location off for Lightbulb in
+          your phone&apos;s Settings. Instead of your location, you can type a neighborhood in Preferences;
+          it&apos;s looked up once with Apple&apos;s maps service and kept only on your phone. Booking, directions, and website buttons open Resy, OpenTable, Tock,
+          SevenRooms, Apple Maps, or the restaurant&apos;s own site, where their privacy policies apply.
         </ThemedText>
 
         <ThemedText type="subtitle" style={styles.heading}>What we don&apos;t do</ThemedText>

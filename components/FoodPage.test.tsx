@@ -6,9 +6,10 @@ import { FoodPage } from './FoodPage';
 
 const pick = (name: string, extra: object = {}) => ({ name, award: '1 Star', cuisine: 'Contemporary', price: '$$$$', address: '261 S. 21st St., Philadelphia, PA', guide: `https://guide.michelin.com/${name}`, ...extra });
 const story = (title: string, kind: string) => ({ title, url: `https://philly.eater.com/${title.length}`, outlet: 'Eater Philly', publishedAt: new Date().toISOString(), kind });
-const page = (listings: object) => {
+const off = { on: false, here: null, neighborhood: null, denied: false, toggle: jest.fn() };
+const page = (listings: object, nearby: object = off) => {
   const onOpenArticle = jest.fn();
-  render(<FoodPage state={{ status: 'ready', listings: { picks: [], stories: [], ...listings } } as never} cityName="Philadelphia" onOpenArticle={onOpenArticle} listRef={createRef()} onScroll={jest.fn()} bottomInset={0} />);
+  render(<FoodPage state={{ status: 'ready', listings: { picks: [], stories: [], ...listings } } as never} cityName="Philadelphia" nearby={{ ...off, ...nearby }} onOpenArticle={onOpenArticle} listRef={createRef()} onScroll={jest.fn()} bottomInset={0} />);
   return onOpenArticle;
 };
 
@@ -33,4 +34,29 @@ it("lists the Guide's picks with a way to book, eight at first", () => {
   expect(screen.getAllByText('Find on OpenTable').length).toBeGreaterThan(0);
   fireEvent.press(screen.getByText('Show 2 more'));
   expect(screen.queryByText('Show 2 more')).toBeNull();
+});
+
+it('puts the nearest picks first, with how far, once the reader turns it on', () => {
+  const picks = [pick('Far Away', { lat: 40.1, lng: -75.1 }), pick('Next Door', { lat: 39.953, lng: -75.164 })];
+  page({ picks });
+  expect(screen.getAllByText(/Far Away|Next Door/).map(node => node.props.children)).toEqual(['Far Away', 'Next Door']);
+  expect(screen.getByRole('switch', { name: 'Nearest first' }).props.accessibilityState).toEqual({ checked: false });
+
+  screen.unmount();
+  page({ picks }, { on: true, here: { lat: 39.9524, lng: -75.1636 } });
+  expect(screen.getAllByText(/Far Away|Next Door/).map(node => node.props.children)).toEqual(['Next Door', 'Far Away']);
+  expect(screen.getByText('0.1 mi · Contemporary · $$$$')).toBeTruthy();
+});
+
+it('asks for the location only when the switch is tapped', () => {
+  const toggle = jest.fn();
+  page({ picks: [pick('Vetri')] }, { toggle });
+  expect(toggle).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByRole('switch', { name: 'Nearest first' }));
+  expect(toggle).toHaveBeenCalledTimes(1);
+});
+
+it("names the reader's neighborhood on the switch when sorting by it", () => {
+  page({ picks: [pick('Vetri', { lat: 39.95, lng: -75.16 })] }, { on: true, here: { lat: 39.97, lng: -75.13 }, neighborhood: 'Fishtown' });
+  expect(screen.getByText('Near Fishtown')).toBeTruthy();
 });
