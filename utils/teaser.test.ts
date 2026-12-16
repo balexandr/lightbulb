@@ -45,6 +45,11 @@ describe('teasers', () => {
     });
   });
 
+  it('never shows a blank', () => {
+    const [row] = teasers({ events: [event('  ', '2026-12-15', '21:00'), event('Late Set', '2026-12-15', '21:30')] }, null, now, [{ label: 'Eagles', items: [{ title: '' } as never] }]);
+    expect(row.items.map(item => item.text)).toEqual(['Late Set · Helium · 9:30 PM']);
+  });
+
   it('offers nothing when there is nothing', () => {
     expect(teasers({ events: [] }, { picks: [], stories: [] }, now, [])).toEqual([]);
   });

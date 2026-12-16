@@ -58,18 +58,25 @@ function useStill(): boolean {
 function TeaserRow({ teaser, delay, still, divided, opener }: { teaser: Teaser; delay: number; still: boolean; divided: boolean; opener: Opener }) {
   const colors = Colors[useColorScheme() ?? 'light'];
   const [index, setIndex] = useState(0);
+  const [previous, setPrevious] = useState<number | null>(null);
+  // Each item's height, so the row is as tall as its tallest and no taller.
+  const [heights, setHeights] = useState<Record<number, number>>({});
   const fade = useRef(new Animated.Value(1)).current;
   const count = teaser.items.length;
 
   useEffect(() => {
     setIndex(0);
+    setPrevious(null);
     if (still || count < 2) return;
     let timer: ReturnType<typeof setTimeout>;
+    let at = 0;
     const turn = () => {
-      Animated.timing(fade, { toValue: 0, duration: FADE_MS, useNativeDriver: true }).start(() => {
-        setIndex(i => (i + 1) % count);
-        Animated.timing(fade, { toValue: 1, duration: FADE_MS, useNativeDriver: true }).start();
-      });
+      // A crossfade: the old words leave as the new come, never a blank row.
+      setPrevious(at);
+      at = (at + 1) % count;
+      setIndex(at);
+      fade.setValue(0);
+      Animated.timing(fade, { toValue: 1, duration: FADE_MS, useNativeDriver: true }).start(() => setPrevious(null));
       timer = setTimeout(turn, TURN_MS);
     };
     timer = setTimeout(turn, TURN_MS + delay);
@@ -80,7 +87,17 @@ function TeaserRow({ teaser, delay, still, divided, opener }: { teaser: Teaser; 
     };
   }, [still, count, delay, fade]);
 
-  const item = teaser.items[index % count];
+  const shown = index % count;
+  const item = teaser.items[shown];
+  const tallest = Math.max(0, ...Object.values(heights));
+  const words = (entry: TeaserItem) => (
+    <>
+      <ThemedText style={styles.label}>{entry.label}</ThemedText>
+      <ThemedText style={styles.text} numberOfLines={2}>
+        {entry.text}
+      </ThemedText>
+    </>
+  );
   return (
     <TouchableOpacity
       style={[styles.row, divided && styles.divided]}
@@ -89,16 +106,35 @@ function TeaserRow({ teaser, delay, still, divided, opener }: { teaser: Teaser; 
       accessibilityLabel={`${item.label}: ${item.text}`}
       accessibilityHint={hintFor(item, teaser.section)}
     >
-      <Animated.View style={[styles.words, { opacity: fade }]}>
-        <ThemedText style={styles.label}>{item.label}</ThemedText>
-        <ThemedText style={styles.text} numberOfLines={2}>
-          {item.text}
-        </ThemedText>
-      </Animated.View>
+      <View style={[styles.words, { minHeight: tallest }]}>
+        {/* Unseen copies, to measure each item's height. */}
+        {count > 1 &&
+          teaser.items.map((entry, i) => (
+            <View
+              key={i}
+              style={styles.measure}
+              pointerEvents="none"
+              importantForAccessibility="no-hide-descendants"
+              accessibilityElementsHidden
+              onLayout={({ nativeEvent }) => {
+                const height = nativeEvent.layout.height;
+                setHeights(known => (known[i] === height ? known : { ...known, [i]: height }));
+              }}
+            >
+              {words(entry)}
+            </View>
+          ))}
+        {previous != null && previous !== shown && (
+          <Animated.View style={[styles.layer, { opacity: fade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            {words(teaser.items[previous % count])}
+          </Animated.View>
+        )}
+        <Animated.View style={{ opacity: fade }}>{words(item)}</Animated.View>
+      </View>
       {count > 1 && !still && (
         <View style={styles.dots} importantForAccessibility="no-hide-descendants">
           {teaser.items.map((_, i) => (
-            <View key={i} style={[styles.dot, { backgroundColor: colors.text, opacity: i === index % count ? 0.7 : 0.18 }]} />
+            <View key={i} style={[styles.dot, { backgroundColor: colors.text, opacity: i === shown ? 0.7 : 0.18 }]} />
           ))}
         </View>
       )}
@@ -153,10 +189,24 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Divider,
   },
-  // Room for two lines always, so a row doesn't jump as it turns.
   words: {
     flex: 1,
-    minHeight: 62,
+    justifyContent: 'center',
+  },
+  // Takes no room and isn't seen: only measured.
+  measure: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    opacity: 0,
+  },
+  layer: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    justifyContent: 'center',
   },
   label: {
     fontSize: 12,

@@ -50,9 +50,9 @@ it('opens the page for something that is no one thing', async () => {
 it('turns a row through its items', async () => {
   render(<TeaserCard cityName="Philadelphia" teasers={rows} {...none} />);
   await act(async () => {});
-  expect(screen.getByText('Late Set · Helium · 9:30 PM')).toBeTruthy();
+  expect(screen.getByLabelText('Tonight: Late Set · Helium · 9:30 PM')).toBeTruthy();
   act(() => jest.advanceTimersByTime(TURN_MS + 1000));
-  expect(screen.getByText('Quizzo at 12 bars')).toBeTruthy();
+  expect(screen.getByLabelText('Tonight: Quizzo at 12 bars')).toBeTruthy();
 });
 
 it('holds still for Reduce Motion', async () => {
@@ -60,7 +60,7 @@ it('holds still for Reduce Motion', async () => {
   render(<TeaserCard cityName="Philadelphia" teasers={rows} {...none} />);
   await act(async () => {});
   act(() => jest.advanceTimersByTime(3 * TURN_MS));
-  expect(screen.getByText('Late Set · Helium · 9:30 PM')).toBeTruthy();
+  expect(screen.getByLabelText('Tonight: Late Set · Helium · 9:30 PM')).toBeTruthy();
 });
 
 it('shows nothing with nothing to tease', () => {
