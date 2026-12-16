@@ -23,6 +23,7 @@ import { PaywallModal } from '@/components/PaywallModal';
 import { SectionTabs } from '@/components/SectionTabs';
 import { ShrinkingLogo } from '@/components/ShrinkingLogo';
 import { WeatherNow, WeatherWarning } from '@/components/WeatherNow';
+import { FoodPage } from '@/components/FoodPage';
 import { GoingOutPage } from '@/components/GoingOutPage';
 import { noteSwipe, PageSwipe, tapped } from '@/components/SwipeToRemove';
 import { TodayCard, TodayState } from '@/components/TodayCard';
@@ -36,6 +37,7 @@ import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constant
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useFlipHint } from '@/hooks/use-flip-hint';
 import { useWeather } from '@/hooks/use-weather';
+import { useFood } from '@/hooks/use-food';
 import { useGoingOut } from '@/hooks/use-going-out';
 import { usePageFlip } from '@/hooks/use-page-flip';
 import { useRemovedToday } from '@/hooks/use-removed-today';
@@ -217,6 +219,7 @@ export default function HomeScreen() {
   const inSports = section === 'sports';
   const onFront = section === 'front';
   const inGoingOut = section === 'going-out';
+  const inFood = section === 'food';
   const flipHint = useFlipHint(
     sections.length > 1 && filteredNews.length > 0 && !loading && !switchingCity && cityPicker === 'closed' && !(modalVisible || comparisonVisible || paywallVisible || filterMenuVisible),
     !!flip || section !== 'front'
@@ -238,6 +241,12 @@ export default function HomeScreen() {
   // Wanted at once: the front page shows the temperature and any warning.
   const weather = useWeather(hasWeather, readerRegion);
   const goingOut = useGoingOut(inGoingOut || (feedComplete && hasGoingOut), readerRegion);
+  const [foodOpened, setFoodOpened] = useState(false);
+  useEffect(() => {
+    if (inFood) setFoodOpened(true);
+  }, [inFood]);
+  const hasFood = sections.some(({ id }) => id === 'food');
+  const food = useFood(inFood || (feedComplete && hasFood), readerRegion);
   const sportsNews = useSportsNews(sportsWanted, readerRegion, hiddenTeams);
   const games = useScores(sportsWanted, readerRegion, hiddenTeams);
   const liveGames = useMemo(() => liveScores(teamsFor(readerRegion, hiddenTeams), games), [readerRegion, hiddenTeams, games]);
@@ -575,6 +584,7 @@ export default function HomeScreen() {
   const listRef = useRef<FlatList<FeedRow>>(null);
   const sportsListRef = useRef<FlatList<FeedRow>>(null);
   const goingOutListRef = useRef<FlatList<any>>(null);
+  const foodListRef = useRef<FlatList<any>>(null);
   // The team whose score was tapped, until the sports page is scrolled to it.
   const seeking = useRef<string | null>(null);
   // Goes there a few times over, because rows only take their real heights
@@ -952,7 +962,7 @@ export default function HomeScreen() {
         <ShrinkingLogo
           compact={scrolled}
           title={sections.find(({ id }) => id === section)?.masthead}
-          onPressBulb={() => (inSports ? sportsListRef : inGoingOut ? goingOutListRef : listRef).current?.scrollToOffset({ offset: 0, animated: true })}
+          onPressBulb={() => (inSports ? sportsListRef : inGoingOut ? goingOutListRef : inFood ? foodListRef : listRef).current?.scrollToOffset({ offset: 0, animated: true })}
         />
 
         <View style={styles.headerButtons}>
@@ -1117,6 +1127,18 @@ export default function HomeScreen() {
             onOpenArticle={handleOpenArticle}
             listRef={goingOutListRef}
             onScroll={handleScroll('going-out')}
+            bottomInset={insets.bottom}
+          />
+        </View>
+      )}
+      {foodOpened && (
+        <View style={[StyleSheet.absoluteFill, !inFood && styles.underneath]} pointerEvents={inFood ? 'auto' : 'none'} accessibilityElementsHidden={!inFood} importantForAccessibility={inFood ? 'auto' : 'no-hide-descendants'}>
+          <FoodPage
+            state={food}
+            cityName={cityName(readerRegion as Region)}
+            onOpenArticle={handleOpenArticle}
+            listRef={foodListRef}
+            onScroll={handleScroll('food')}
             bottomInset={insets.bottom}
           />
         </View>
