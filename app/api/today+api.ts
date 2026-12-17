@@ -8,6 +8,7 @@ import { editionDate } from '@/utils/regionTime';
 import { fetchCityNews } from '@/utils/serverNews';
 import { createSharedCache } from '@/utils/sharedCache';
 import { anthropicErrorResponse, normalizeItem } from '@/utils/storyExplainer';
+import { illuminateItem } from '@/utils/illuminateItem';
 import { buildRelatedArticlesIndex } from '@/utils/storyClustering';
 import { pickTodayCandidates } from '@/utils/todayCandidates';
 import { findAffecting, PICK_VERSION } from '@/utils/todayPicker';
@@ -45,11 +46,10 @@ async function makeToday(key: string, region: Region, apiKey: string): Promise<T
   }
   try {
     const news = await fetchCityNews(region);
-    const candidates = pickTodayCandidates(news, buildRelatedArticlesIndex(news), region);
+    const related = buildRelatedArticlesIndex(news);
+    const candidates = pickTodayCandidates(news, related, region);
     if (candidates.length === 0) throw new Error('no news loaded');
-    const items = candidates.map(item =>
-      normalizeItem({ title: item.title, domain: item.domain, source: { name: item.source.name }, description: item.description, url: item.url })
-    );
+    const items = candidates.map(item => normalizeItem(illuminateItem(item, related.get(item.id))));
     const { stories, frontPage, failures } = await findAffecting(createAiClient(apiKey), items, {
       region,
       age: 'unspecified',

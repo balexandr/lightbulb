@@ -8,6 +8,7 @@ import { sendPush } from '@/utils/expoPush';
 import { citiesInTheMorning } from '@/utils/regionTime';
 import { fetchCityNews } from '@/utils/serverNews';
 import { normalizeItem } from '@/utils/storyExplainer';
+import { illuminateItem } from '@/utils/illuminateItem';
 import { buildRelatedArticlesIndex } from '@/utils/storyClustering';
 import { pickTodayCandidates } from '@/utils/todayCandidates';
 import { findAffecting } from '@/utils/todayPicker';
@@ -31,10 +32,9 @@ async function alertCity(anthropic: Anthropic, store: AlertStore, region: Region
     // Every feed down is a failure to retry, not a quiet day.
     if (news.length === 0) throw new Error('no news loaded');
     const fresh = news.filter(item => !alreadySent.has(item.url) && Date.now() - item.publishedAt.getTime() <= MAX_STORY_AGE_MS);
-    const candidates = pickTodayCandidates(fresh, buildRelatedArticlesIndex(fresh), region);
-    const items = candidates.map(item =>
-      normalizeItem({ title: item.title, domain: item.domain, source: { name: item.source.name }, description: item.description, url: item.url })
-    );
+    const related = buildRelatedArticlesIndex(fresh);
+    const candidates = pickTodayCandidates(fresh, related, region);
+    const items = candidates.map(item => normalizeItem(illuminateItem(item, related.get(item.id))));
     if (items.length === 0) return 'nothing';
     const { stories, failures } = await findAffecting(anthropic, items, { region, age: 'unspecified', stance: 'unspecified', gender: 'unspecified' });
     const best = stories.find(story => story.relevance.level === 'direct');
