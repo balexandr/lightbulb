@@ -3,16 +3,19 @@ import { POST as sendPOST } from '@/app/api/send-alerts+api';
 import * as alertStore from '@/utils/alertStore';
 import { sendPush } from '@/utils/expoPush';
 import { fetchCityNews } from '@/utils/serverNews';
+import { fetchAlerts } from '@/utils/serverWeather';
 import { findAffecting } from '@/utils/todayPicker';
 
 jest.mock('@upstash/redis', () => ({ Redis: jest.fn() }));
 jest.mock('@/utils/expoPush', () => ({ sendPush: jest.fn() }));
 jest.mock('@/utils/serverNews', () => ({ fetchCityNews: jest.fn() }));
+jest.mock('@/utils/serverWeather', () => ({ fetchAlerts: jest.fn() }));
 jest.mock('@/utils/todayPicker', () => ({ findAffecting: jest.fn() }));
 
 const mockPush = sendPush as jest.Mock;
 const mockNews = fetchCityNews as jest.Mock;
 const mockFind = findAffecting as jest.Mock;
+const mockWeather = fetchAlerts as jest.Mock;
 
 const TOKEN = 'ExponentPushToken[abcdefghij1234567890]';
 const store = {
@@ -74,6 +77,21 @@ describe('POST /api/send-alerts', () => {
     mockNews.mockResolvedValue([item('a'), item('b')]);
     mockFind.mockResolvedValue({ stories: [story(1, 'direct')], failures: [] });
     mockPush.mockResolvedValue({ sent: 1, gone: [] });
+    mockWeather.mockResolvedValue([]);
+  });
+
+  it('sends a serious weather warning first, once, and spends nothing on AI for it', async () => {
+    const warning = { id: 'nws-1', event: 'Extreme Heat Warning', severity: 'Extreme', instruction: 'Drink plenty of fluids and stay in air conditioning. Check on neighbors.' };
+    mockWeather.mockResolvedValue([{ id: 'nws-0', event: 'Air Quality Alert', severity: 'Moderate' }, warning]);
+    expect((await sendPOST(post('/api/send-alerts', undefined, auth))).status).toBe(200);
+    expect(mockPush).toHaveBeenCalledWith([TOKEN], { title: 'Phoenix: Extreme Heat Warning', body: 'Drink plenty of fluids and stay in air conditioning.', data: { kind: 'weather' } });
+    expect(store.markAlerted).toHaveBeenCalledWith('phoenix', 'weather:nws-1');
+    expect(mockFind).not.toHaveBeenCalled();
+
+    mockPush.mockClear();
+    store.alerted.mockResolvedValue(['weather:nws-1']);
+    await sendPOST(post('/api/send-alerts', undefined, auth));
+    expect(mockPush).toHaveBeenCalledWith([TOKEN], expect.objectContaining({ title: 'Phoenix: what affects you today' }));
   });
 
   afterEach(() => jest.useRealTimers());

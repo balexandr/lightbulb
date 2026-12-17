@@ -1,4 +1,4 @@
-import { currentHour, fromAlerts, fromForecast, fromHourly, iconFor, patioWeather } from './weather';
+import { currentHour, fromAlerts, fromForecast, fromHourly, iconFor, patioWeather, warningBody } from './weather';
 
 const period = (name: string, startTime: string, isDaytime: boolean, temperature: number, shortForecast: string, rain: number | null = null) => ({
   name,
@@ -105,5 +105,19 @@ describe('patio weather', () => {
     expect(patioWeather(hours([95, 93, 90, 89]), now)).toBeNull();
     expect(patioWeather(hours([74, 72, 70, 68], 'Chance Showers'), now)).toBeNull();
     expect(patioWeather(hours([74]), now)).toBeNull();
+  });
+});
+
+describe('warningBody', () => {
+  const alert = { id: '1', event: 'Winter Storm Warning', severity: 'Severe' as const };
+  it("says what to do, in one sentence, or what it is", () => {
+    expect(warningBody({ ...alert, instruction: 'Travel only if you must. Keep a flashlight handy.' })).toBe('Travel only if you must.');
+    expect(warningBody({ ...alert, headline: 'Winter Storm Warning until 7 PM Thursday' })).toBe('Winter Storm Warning until 7 PM Thursday');
+    expect(warningBody(alert)).toBe('Winter Storm Warning');
+  });
+  it('keeps a long one short', () => {
+    const body = warningBody({ ...alert, instruction: 'word '.repeat(80) });
+    expect(body.length).toBeLessThanOrEqual(170);
+    expect(body.endsWith('…')).toBe(true);
   });
 });

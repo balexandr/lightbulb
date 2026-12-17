@@ -7,10 +7,12 @@ import { AlertStore, alertSecret, getAlertStore } from '@/utils/alertStore';
 import { sendPush } from '@/utils/expoPush';
 import { citiesInTheMorning } from '@/utils/regionTime';
 import { fetchCityNews } from '@/utils/serverNews';
+import { fetchAlerts } from '@/utils/serverWeather';
 import { normalizeItem } from '@/utils/storyExplainer';
 import { illuminateItem } from '@/utils/illuminateItem';
 import { buildRelatedArticlesIndex } from '@/utils/storyClustering';
 import { pickTodayCandidates } from '@/utils/todayCandidates';
+import { warningBody, WeatherAlert } from '@/utils/weather';
 import { findAffecting } from '@/utils/todayPicker';
 
 // The morning alert. A scheduler (.github/workflows/morning-alert.yml)
@@ -23,11 +25,34 @@ const MAX_STORY_AGE_MS = 36 * 60 * 60 * 1000;
 
 type CityResult = 'sent' | 'nothing' | 'already' | 'failed';
 
+const SERIOUS: WeatherAlert['severity'][] = ['Extreme', 'Severe'];
+// Kept with the stories already sent, so one warning goes out once.
+const warningKey = (id: string) => `weather:${id}`;
+
+
 async function alertCity(anthropic: Anthropic, store: AlertStore, region: Region, date: string, tokens: string[]): Promise<CityResult> {
   if (!(await store.claimDay(region, date))) return 'already';
   let pushing = false;
   try {
     const alreadySent = new Set(await store.alerted(region));
+    const city = REGION_LABELS[region].replace(/^the /, '');
+
+    // A serious Weather Service warning comes first: it plainly affects
+    // everyone, and costs nothing to find.
+    const warning = (await fetchAlerts(region)).find(alert => SERIOUS.includes(alert.severity) && !alreadySent.has(warningKey(alert.id)));
+    if (warning) {
+      await store.markAlerted(region, warningKey(warning.id));
+      pushing = true;
+      const { sent, gone } = await sendPush(tokens, {
+        title: `${city}: ${warning.event}`,
+        body: warningBody(warning),
+        data: { kind: 'weather' },
+      });
+      await store.unsubscribe(gone);
+      console.info(`Morning alert: ${region} weather warning sent to ${sent} of ${tokens.length}`);
+      return sent > 0 ? 'sent' : 'failed';
+    }
+
     const news = await fetchCityNews(region);
     // Every feed down is a failure to retry, not a quiet day.
     if (news.length === 0) throw new Error('no news loaded');
@@ -47,7 +72,7 @@ async function alertCity(anthropic: Anthropic, store: AlertStore, region: Region
     await store.markAlerted(region, url);
     pushing = true;
     const { sent, gone } = await sendPush(tokens, {
-      title: `${REGION_LABELS[region].replace(/^the /, '')}: what affects you today`,
+      title: `${city}: what affects you today`,
       body: best.relevance.impact,
       data: { url },
     });

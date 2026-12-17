@@ -215,3 +215,13 @@ export function patioWeather(forecast: Forecast, now: Date = new Date()): number
   const nice = ahead.every(hour => hour.temperature >= 60 && hour.temperature <= 88 && !wet.test(hour.summary));
   return nice ? ahead[0].temperature : null;
 }
+
+const BODY_MAX = 170;
+
+// The push about a warning: what to do, if the Weather Service says; else
+// what it is and how long. One sentence.
+export function warningBody(alert: WeatherAlert): string {
+  const text = (alert.instruction ?? alert.headline ?? alert.description ?? alert.event).replace(/\s+/g, ' ').trim();
+  const first = text.match(/^.+?[.!](?=\s|$)/)?.[0] ?? text;
+  return first.length <= BODY_MAX ? first : `${first.slice(0, BODY_MAX - 1).replace(/\s+\S*$/, '')}…`;
+}
