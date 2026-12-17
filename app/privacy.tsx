@@ -124,6 +124,8 @@ export default function PrivacyPolicyScreen() {
           looked up once with Apple&apos;s maps service. Your neighborhood is kept only on your phone, and its
           page is put together there from the news the app already has. Booking, directions, and website buttons open Resy, OpenTable, Tock,
           SevenRooms, Apple Maps, or the restaurant&apos;s own site, where their privacy policies apply.
+          Stories and places you save, and the Quill result Quill hands back when you finish, are kept only on
+          your phone.
         </ThemedText>
 
         <ThemedText type="subtitle" style={styles.heading}>What we don&apos;t do</ThemedText>

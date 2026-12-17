@@ -213,7 +213,8 @@ neighborhood is kept only on your phone, and its page is put together
 there from the news the app already has. Booking,
 directions, and website buttons open Resy, OpenTable, Tock, SevenRooms,
 Apple Maps, or the restaurant's own site, where their privacy policies
-apply.
+apply. Stories and places you save, and the Quill result Quill hands
+back when you finish, are kept only on your phone.
 
 On the web version of the app, RSS and article-image fetches are routed
 through our own server (`/api/rss-proxy`), not a third party, to work
