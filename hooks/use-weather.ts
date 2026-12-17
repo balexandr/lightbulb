@@ -5,10 +5,17 @@ import { CITY_REGIONS, Region } from '@/constants/newsConfig';
 import { Forecast } from '@/utils/weather';
 import { logger } from '@/utils/logger';
 import { getApiBaseUrl } from '@/utils/networkUtils';
+import { fetchAndSave, readSaved } from '@/utils/savedFetch';
 
 // The forecast changes hourly and warnings sooner: ask again when the app
 // comes back after ten minutes.
 const REFRESH_MS = 10 * 60 * 1000;
+// A forecast this recent still says roughly what it's like out, so it's
+// shown at once while the server (which sleeps when idle) wakes up.
+const SAVED_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+// One more try when the first fails, so a slow wake doesn't leave the
+// header empty until the app is reopened.
+const RETRY_MS = 30 * 1000;
 
 // The last forecast, so the weather sheet opens already filled in.
 const latest = new Map<string, Forecast>();
@@ -26,12 +33,12 @@ export function useWeather(wanted: boolean, region: Region | 'unspecified'): Wea
     if (!wanted || !CITY_REGIONS.includes(region as Region)) return;
     let current = true;
     let loadedAt = 0;
-    const load = async () => {
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const key = `weather:${region}`;
+    const load = async (again = true) => {
       if (Date.now() - loadedAt < REFRESH_MS) return;
       try {
-        const response = await fetch(`${getApiBaseUrl()}/api/weather?region=${region}`);
-        if (!response.ok) throw new Error(`Weather request failed (${response.status})`);
-        const forecast: Forecast = await response.json();
+        const forecast = await fetchAndSave<Forecast>(key, `${getApiBaseUrl()}/api/weather?region=${region}`);
         if (!current) return;
         loadedAt = Date.now();
         const ready = { ...forecast, days: forecast.days ?? [], alerts: forecast.alerts ?? [] };
@@ -39,15 +46,23 @@ export function useWeather(wanted: boolean, region: Region | 'unspecified'): Wea
         setState({ status: 'ready', forecast: ready });
       } catch (error: any) {
         logger.info('Could not load the weather:', error?.message);
-        if (current) setState(before => (before.status === 'ready' ? before : { status: 'failed' }));
+        if (!current) return;
+        setState(before => (before.status === 'ready' ? before : { status: 'failed' }));
+        if (again) retry = setTimeout(() => load(false), RETRY_MS);
       }
     };
     const known = latest.get(region);
     setState(known ? { status: 'ready', forecast: known } : { status: 'loading' });
+    if (!known) {
+      readSaved<Forecast>(key, SAVED_MAX_AGE_MS).then(saved => {
+        if (current && saved) setState(before => (before.status === 'ready' ? before : { status: 'ready', forecast: { ...saved, days: saved.days ?? [], alerts: saved.alerts ?? [] } }));
+      });
+    }
     load();
     const subscription = AppState.addEventListener('change', next => next === 'active' && load());
     return () => {
       current = false;
+      clearTimeout(retry);
       subscription.remove();
     };
   }, [wanted, region]);
