@@ -54,7 +54,7 @@ async function pickStories(anthropic: Anthropic, items: IlluminateRequestItem[],
   const response = await anthropic.messages.parse({
     model: CLAUDE_MODEL,
     max_tokens: MAX_TOKENS,
-    temperature: 0,
+    thinking: { type: 'disabled' },
     system: PICK_SYSTEM_PROMPT,
     messages: [{ role: 'user', content: `${todayLine()}\nReader: ${reader}\n\nStories:\n${list}\n\nReturn the story numbers for picks and frontPage.` }],
     output_config: { format: zodOutputFormat(PicksSchema) },

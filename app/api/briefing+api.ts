@@ -12,7 +12,7 @@ import { RateLimiter } from '@/utils/rateLimiter';
 import { createSharedCache } from '@/utils/sharedCache';
 import { getVoiceTokens } from '@/utils/voiceTokens';
 
-const CLAUDE_MODEL = 'claude-haiku-4-5';
+const CLAUDE_MODEL = 'claude-haiku-5-5';
 const MAX_TOKENS = 1024;
 const MAX_ITEMS = 6;
 
@@ -178,7 +178,7 @@ Write the briefing script now, following the system rules above.`;
     const response = await anthropic.messages.parse({
       model: CLAUDE_MODEL,
       max_tokens: MAX_TOKENS,
-      temperature: 0.7,
+      thinking: { type: 'disabled' },
       system: BRIEFING_SYSTEM_PROMPT,
       messages: [{ role: 'user', content: prompt }],
       output_config: { format: zodOutputFormat(BriefingScriptSchema) },

@@ -18,7 +18,7 @@ import { findInventedDates, findInventedYears, stripDates, stripYears } from '@/
 // explanation, shared by /api/illuminate and /api/today so a story gets
 // one answer wherever it shows up.
 
-export const CLAUDE_MODEL = 'claude-haiku-4-5';
+export const CLAUDE_MODEL = 'claude-haiku-5-5';
 export const MAX_TOKENS = 1024;
 
 // Shared across every request this server handles (not per-device like
@@ -40,7 +40,7 @@ const STORY_MAX_LENGTH = 3000;
 
 // Bumped whenever a prompt changes meaningfully, so answers written under
 // the old prompt are never served as if they came from the new one.
-const PROMPT_VERSION = 'v15';
+const PROMPT_VERSION = 'v16';
 
 // Other outlets' coverage of the same story (the client's Compare Coverage
 // grouping). Most outlets don't allow AI to read their articles, so
@@ -296,12 +296,7 @@ Provide a brief, neutral 2-3 sentence summary of what this story describes.`;
     const ask = (messages: Anthropic.MessageParam[]) => anthropic.messages.parse({
       model: CLAUDE_MODEL,
       max_tokens: MAX_TOKENS,
-      // 0, not 0.7 - the prompt's own rule is "must read identically no
-      // matter who asks," which temperature sampling was directly
-      // undercutting (same article could come back with different
-      // wording request to request, defeating the shared cache's premise
-      // that two requests for the same article produce the same thing).
-      temperature: 0,
+      thinking: { type: 'disabled' },
       system: FACT_SYSTEM_PROMPT,
       messages,
       output_config: { format: zodOutputFormat(FactLayerSchema) },
@@ -365,7 +360,7 @@ export async function generateSportsStory(anthropic: Anthropic, item: Illuminate
     const response = await anthropic.messages.parse({
       model: CLAUDE_MODEL,
       max_tokens: 500,
-      temperature: 0,
+      thinking: { type: 'disabled' },
       system: SPORTS_SYSTEM_PROMPT,
       messages: [{ role: 'user', content: `${todayLine()}\nTeam: ${team}\n${story}` }],
       output_config: { format: zodOutputFormat(SportsStorySchema) },
@@ -412,7 +407,7 @@ Story summary: ${factSummary}`;
     const response = await anthropic.messages.parse({
       model: CLAUDE_MODEL,
       max_tokens: MAX_TOKENS,
-      temperature: 0,
+      thinking: { type: 'disabled' },
       system: FAN_SYSTEM_PROMPT,
       messages: [{ role: 'user', content: prompt }],
       output_config: { format: zodOutputFormat(RelevanceLayerSchema) },
@@ -483,12 +478,7 @@ Choose the level, then write the answer, following the system rules above.`;
     const ask = (messages: Anthropic.MessageParam[]) => anthropic.messages.parse({
       model: CLAUDE_MODEL,
       max_tokens: MAX_TOKENS,
-      // Lower than the fact layer's 0 (some natural variation in phrasing
-      // across different buckets is fine/expected here, unlike the fact
-      // layer which must be bucket-independent), but still well below the
-      // old 0.7 that made repeat reads of the same bucket noisier than
-      // they needed to be.
-      temperature: 0.3,
+      thinking: { type: 'disabled' },
       system: RELEVANCE_SYSTEM_PROMPT,
       messages,
       output_config: { format: zodOutputFormat(RelevanceLayerSchema) },
@@ -612,8 +602,7 @@ Describe where the main sides stand, following the system rules above.`;
     const response = await anthropic.messages.parse({
       model: CLAUDE_MODEL,
       max_tokens: MAX_TOKENS,
-      // Same reasoning as the fact layer: identical for every reader.
-      temperature: 0,
+      thinking: { type: 'disabled' },
       system: SIDES_SYSTEM_PROMPT,
       messages: [{ role: 'user', content: prompt }],
       output_config: { format: zodOutputFormat(SidesLayerSchema) },
