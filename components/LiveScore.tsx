@@ -28,7 +28,7 @@ export function LiveScore({ games, onPress }: { games: Headline[]; onPress: (tea
       accessibilityHint={`Opens ${game.team} in Sports`}
     >
       <View style={styles.dot} />
-      <ThemedText style={styles.text} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+      <ThemedText style={styles.text} numberOfLines={1}>
         <Text style={styles.score}>{game.text}</Text>
         {game.when ? <Text style={styles.when}> {game.when}</Text> : null}
       </ThemedText>
@@ -44,7 +44,6 @@ const styles = StyleSheet.create({
     gap: 6,
     height: 34,
     flexShrink: 0,
-    maxWidth: '49%',
   },
   dot: {
     width: 7,
@@ -54,8 +53,8 @@ const styles = StyleSheet.create({
   },
   text: {
     flexShrink: 1,
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 15,
+    lineHeight: 20,
     fontVariant: ['tabular-nums'],
   },
   score: {

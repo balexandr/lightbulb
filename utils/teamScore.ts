@@ -54,8 +54,9 @@ export interface Headline {
   when: string;
 }
 
-// Longer than this doesn't fit beside the section names.
-const ROOM = 23;
+// Longer than this doesn't fit beside the section names at full size:
+// "Flyers 2, Rangers 3 2nd" doesn't, "Flyers 2–3 2nd" does.
+const ROOM = 18;
 
 // The games being played, for the top of the page. One where both teams
 // are the city's own is listed once.

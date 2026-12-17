@@ -55,13 +55,13 @@ describe('liveScores', () => {
         game('baseball', 'Philadelphia Phillies', 'New York Mets', { detail: 'Delayed' }),
       ])
     ).toEqual([
-      { team: 'Eagles', text: 'Eagles 24, Colts 17', when: '4th' },
+      { team: 'Eagles', text: 'Eagles 24–17', when: '4th' },
       { team: 'Sixers', text: 'Sixers 17–24', when: 'Half' },
-      { team: 'Phillies', text: 'Phillies 24, Mets 17', when: '' },
+      { team: 'Phillies', text: 'Phillies 24–17', when: '' },
     ]);
   });
 
   it('lists a game between two of the city\'s teams once', () => {
-    expect(liveScores(teamsFor('los-angeles'), [game('football', 'Los Angeles Rams', 'Los Angeles Chargers', { detail: 'OT, 1:00' })])).toEqual([{ team: 'Rams', text: 'Rams 24, Chargers 17', when: 'OT' }]);
+    expect(liveScores(teamsFor('los-angeles'), [game('football', 'Los Angeles Rams', 'Los Angeles Chargers', { detail: 'OT, 1:00' })])).toEqual([{ team: 'Rams', text: 'Rams 24–17', when: 'OT' }]);
   });
 });
