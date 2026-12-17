@@ -1,6 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Link, useFocusEffect } from 'expo-router';
-import { ReactNode, useCallback, useEffect, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -111,6 +111,7 @@ export default function PreferencesScreen() {
   const [restoreMessage, setRestoreMessage] = useState<string | null>(null);
   // The neighborhood for "nearest first", as typed and as found.
   const [neighborhood, setNeighborhood] = useState('');
+  const suggestions = useMemo(() => suggestNeighborhoods(preferences.location ?? 'unspecified', neighborhood), [preferences.location, neighborhood]);
   const [savedSpot, setSavedSpot] = useState<{ name: string; region: Region } | null>(null);
   const [spotMessage, setSpotMessage] = useState<string | null>(null);
 
@@ -290,10 +291,10 @@ export default function PreferencesScreen() {
                       </TouchableOpacity>
                     ) : null}
                   </View>
-                  {suggestNeighborhoods(preferences.location, neighborhood).length > 0 && (
+                  {suggestions.length > 0 && (
                     <ThemedText style={styles.credit}>Neighborhoods © OpenStreetMap contributors</ThemedText>
                   )}
-                  {suggestNeighborhoods(preferences.location, neighborhood).map(place => (
+                  {suggestions.map(place => (
                       <TouchableOpacity key={place.name} style={styles.suggestion} onPress={() => handleNeighborhood(place)} accessibilityRole="button" accessibilityLabel={`Choose ${place.name}`}>
                         <MaterialIcons name="place" size={18} color={Colors[colorScheme].icon} />
                         <ThemedText style={styles.suggestionText}>{place.name}</ThemedText>
