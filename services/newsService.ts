@@ -99,6 +99,14 @@ async function axiosGetWithRetry(url: string, config: Parameters<typeof axios.ge
 // How old a saved edition may be and still beat an empty screen.
 const SAVED_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
 
+// From the last edition, the stories of sources that didn't come back this
+// time, so one bad refresh doesn't shrink the paper. Only recent ones, so a
+// source that stays down fades out rather than freezing in place.
+export function carriedOver(saved: NewsItem[], fresh: NewsItem[], now: number = Date.now()): NewsItem[] {
+  const back = new Set(fresh.map(item => item.source.name));
+  return saved.filter(item => !back.has(item.source.name) && now - item.publishedAt.getTime() <= SAVED_MAX_AGE_MS);
+}
+
 export class NewsService {
   // Set when the last load failed and gave back saved news instead: when
   // that news was saved.
@@ -270,6 +278,9 @@ export class NewsService {
       }
 
       logger.info('Fetching fresh news data...');
+      // The last good edition: on a bad signal some feeds don't come back,
+      // and their stories are kept from it rather than lost.
+      const saved = await this.getCachedNews(region, SAVED_MAX_AGE_MS);
 
       const accumulated: NewsItem[] = [];
       const emitProgress = (newItems: NewsItem[]) => {
@@ -283,7 +294,8 @@ export class NewsService {
         this.fetchRedditNews(emitProgress),
       ]);
 
-      const allNews = [...rssNews, ...redditNews];
+      const fresh = [...rssNews, ...redditNews];
+      const allNews = [...fresh, ...carriedOver(saved ?? [], fresh)];
       const deduplicated = deduplicatePosts(allNews);
       const filtered = filterPosts(deduplicated, config);
       const sorted = sortPosts(filtered);
@@ -295,19 +307,18 @@ export class NewsService {
       // NEWS_DURATION instead of naturally retrying.
       if (sorted.length > 0) {
         await this.cacheNews(sorted, region);
-      } else {
-        const saved = await this.getCachedNews(region, SAVED_MAX_AGE_MS);
-        if (saved) {
-          this.savedAt = await this.cachedAt();
-          return saved;
-        }
+      } else if (saved) {
+        this.savedAt = await this.cachedAt();
+        return saved;
       }
 
       logger.success(`Fetched ${sorted.length} news items (${rssNews.length} RSS, ${redditNews.length} Reddit, removed ${allNews.length - deduplicated.length} duplicates)`);
       return sorted;
     } catch (error) {
       logger.error('Error fetching news:', error);
-      return [];
+      const saved = await this.getCachedNews(region, SAVED_MAX_AGE_MS);
+      if (saved) this.savedAt = await this.cachedAt();
+      return saved ?? [];
     }
   }
 

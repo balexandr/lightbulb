@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 
 import { featureFlagsService } from './featureFlagsService';
-import { deduplicatePosts, feedsForRegion, filterPosts, NewsService, sortPosts } from './newsService';
+import { carriedOver, deduplicatePosts, feedsForRegion, filterPosts, NewsService, sortPosts } from './newsService';
 import { CITY_REGIONS, feedServesRegion, isLocalFeed, RSS_FEEDS } from '@/constants/newsConfig';
 import { FULL_TEXT_HOSTS } from '@/utils/fullTextHosts';
 import { DEFAULT_FEATURE_FLAGS } from '@/types/featureFlags';
@@ -294,5 +294,21 @@ describe('sortPosts', () => {
     const long = makeItem({ id: 'long', title: 'A'.repeat(120), publishedAt: new Date('2024-01-01') });
 
     expect(sortPosts([long, short]).map(p => p.id)).toEqual(['short', 'long']);
+  });
+});
+
+describe('carriedOver', () => {
+  const now = Date.parse('2026-12-16T12:00:00Z');
+  const item = (id: string, source: string, hoursAgo: number) =>
+    ({ id, title: id, url: `https://x.com/${id}`, source: { name: source, icon: '', type: 'rss' }, publishedAt: new Date(now - hoursAgo * 3600_000), domain: 'x.com' }) as NewsItem;
+
+  it("keeps the last edition's stories from sources that didn't come back", () => {
+    const saved = [item('a', 'WHYY', 2), item('b', 'Billy Penn', 3)];
+    const fresh = [item('c', 'WHYY', 1)];
+    expect(carriedOver(saved, fresh, now).map(i => i.id)).toEqual(['b']);
+  });
+
+  it('lets a source that stays down fade out after three days', () => {
+    expect(carriedOver([item('old', 'Billy Penn', 24 * 4)], [], now)).toEqual([]);
   });
 });
