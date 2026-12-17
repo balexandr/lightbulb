@@ -26,6 +26,8 @@ import { WeatherNow, WeatherWarning } from '@/components/WeatherNow';
 import { FoodPage } from '@/components/FoodPage';
 import { NeighborhoodPage } from '@/components/NeighborhoodPage';
 import { GamesPage } from '@/components/GamesPage';
+import { SaveButton } from '@/components/SaveButton';
+import { SavedPage } from '@/components/SavedPage';
 import { GoingOutPage } from '@/components/GoingOutPage';
 import { noteSwipe, PageSwipe, tapped } from '@/components/SwipeToRemove';
 import { TodayCard, TodayState } from '@/components/TodayCard';
@@ -45,6 +47,8 @@ import { useSettled } from '@/hooks/use-settled';
 import { patioWeather } from '@/utils/weather';
 import { useFood } from '@/hooks/use-food';
 import { useNearby } from '@/hooks/use-nearby';
+import { useSaved } from '@/hooks/use-saved';
+import { storyToSave } from '@/services/saved';
 import { useGoingOut } from '@/hooks/use-going-out';
 import { usePageFlip } from '@/hooks/use-page-flip';
 import { useRemovedToday } from '@/hooks/use-removed-today';
@@ -221,7 +225,14 @@ export default function HomeScreen() {
   const readerRegion = readerBucket?.region ?? 'unspecified';
 
   const nearby = useNearby(readerRegion);
-  const sections = useMemo(() => sectionsFor(readerRegion, hiddenTeams, nearby.neighborhood), [readerRegion, hiddenTeams, nearby.neighborhood]);
+  const savedItems = useSaved();
+  // Once shown, Saved stays for the visit, even emptied, so the page under
+  // the reader's thumb doesn't vanish.
+  const [hasSaved, setHasSaved] = useState(false);
+  useEffect(() => {
+    if (savedItems.items.length) setHasSaved(true);
+  }, [savedItems.items.length]);
+  const sections = useMemo(() => sectionsFor(readerRegion, hiddenTeams, nearby.neighborhood, hasSaved), [readerRegion, hiddenTeams, nearby.neighborhood, hasSaved]);
   const { pageRef, section, flip, goTo, grab, thumb, turnable, onFlipStart, onFlipEnd } = usePageFlip(sections.map(({ id }) => id), colorScheme);
   const page = useWindowDimensions();
   const inSports = section === 'sports';
@@ -230,6 +241,11 @@ export default function HomeScreen() {
   const inFood = section === 'food';
   const inNeighborhood = section === 'neighborhood';
   const inGames = section === 'games';
+  const inSaved = section === 'saved';
+  const [savedOpened, setSavedOpened] = useState(false);
+  useEffect(() => {
+    if (inSaved) setSavedOpened(true);
+  }, [inSaved]);
   const [gamesOpened, setGamesOpened] = useState(false);
   useEffect(() => {
     if (inGames) setGamesOpened(true);
@@ -624,6 +640,7 @@ export default function HomeScreen() {
   const foodListRef = useRef<FlatList<any>>(null);
   const neighborhoodListRef = useRef<FlatList<any>>(null);
   const gamesListRef = useRef<FlatList<any>>(null);
+  const savedListRef = useRef<FlatList<any>>(null);
   // The team whose score was tapped, until the sports page is scrolled to it.
   const seeking = useRef<string | null>(null);
   // Goes there a few times over, because rows only take their real heights
@@ -949,6 +966,7 @@ export default function HomeScreen() {
             </ThemedText>
             {renderRelevanceTeaser(item)}
           </View>
+          <SaveButton item={storyToSave(item)} isSaved={savedItems.isSaved(item.url)} />
           {canIlluminate(item, relatedArticlesIndex.get(item.id)) && <IlluminateButton onPress={tapped(() => handleIlluminate(item))} />}
         </ThemedView>
         {renderEngagementStats(item)}
@@ -1001,7 +1019,7 @@ export default function HomeScreen() {
         <ShrinkingLogo
           compact={scrolled}
           title={sections.find(({ id }) => id === section)?.masthead}
-          onPressBulb={() => (inSports ? sportsListRef : inGoingOut ? goingOutListRef : inFood ? foodListRef : inNeighborhood ? neighborhoodListRef : inGames ? gamesListRef : listRef).current?.scrollToOffset({ offset: 0, animated: true })}
+          onPressBulb={() => (inSports ? sportsListRef : inGoingOut ? goingOutListRef : inFood ? foodListRef : inNeighborhood ? neighborhoodListRef : inGames ? gamesListRef : inSaved ? savedListRef : listRef).current?.scrollToOffset({ offset: 0, animated: true })}
         />
 
         <View style={styles.headerButtons}>
@@ -1190,6 +1208,11 @@ export default function HomeScreen() {
       {gamesOpened && (
         <View style={[StyleSheet.absoluteFill, !inGames && styles.underneath]} pointerEvents={inGames ? 'auto' : 'none'} accessibilityElementsHidden={!inGames} importantForAccessibility={inGames ? 'auto' : 'no-hide-descendants'}>
           <GamesPage listRef={gamesListRef} onScroll={handleScroll('games')} bottomInset={insets.bottom} />
+        </View>
+      )}
+      {savedOpened && (
+        <View style={[StyleSheet.absoluteFill, !inSaved && styles.underneath]} pointerEvents={inSaved ? 'auto' : 'none'} accessibilityElementsHidden={!inSaved} importantForAccessibility={inSaved ? 'auto' : 'no-hide-descendants'}>
+          <SavedPage items={savedItems.items} onOpenArticle={handleOpenArticle} listRef={savedListRef} onScroll={handleScroll('saved')} bottomInset={insets.bottom} />
         </View>
       )}
       {foodOpened && (

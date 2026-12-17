@@ -23,3 +23,8 @@ it("gives the reader's neighborhood its own page, under its name", () => {
   const [, second] = sectionsFor('philadelphia', [], 'Fishtown');
   expect(second).toEqual({ id: 'neighborhood', label: 'Fishtown', masthead: 'Fishtown' });
 });
+
+it('puts Saved at the very back, once something is saved', () => {
+  expect(ids('philadelphia', [], null)).not.toContain('saved');
+  expect(ids('philadelphia', [], null, true).at(-1)).toBe('saved');
+});

@@ -15,6 +15,8 @@ import { awardLabel, bookingFor, directionsTo, FoodKind, FoodStory, foodStoryIte
 import { byDistance, milesBetween, walkOrMiles } from '@/utils/distance';
 import { formatRelativeTime } from '@/utils/relativeTime';
 import { logger } from '@/utils/logger';
+import { SaveButton } from '@/components/SaveButton';
+import { useSaved } from '@/hooks/use-saved';
 
 const PICKS_SHORT = 8;
 
@@ -51,6 +53,7 @@ const open = (url: string) => Linking.openURL(url).catch(error => logger.error('
 
 export function FoodPage({ state, cityName, nearby, patio, onOpenArticle, listRef, onScroll, bottomInset }: FoodPageProps) {
   const colors = Colors[useColorScheme() ?? 'light'];
+  const savedItems = useSaved();
   const [allPicks, setAllPicks] = useState(false);
   const [filter, setFilter] = useState<PickFilter | null>(null);
 
@@ -189,6 +192,7 @@ export function FoodPage({ state, cityName, nearby, patio, onOpenArticle, listRe
                   <ThemedText style={styles.buttonText}>Website</ThemedText>
                 </TouchableOpacity>
               )}
+              <SaveButton item={{ url: pick.guide, kind: 'place', title: pick.name, detail: [pick.cuisine, pick.price].filter(Boolean).join(' · ') || undefined }} isSaved={savedItems.isSaved(pick.guide)} />
             </View>
           </View>
         );
@@ -211,7 +215,7 @@ export function FoodPage({ state, cityName, nearby, patio, onOpenArticle, listRe
       data={rows}
       keyExtractor={row => row.key}
       renderItem={renderRow}
-      extraData={{ nearby, patio, filter }}
+      extraData={{ nearby, patio, filter, savedItems }}
       onScroll={onScroll}
       scrollEventThrottle={16}
       contentContainerStyle={{ paddingBottom: bottomInset + 24 }}
