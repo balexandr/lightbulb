@@ -34,6 +34,17 @@ describe('RSSParser.parseFeed', () => {
     expect(items.map(({ title, description }) => [title, description])).toEqual([['Local', 'It happened.']]);
   });
 
+  it("leaves out stories the outlet tags as another place's, by whole tag", () => {
+    const xml = wrapFeed(`
+      <item><title>Sussex vote</title><link>https://x.com/a</link><category><![CDATA[Delaware]]></category><category><![CDATA[sussex county]]></category></item>
+      <item><title>Delco zoning</title><link>https://x.com/b</link><category><![CDATA[Delaware County]]></category></item>
+      <item><title>One tag</title><link>https://x.com/c</link><category>PlanPhilly</category></item>
+      <item><title>No tags</title><link>https://x.com/d</link></item>
+    `);
+    const items = rssParser.parseFeed(xml, { ...feedConfig, skipCategory: /^(Delaware|Sussex County)$/i });
+    expect(items.map(item => item.title)).toEqual(['Delco zoning', 'One tag', 'No tags']);
+  });
+
   it('parses a basic item', () => {
     const xml = wrapFeed(`
       <item>

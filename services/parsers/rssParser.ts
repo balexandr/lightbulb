@@ -84,6 +84,9 @@ export class RSSParser {
     if (!title || !link || feedConfig.skip?.test(title) || feedConfig.skip?.test(link)) {
       return null;
     }
+    if (feedConfig.skipCategory && asArray(item.category).some(tag => feedConfig.skipCategory!.test(textOf(tag).trim()))) {
+      return null;
+    }
 
     const imageUrl = this.extractImageUrl(item, description, contentEncoded, feedConfig);
     const cleanTitle = cleanHTML(title);

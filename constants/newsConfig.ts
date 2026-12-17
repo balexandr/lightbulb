@@ -182,6 +182,9 @@ export interface RSSFeedConfig {
   fullStory?: boolean;
   // Items to leave out, by headline or address.
   skip?: RegExp;
+  // Items to leave out by the outlet's own tags: for one that covers more
+  // than the reader's city, as WHYY covers Delaware too.
+  skipCategory?: RegExp;
 }
 
 export function isLocalFeed(feed: RSSFeedConfig): boolean {
@@ -313,6 +316,10 @@ export const RSS_FEEDS: RSSFeedConfig[] = [
     trust: { outletType: 'public-broadcaster', hasCorrectionsPolicy: true, bylineTransparency: true },
     lean: 'center',
     localRegions: ['philadelphia'],
+    // Hourly newscasts and show episodes: programs, not stories.
+    skip: /\/episodes\//,
+    // Its Delaware desk. Whole tags only: "Delaware County" is Delco.
+    skipCategory: /^(Delaware|First State Focus|Sussex County|Kent County|New Castle County|Wilmington|Dover|Lewes|Rehoboth Beach)$/i,
   },
   {
     name: 'Billy Penn',
