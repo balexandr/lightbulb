@@ -1,13 +1,14 @@
 import * as WebBrowser from 'expo-web-browser';
-import { RefObject, useMemo } from 'react';
-import { FlatList, Image, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { RefObject, useEffect, useMemo, useState } from 'react';
+import { FlatList, Image, NativeScrollEvent, NativeSyntheticEvent, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { tapped } from '@/components/SwipeToRemove';
 import { ThemedText } from '@/components/themed-text';
 import { CROSSWORD, Game, GAMES, GAMES_HOME } from '@/constants/games';
 import { AccentColor, Colors, Divider, HeadlineFont, OnAccent } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { crosswordSize, puzzleOfTheDay } from '@/utils/games';
+import { QuillResult, quillResult } from '@/services/quillResult';
+import { crosswordSize, puzzleOfTheDay, quillStanding } from '@/utils/games';
 import { logger } from '@/utils/logger';
 
 type Row =
@@ -26,12 +27,29 @@ interface GamesPageProps {
 // streaks come along, and Done brings them back.
 const play = (url: string) => WebBrowser.openBrowserAsync(url).catch(error => logger.error('Cannot open game:', url, error));
 
+// Quill sends the reader's result back when it was opened from here.
+const QUILL_FROM_HERE = `${CROSSWORD.url}/?from=lightbulb`;
+
+const share = (result: QuillResult) =>
+  Share.share({ message: `${result.text}\n${CROSSWORD.url}` }).catch(error => logger.error('Cannot share Quill result:', error));
+
 const minutes = (game: Game) => `About ${game.minutes} min`;
 
 // The paper's puzzle page: the NoodleGames crossword every day, another of
 // the family as the Puzzle of the Day, and the rest.
 export function GamesPage({ listRef, onScroll, bottomInset }: GamesPageProps) {
   const colors = Colors[useColorScheme() ?? 'light'];
+  const [quill, setQuill] = useState<QuillResult | null>(null);
+
+  useEffect(() => {
+    let current = true;
+    quillResult.get().then(saved => current && setQuill(before => before ?? saved));
+    const unsubscribe = quillResult.subscribe(setQuill);
+    return () => {
+      current = false;
+      unsubscribe();
+    };
+  }, []);
 
   const rows = useMemo<Row[]>(() => {
     const now = new Date();
@@ -57,7 +75,9 @@ export function GamesPage({ listRef, onScroll, bottomInset }: GamesPageProps) {
             </ThemedText>
           </View>
         );
-      case 'feature':
+      case 'feature': {
+        const isQuill = row.game.id === CROSSWORD.id;
+        const standing = isQuill ? quillStanding(quill) : ({ kind: 'none' } as const);
         return (
           <View style={styles.feature}>
             <View style={styles.top}>
@@ -67,12 +87,36 @@ export function GamesPage({ listRef, onScroll, bottomInset }: GamesPageProps) {
                 <ThemedText style={styles.meta}>{row.about}</ThemedText>
               </View>
             </View>
-            <ThemedText style={styles.description}>{row.game.description}</ThemedText>
-            <TouchableOpacity style={styles.play} onPress={tapped(() => play(row.game.url))} accessibilityRole="link" accessibilityLabel={`Play ${row.game.title}`}>
-              <Text style={styles.playText}>Play</Text>
-            </TouchableOpacity>
+            {standing.kind === 'done' ? (
+              <View style={[styles.result, { borderColor: Divider }]} accessible accessibilityLabel={`Today's result. Streak ${standing.result.streak} days, best ${standing.result.best}.`}>
+                <ThemedText style={styles.resultText}>{standing.result.text}</ThemedText>
+                <ThemedText style={styles.meta}>
+                  Streak {standing.result.streak} · Best {standing.result.best}
+                </ThemedText>
+              </View>
+            ) : (
+              <ThemedText style={styles.description}>{row.game.description}</ThemedText>
+            )}
+            {standing.kind === 'streak' && <ThemedText style={styles.streak}>Keep your {standing.days}-day streak going</ThemedText>}
+            <View style={styles.buttons}>
+              {standing.kind === 'done' ? (
+                <TouchableOpacity style={styles.play} onPress={tapped(() => share(standing.result))} accessibilityRole="button" accessibilityLabel="Share your Quill result">
+                  <Text style={styles.playText}>Share</Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity style={styles.play} onPress={tapped(() => play(isQuill ? QUILL_FROM_HERE : row.game.url))} accessibilityRole="link" accessibilityLabel={`Play ${row.game.title}`}>
+                  <Text style={styles.playText}>Play</Text>
+                </TouchableOpacity>
+              )}
+              {standing.kind === 'done' && (
+                <TouchableOpacity style={styles.again} onPress={tapped(() => play(QUILL_FROM_HERE))} accessibilityRole="link" accessibilityLabel="Open Quill">
+                  <ThemedText style={styles.againText}>Open Quill</ThemedText>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
         );
+      }
       case 'game':
         return (
           <TouchableOpacity style={styles.row} onPress={tapped(() => play(row.game.url))} accessibilityRole="link" accessibilityLabel={`Play ${row.game.title}`} accessibilityHint={row.game.description}>
@@ -102,6 +146,7 @@ export function GamesPage({ listRef, onScroll, bottomInset }: GamesPageProps) {
       data={rows}
       keyExtractor={row => row.key}
       renderItem={renderRow}
+      extraData={quill}
       onScroll={onScroll}
       scrollEventThrottle={16}
       contentContainerStyle={{ paddingBottom: bottomInset + 24 }}
@@ -167,6 +212,36 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 21,
     marginTop: 10,
+  },
+  buttons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 18,
+  },
+  result: {
+    marginTop: 12,
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  resultText: {
+    fontSize: 15,
+    lineHeight: 21,
+  },
+  streak: {
+    color: AccentColor,
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 8,
+  },
+  again: {
+    marginTop: 12,
+    paddingVertical: 9,
+  },
+  againText: {
+    fontSize: 15,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
   },
   play: {
     alignSelf: 'flex-start',

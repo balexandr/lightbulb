@@ -1,6 +1,17 @@
 import { GAMES } from '@/constants/games';
 
-import { crosswordSize, puzzleOfTheDay } from './games';
+import { crosswordSize, puzzleOfTheDay, quillStanding } from './games';
+
+describe('quillStanding', () => {
+  const now = new Date('2026-12-16T17:00:00Z');
+  const result = (date: string) => ({ date, text: 'grid', streak: 4, best: 7 });
+  it('knows when today is done, a streak is waiting, or neither', () => {
+    expect(quillStanding(result('2026-12-16'), now)).toEqual({ kind: 'done', result: result('2026-12-16') });
+    expect(quillStanding(result('2026-12-15'), now)).toEqual({ kind: 'streak', days: 4 });
+    expect(quillStanding(result('2026-12-13'), now)).toEqual({ kind: 'none' });
+    expect(quillStanding(null, now)).toEqual({ kind: 'none' });
+  });
+});
 
 describe('games', () => {
   it('picks a different game each day, every one in turn', () => {
